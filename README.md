@@ -41,6 +41,15 @@ If you want **a matching style for your gtk applications**, I recommend checking
 <https://github.com/Bali10050/darkly-firefox>
 
 ***
+***
+
+### QQC2 style
+
+Under development, looking for contributors
+
+<https://github.com/Bali10050/qqc2-darkly-style>
+
+***
 
 ## Installation
 
