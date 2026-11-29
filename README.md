@@ -384,12 +384,4 @@ I recommend checking out [kwin-effects-better-blur-dx](https://github.com/xarblu
 > [!NOTE]
 > These effects conflict with the stock blur effect and other effects replacing it.
 
-***
-
-### Older plasma versions
-
-For plasma versions below 6.3, please use [v0.5.16](https://github.com/Bali10050/Darkly/releases/tag/v0.5.16) or the [Darkly-6.2](https://github.com/Bali10050/Darkly/tree/Darkly-6.2) branch.
-
-For plasma versions below 6.5, please use [v0.5.25](https://github.com/Bali10050/Darkly/releases/tag/v0.5.25) or the [Darkly-6.4](https://github.com/Bali10050/Darkly/tree/Darkly-6.4) branch.
-
 
