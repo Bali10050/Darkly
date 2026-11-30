@@ -373,6 +373,30 @@ private:
 };
 
 //______________________________________________________________
+class ColorOverlay : public QWidget {
+public:
+    explicit ColorOverlay(QWidget* parent)
+    : QWidget(parent)
+    {
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setGeometry(parent->rect());
+        show();
+    }
+
+protected:
+    bool event(QEvent* event) override {
+        if (event->type() == QEvent::WindowActivate || event->type() == QEvent::WindowDeactivate)
+            update();
+        return QWidget::event(event);
+    }
+
+    void paintEvent(QPaintEvent*) override {
+        if (!isActiveWindow())
+            QPainter(this).fillRect(rect(), QColor(StyleConfigData::terminalInactiveTint()));
+    }
+};
+
+//______________________________________________________________
 class FloatingStatusBarShadow : public QWidget {
 public:
     static constexpr int Margin = 12;
@@ -561,6 +585,12 @@ void Style::polish(QWidget *widget)
 
     if (widget->inherits("DolphinStatusBar") && !FloatingStatusBar::find(widget))
         new FloatingStatusBar(widget, *_helper);
+
+    if (widget->inherits("Konsole::TabbedViewContainer") && !widget->property("_darklyColorOverlay").isValid()) {
+        auto overlay = new ColorOverlay(widget);
+        widget->installEventFilter(new ParentResizeFilter(overlay));
+        widget->setProperty("_darklyColorOverlay", true);
+    }
 
     // enforce translucency for drag and drop window
     if (widget->testAttribute(Qt::WA_X11NetWmWindowTypeDND) && _helper->compositingActive()) {
