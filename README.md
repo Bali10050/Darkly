@@ -10,17 +10,6 @@
 
 Forked from the ***lightly*** theme, this style brings a fresh and unique look to your applications
 
-
-***
-
-### What to expect?
-
-The main goal is to provide a style for **Qt applications**.
-
-Other than that we maintain a style for **Plasma window decorations** and a **color scheme**.
-
-Most changes are optional, if you don't like them, you can turn them off in the settings.
-
 ***
 ## New reddit community
 
