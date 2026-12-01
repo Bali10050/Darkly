@@ -371,7 +371,7 @@
       <default>0, 0, 0</default>
     </entry>
     <entry name="TerminalInactiveTint" type="Color">
-      <default>255, 255, 255, 13</default>
+      <default>255, 255, 255, 11</default>
     </entry>
   </group>
 
