@@ -11,15 +11,24 @@
 Forked from the ***lightly*** theme, this style brings a fresh and unique look to your applications
 
 ***
-## New reddit community
 
-https://www.reddit.com/r/darklyStyle/
+QT Application Style
+
+Window Decoration
+
+Plasma Theme
+
+Color Scheme
+
+
+
+
+
+
 
 ***
 
 ### GTK style
-
-If you want **a matching style for your gtk applications**, I recommend checking out this project:
 
 <https://github.com/wrymt/darkly-gtk>
 
@@ -37,6 +46,13 @@ If you want **a matching style for your gtk applications**, I recommend checking
 Under development, looking for contributors
 
 <https://github.com/Bali10050/qqc2-darkly-style>
+
+***
+
+***
+### Reddit community
+
+https://www.reddit.com/r/darklyStyle/
 
 ***
 
