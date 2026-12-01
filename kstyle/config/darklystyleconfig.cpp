@@ -116,6 +116,10 @@ StyleConfig::StyleConfig(QWidget *parent)
     connect(_tabBarOpacity, SIGNAL(valueChanged(int)), _tabBarOpacitySpinBox, SLOT(setValue(int)));
     connect(_tabBarOpacitySpinBox, SIGNAL(valueChanged(int)), _tabBarOpacity, SLOT(setValue(int)));
 
+    connect(_altRowOpacity, &QAbstractSlider::valueChanged, this, &StyleConfig::updateChanged);
+    connect(_altRowOpacity, SIGNAL(valueChanged(int)), _altRowOpacitySpinBox, SLOT(setValue(int)));
+    connect(_altRowOpacitySpinBox, SIGNAL(valueChanged(int)), _altRowOpacity, SLOT(setValue(int)));
+
     connect(_opaqueInactiveWindows, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
 
     connect(_kTextEditDrawFrame, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
@@ -179,6 +183,7 @@ void StyleConfig::save()
     StyleConfigData::setMenuBarOpacity(_menuBarOpacity->value());
     StyleConfigData::setToolBarOpacity(_toolBarOpacity->value());
     StyleConfigData::setTabBarOpacity(_tabBarOpacity->value());
+    StyleConfigData::setDolphinAltRowOpacity(_altRowOpacity->value());
     StyleConfigData::setOpaqueInactiveWindows(_opaqueInactiveWindows->isChecked());
     StyleConfigData::setKTextEditDrawFrame(_kTextEditDrawFrame->isChecked());
     StyleConfigData::setWidgetDrawShadow(_widgetDrawShadow->isChecked());
@@ -295,6 +300,9 @@ void StyleConfig::updateChanged()
     } else if (_tabBarOpacity->value() != StyleConfigData::tabBarOpacity()) {
         modified = true;
         _tabBarOpacitySpinBox->setValue(_tabBarOpacity->value());
+    } else if (_altRowOpacity->value() != StyleConfigData::dolphinAltRowOpacity()) {
+        modified = true;
+        _altRowOpacitySpinBox->setValue(_altRowOpacity->value());
     } else if (_opaqueInactiveWindows->isChecked() != StyleConfigData::opaqueInactiveWindows()) {
         modified = true;
     } else if (_kTextEditDrawFrame->isChecked() != StyleConfigData::kTextEditDrawFrame())
@@ -423,6 +431,8 @@ void StyleConfig::load()
     _toolBarOpacitySpinBox->setValue(StyleConfigData::toolBarOpacity());
     _tabBarOpacity->setValue(StyleConfigData::tabBarOpacity());
     _tabBarOpacitySpinBox->setValue(StyleConfigData::tabBarOpacity());
+    _altRowOpacity->setValue(StyleConfigData::dolphinAltRowOpacity());
+    _altRowOpacitySpinBox->setValue(StyleConfigData::dolphinAltRowOpacity());
     _opaqueInactiveWindows->setChecked(StyleConfigData::opaqueInactiveWindows());
     _buttonHeight->setValue(StyleConfigData::buttonHeight());
     _buttonWidth->setValue(StyleConfigData::buttonWidth());

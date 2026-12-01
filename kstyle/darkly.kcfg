@@ -364,6 +364,11 @@
       <default>100</default>
     </entry>
 
+    <!-- Dolphin alternative rows -->
+    <entry name="DolphinAltRowOpacity" type="Int">
+      <default>100</default>
+    </entry>
+
     <entry name="AdjustToDarkThemes" type="Bool">
       <default>false</default>
     </entry>
