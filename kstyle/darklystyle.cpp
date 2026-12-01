@@ -34,6 +34,7 @@
 #include "darklywindowmanager.h"
 
 #include <KColorUtils>
+#include <KIconLoader>
 
 #include <QApplication>
 #include <QCheckBox>
@@ -373,6 +374,30 @@ private:
 };
 
 //______________________________________________________________
+class ColorOverlay : public QWidget {
+public:
+    explicit ColorOverlay(QWidget* parent)
+    : QWidget(parent)
+    {
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setGeometry(parent->rect());
+        show();
+    }
+
+protected:
+    bool event(QEvent* event) override {
+        if (event->type() == QEvent::WindowActivate || event->type() == QEvent::WindowDeactivate)
+            update();
+        return QWidget::event(event);
+    }
+
+    void paintEvent(QPaintEvent*) override {
+        if (!isActiveWindow())
+            QPainter(this).fillRect(rect(), QColor(StyleConfigData::terminalInactiveTint()));
+    }
+};
+
+//______________________________________________________________
 class FloatingStatusBarShadow : public QWidget {
 public:
     static constexpr int Margin = 12;
@@ -561,6 +586,12 @@ void Style::polish(QWidget *widget)
 
     if (widget->inherits("DolphinStatusBar") && !FloatingStatusBar::find(widget))
         new FloatingStatusBar(widget, *_helper);
+
+    if (widget->inherits("Konsole::TabbedViewContainer") && !widget->property("_darklyColorOverlay").isValid()) {
+        auto overlay = new ColorOverlay(widget);
+        widget->installEventFilter(new ParentResizeFilter(overlay));
+        widget->setProperty("_darklyColorOverlay", true);
+    }
 
     // enforce translucency for drag and drop window
     if (widget->testAttribute(Qt::WA_X11NetWmWindowTypeDND) && _helper->compositingActive()) {
@@ -5079,6 +5110,7 @@ bool Style::drawIndicatorTabClosePrimitive(const QStyleOption *option, QPainter 
     const bool enabled(state & State_Enabled);
     const bool active(state & State_Raised);
     const bool sunken(state & State_Sunken);
+    const bool selected((state & State_Selected) && StyleConfigData::tabUseHighlightColor() && !StyleConfigData::tabBarAltStyle());
 
     // decide icon mode and state
     QIcon::Mode iconMode;
@@ -5090,6 +5122,8 @@ bool Style::drawIndicatorTabClosePrimitive(const QStyleOption *option, QPainter 
     } else {
         if (active)
             iconMode = QIcon::Active;
+        else if (selected)
+            iconMode = QIcon::Selected;
         else
             iconMode = QIcon::Normal;
 
@@ -6947,9 +6981,23 @@ bool Style::drawTabBarTabLabelControl(const QStyleOption *option, QPainter *pain
     const auto tabOption(qstyleoption_cast<const QStyleOptionTab *>(option));
 
     if (tabOption) {
+        // use the highlighted text color if selected tabs use the highlight color as background
+        const bool useHighlightedText((tabOption->state & State_Selected) && StyleConfigData::tabUseHighlightColor() && !StyleConfigData::tabBarAltStyle());
+
+        QStyleOptionTab highlightedTab;
+        QPalette previousIconPalette;
+        if (useHighlightedText) {
+            highlightedTab = *tabOption;
+            highlightedTab.palette.setBrush(QPalette::WindowText, highlightedTab.palette.brush(QPalette::HighlightedText));
+
+            // adjust tab icon coloring
+            previousIconPalette = KIconLoader::global()->customPalette();
+            KIconLoader::global()->setCustomPalette(highlightedTab.palette);
+        }
+
         // call parent style method
         if (tabOption->documentMode)
-            ParentStyleClass::drawControl(CE_TabBarTabLabel, option, painter, widget);
+            ParentStyleClass::drawControl(CE_TabBarTabLabel, useHighlightedText ? &highlightedTab : option, painter, widget);
 
         // overwrite parent style behaviour and add horizontal padding
         else {
@@ -6989,17 +7037,19 @@ bool Style::drawTabBarTabLabelControl(const QStyleOption *option, QPainter *pain
             }
 
             QFont font = painter->font();
+            const QColor selectedTextColor(useHighlightedText ? option->palette.brush(QPalette::HighlightedText).color()
+                                                              : option->palette.brush(QPalette::WindowText).color());
             if (!(tabOption->state & State_Enabled)) {
                 if (tabOption->state & State_Selected) {
                     // painter->setPen(Colors::mix(option->palette.brush(QPalette::Text).color(), option->palette.brush(QPalette::Window).color(), 0.3));
-                    painter->setPen(option->palette.brush(QPalette::WindowText).color());
+                    painter->setPen(selectedTextColor);
                     // font.setBold(true);
                 } else {
                     painter->setPen(_helper->alphaColor(option->palette.brush(QPalette::WindowText).color(), 0.5));
                 }
             } else {
                 if (tabOption->state & State_Selected) {
-                    painter->setPen(option->palette.brush(QPalette::WindowText).color());
+                    painter->setPen(selectedTextColor);
                     // painter->setPen( KColorUtils::mix( option->palette.brush(QPalette::WindowText).color(),       // test more combinations later
                     // option->palette.brush(QPalette::Highlight).color(), 0.5 ) );
                     // font.setWeight( QFont::Medium );
@@ -7014,6 +7064,14 @@ bool Style::drawTabBarTabLabelControl(const QStyleOption *option, QPainter *pain
             proxy()->drawItemText(painter, tr, alignment, tabOption->palette, tabOption->state & State_Enabled, tabOption->text, QPalette::NoRole);
             if (verticalTabs)
                 painter->restore();
+        }
+
+        // restore the icon loader palette
+        if (useHighlightedText) {
+            if (previousIconPalette == QPalette())
+                KIconLoader::global()->resetPalette();
+            else
+                KIconLoader::global()->setCustomPalette(previousIconPalette);
         }
     }
 

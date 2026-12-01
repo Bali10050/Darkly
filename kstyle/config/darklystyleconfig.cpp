@@ -149,6 +149,7 @@ StyleConfig::StyleConfig(QWidget *parent)
     connect(_documentModeTabs, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_fullOutline, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_noOutline, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
+    connect(_terminalInactiveTint, &KColorButton::changed, this, &StyleConfig::updateChanged);
 }
 
 //__________________________________________________________________
@@ -206,6 +207,7 @@ void StyleConfig::save()
     StyleConfigData::setDocumentModeTabs(_documentModeTabs->isChecked());
     StyleConfigData::setFullOutline(_fullOutline->isChecked());
     StyleConfigData::setNoOutline(_noOutline->isChecked());
+    StyleConfigData::setTerminalInactiveTint(_terminalInactiveTint->color());
 
     StyleConfigData::self()->save();
 
@@ -347,6 +349,8 @@ void StyleConfig::updateChanged()
         modified = true;
     else if (_noOutline->isChecked() != StyleConfigData::noOutline())
         modified = true;
+    else if (_terminalInactiveTint->color() != StyleConfigData::terminalInactiveTint())
+        modified = true;
 
 
     if (_shadowSize->currentIndex() == 0) {
@@ -480,6 +484,7 @@ void StyleConfig::load()
     _newDolphinSelectionStyle->setChecked(StyleConfigData::newDolphinSelectionStyle());
     _versionNumber->setText(DARKLY_VERSION_STRING);
     _tabsHeight->setValue(StyleConfigData::tabsHeight());
+    _terminalInactiveTint->setColor(StyleConfigData::terminalInactiveTint());
 }
 
 }
