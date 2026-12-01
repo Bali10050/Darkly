@@ -834,6 +834,15 @@ void Style::polish(QWidget *widget)
         }
     }
 
+    // modify opacity of alternating rows in Dolphin
+    if (_isDolphin && StyleConfigData::dolphinAltRowOpacity() < 100) {
+        QPalette palette = widget->palette();
+        QColor altBaseColor = palette.color(QPalette::AlternateBase);
+        altBaseColor.setAlphaF(StyleConfigData::dolphinAltRowOpacity() / 100.0);
+        palette.setColor(QPalette::AlternateBase, altBaseColor);
+        widget->setPalette(palette);
+    }
+
     // base class polishing
     ParentStyleClass::polish(widget);
 }
