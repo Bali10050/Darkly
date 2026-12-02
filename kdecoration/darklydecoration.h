@@ -140,6 +140,7 @@ private:
     inline bool hasNoBorders() const;
     inline bool hasNoSideBorders() const;
     QMarginsF bordersFor(qreal scale) const;
+    qreal maximizedContentBorder(qreal scale) const;
     //@}
 
     InternalSettingsPtr m_internalSettings;

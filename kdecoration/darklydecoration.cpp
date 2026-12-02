@@ -557,7 +557,7 @@ if (m_internalSettings->floatingTitlebar()){
             topRightRadius = m_scaledCornerRadius;
         }
         // Bottom corners
-        if (!isBottomEdge()) {
+        if (!isBottomEdge() && !window()->isMaximized()) {
             bottomLeftRadius = m_scaledCornerRadius;
             bottomRightRadius = m_scaledCornerRadius;
         }
@@ -572,17 +572,17 @@ if (m_internalSettings->floatingTitlebar()){
         setBorderOutline(KDecoration3::BorderOutline()); // no outline
 #endif
     } else {
+        const QColor frameColor = window()->color(
+            window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive,
+            ColorRole::Frame);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0) && KDECORATION_VERSION >= KDECORATION_VERSION_CHECK(6, 6, 0)
-        const auto color = KColorUtils::mix(
-            window()->color(window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive,
-                            ColorRole::Frame),
-                            window()->palette().text().color(),
-                                            KColorScheme::frameContrast()
-        );
+        const auto color = window()->isMaximized()
+            ? titleBarColor()
+            : KColorUtils::mix(frameColor, window()->palette().text().color(), KColorScheme::frameContrast());
 #else
-        KColorUtils::mix(window()->color(window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Frame),
-                         window()->palette().text().color(),
-                         0.2);
+        const auto color = window()->isMaximized()
+            ? titleBarColor()
+            : KColorUtils::mix(frameColor, window()->palette().text().color(), 0.2);
 #endif
 
 #if KDECORATION_VERSION >= KDECORATION_VERSION_CHECK(6, 6, 0)
@@ -621,7 +621,7 @@ if (m_internalSettings->floatingTitlebar()){
     qreal bottomLeftRadius = 0;
     qreal bottomRightRadius = 0;
 
-    if (hasNoBorders() && m_internalSettings->roundedCorners()) {
+    if (!window()->isMaximized() && hasNoBorders() && m_internalSettings->roundedCorners()) {
         if (!isBottomEdge()) {
             if (!isLeftEdge()) {
                 bottomLeftRadius = m_scaledCornerRadius;
@@ -640,14 +640,17 @@ if (m_internalSettings->floatingTitlebar()){
         setBorderOutline(KDecoration3::BorderOutline());
 #endif
     } else {
+        const QColor frameColor = window()->color(
+            window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive,
+            ColorRole::Frame);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0) && KDECORATION_VERSION >= KDECORATION_VERSION_CHECK(6, 6, 0)
-        const auto color = KColorUtils::mix(window()->color(window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Frame),
-                                            window()->palette().text().color(),
-                                            KColorScheme::frameContrast());
+        const auto color = window()->isMaximized()
+            ? titleBarColor()
+            : KColorUtils::mix(frameColor, window()->palette().text().color(), KColorScheme::frameContrast());
 #else
-        KColorUtils::mix(window()->color(window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Frame),
-                         window()->palette().text().color(),
-                         0.2);
+        const auto color = window()->isMaximized()
+            ? titleBarColor()
+            : KColorUtils::mix(frameColor, window()->palette().text().color(), 0.2);
 #endif
 
 #if KDECORATION_VERSION >= KDECORATION_VERSION_CHECK(6, 6, 0)
@@ -656,7 +659,7 @@ if (m_internalSettings->floatingTitlebar()){
         qreal bottomLeftRadius = 0;
         qreal bottomRightRadius = 0;
 
-        if (!hasNoBorders() || m_internalSettings->roundedCorners()) {
+        if (!window()->isMaximized() && (!hasNoBorders() || m_internalSettings->roundedCorners())) {
             bottomLeftRadius = m_scaledCornerRadius;
             bottomRightRadius = m_scaledCornerRadius;
         }
@@ -853,13 +856,15 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing);
         painter->setPen(Qt::NoPen);
-        painter->setBrush(c->color(c->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Frame));
+        painter->setBrush(c->isMaximized()
+            ? titleBarColor()
+            : c->color(c->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Frame));
 
         // clip away the top part
         if (!hideTitleBar())
             painter->setClipRect(0, borderTop(), size().width(), size().height() - borderTop(), Qt::IntersectClip);
 
-        if (s->isAlphaChannelSupported())
+        if (s->isAlphaChannelSupported() && !window()->isMaximized())
             painter->drawRoundedRect(rect(), m_scaledCornerRadius, m_scaledCornerRadius);
         else
             painter->drawRect(rect());
@@ -1140,9 +1145,9 @@ void Decoration::createShadow()
 
 QMarginsF Decoration::bordersFor(qreal scale) const
 {
-    const qreal left = isLeftEdge() ? 0 : borderSize(false, scale);
-    const qreal right = isRightEdge() ? 0 : borderSize(false, scale);
-    const qreal bottom = (window()->isShaded() || isBottomEdge()) ? 0 : borderSize(true, scale);
+    qreal left = isLeftEdge() ? 0 : borderSize(false, scale);
+    qreal right = isRightEdge() ? 0 : borderSize(false, scale);
+    qreal bottom = (window()->isShaded() || isBottomEdge()) ? 0 : borderSize(true, scale);
 
     qreal top = 0;
     if (hideTitleBar()) {
@@ -1164,8 +1169,25 @@ QMarginsF Decoration::bordersFor(qreal scale) const
         // padding above
         top += KDecoration3::snapToPixelGrid(baseSize * Metrics::TitleBar_TopMargin, scale);
     }
+
+    const qreal contentBorder = maximizedContentBorder(scale);
+    if (contentBorder > 0) {
+        left = contentBorder;
+        right = contentBorder;
+        bottom = window()->isShaded() ? 0 : contentBorder;
+    }
+
     return QMarginsF(left, top, right, bottom);
 }
+
+qreal Decoration::maximizedContentBorder(qreal scale) const
+{
+    if (1 && window()->isMaximized()) { // TODO: replace 1 with the future setting
+        return KDecoration3::snapToPixelGrid(5, scale);
+    }
+    return 0;
+}
+
 
 void Decoration::setScaledCornerRadius()
 {
