@@ -154,7 +154,7 @@ private:
     qreal m_opacity = 0;
 
     //* Rectangular area of titlebar without clipped corners
-    QRect m_titleRect;
+    QRectF m_titleRect;
 
     //* Exact titlebar path, with clipped rounded corners
     std::shared_ptr<QPainterPath> m_titleBarPath = std::make_shared<QPainterPath>();

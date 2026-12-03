@@ -353,12 +353,12 @@ if (m_internalSettings->floatingTitlebar()){
     auto c = window();
     auto s = settings();
 
-    const qreal shrinkAmount = !isMaximized() ? 4 : 0; // shrink decoration height by 5px
+    const qreal shrinkAmount = !isMaximized() ? 4 : 0;
 
     // --- Title Bar ---
     if (!windowShapeOnly || c->isShaded()) {
-        int titleHeight = std::max(int(borderTop() - shrinkAmount), 0);
-        m_titleRect = QRect(QPoint(0, 0), QSize(size().width(), titleHeight));
+        const qreal titleHeight = std::max<qreal>(borderTop() - shrinkAmount, 0);
+        m_titleRect = QRectF(0, 0, size().width(), titleHeight);
 
         // Clear previous path
         m_titleBarPath->clear();
@@ -391,7 +391,7 @@ if (m_internalSettings->floatingTitlebar()){
 
     if (!windowShapeOnly || c->isShaded()) {
         // set titleBar geometry and path
-        m_titleRect = QRect(QPoint(0, 0), QSize(size().width(), borderTop()));
+        m_titleRect = QRectF(0, 0, size().width(), borderTop());
         m_titleBarPath->clear(); // clear the path for subsequent calls to this function
         if (isMaximized() || !s->isAlphaChannelSupported()) {
             m_titleBarPath->addRect(m_titleRect);
@@ -881,8 +881,10 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
             : c->color(c->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Frame));
 
         // clip away the top part
-        if (!hideTitleBar())
-            painter->setClipRect(0, borderTop(), size().width(), size().height() - borderTop(), Qt::IntersectClip);
+        if (!hideTitleBar()) {
+            const QRectF frameRect(0, borderTop(), size().width(), size().height() - borderTop());
+            painter->setClipRect(frameRect, Qt::IntersectClip);
+        }
 
         if (s->isAlphaChannelSupported() && !window()->isMaximized())
             painter->drawRoundedRect(rect(), m_scaledCornerRadius, m_scaledCornerRadius);
@@ -940,13 +942,13 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
     if (qGray(titleBarColor.rgb()) < 130 && m_internalSettings->drawHighlight()) {
         if (isMaximized() || !s->isAlphaChannelSupported()) {
             painter->setPen(QColor(255, 255, 255, 30));
-            painter->drawLine(m_titleRect.topLeft(), m_titleRect.topRight());
+            painter->drawLine(m_titleRect.topLeft(), m_titleRect.topRight() - QPointF(1, 0));
 
         } else if (!c->isShaded()) {
-            QRect copy(m_titleRect.adjusted(isLeftEdge() ? -m_scaledCornerRadius : 0,
-                                            isTopEdge() ? -m_scaledCornerRadius : 0,
-                                            isRightEdge() ? m_scaledCornerRadius : 0,
-                                            m_scaledCornerRadius));
+            const QRect copy = m_titleRect.toRect().adjusted(isLeftEdge() ? -m_scaledCornerRadius : 0,
+                                                            isTopEdge() ? -m_scaledCornerRadius : 0,
+                                                            isRightEdge() ? m_scaledCornerRadius : 0,
+                                                            m_scaledCornerRadius);
 
             QPixmap pix = QPixmap(copy.width(), copy.height());
             pix.fill(Qt::transparent);
@@ -974,7 +976,8 @@ if (m_internalSettings->floatingTitlebar()){
         painter->setRenderHint(QPainter::Antialiasing, false);
         painter->setBrush(Qt::NoBrush);
         painter->setPen(outlineColor);
-        painter->drawLine(m_titleRect.bottomLeft(), m_titleRect.bottomRight());
+        const QRectF separatorRect = m_titleRect.adjusted(0, 0, -1, -1);
+        painter->drawLine(separatorRect.bottomLeft(), separatorRect.bottomRight());
     }
 
     // draw caption
