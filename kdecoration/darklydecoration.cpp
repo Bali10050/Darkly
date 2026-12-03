@@ -534,7 +534,7 @@ void Decoration::reconfigure()
     setScaledCornerRadius();
 
     // animation
-    m_animation->setDuration(m_internalSettings->animationsDuration());
+    m_animation->setDuration(0);
 
     // borders
     recalculateBorders();
