@@ -260,6 +260,9 @@ bool Decoration::init()
     connect(c, &KDecoration3::DecoratedWindow::adjacentScreenEdgesChanged, this, &Decoration::recalculateBorders);
     connect(c, &KDecoration3::DecoratedWindow::maximizedHorizontallyChanged, this, &Decoration::recalculateBorders);
     connect(c, &KDecoration3::DecoratedWindow::maximizedVerticallyChanged, this, &Decoration::recalculateBorders);
+    connect(c, &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateBlur);
+    connect(c, &KDecoration3::DecoratedWindow::adjacentScreenEdgesChanged, this, &Decoration::updateBlur);
+    connect(this, &KDecoration3::Decoration::bordersChanged, this, &Decoration::updateBlur);
     connect(c, &KDecoration3::DecoratedWindow::shadedChanged, this, &Decoration::recalculateBorders);
     connect(c, &KDecoration3::DecoratedWindow::captionChanged, this, [this]() {
         // update the caption area
@@ -290,41 +293,58 @@ bool Decoration::init()
 }
 
 //________________________________________________________________
+
 void Decoration::updateBlur()
 {
     auto c = window();
-    const QColor tbColor = this->titleBarColor();
-    if (tbColor.alpha() == 255) {
-        this->setOpaque(c->isMaximized());
-    } else {
-        this->setOpaque(false);
-    }
+    const bool floating = m_internalSettings->floatingTitlebar();
+    const QColor tbColor = titleBarColor();
 
-    if (m_internalSettings->floatingTitlebar()) {
-        // Recalculate window shapes
-        calculateWindowAndTitleBarShapes(true);
+    // Floating titlebars must remain non-opaque so KWin can blur
+    // the decoration, including its borders.
+    const bool shouldBeOpaque =
+    !floating && tbColor.alpha() == 255 && c->isMaximized();
 
-        // Get window rectangle as integers
-        QRect windowRect(QPoint(0, 0), c->size().toSize());
+    // Remember whether the opacity state changed.
+    const bool opacityChanged = (isOpaque() != shouldBeOpaque);
+    setOpaque(shouldBeOpaque);
 
-        // Height of the blur region
-        const int blurHeight = (buttonSize() + (Metrics::TitleBar_TopMargin * 2) + 8);
+    // Recalculate the window shape before generating the blur region.
+    calculateWindowAndTitleBarShapes(true);
 
-        // Corner radius
-        const qreal blurRadius = c->isMaximized() ? 0.0 : m_scaledCornerRadius;
+    QRegion blurRegion;
 
-        // Create a rounded rectangle path for the top strip
+    if (floating && !c->isMaximized()) {
+        // Preserve the existing floating-titlebar blur logic.
+        const QRect windowRect(QPoint(0, 0), c->size().toSize());
+
+        const int blurHeight =
+        buttonSize() + (Metrics::TitleBar_TopMargin * 2) + 8;
+
+        const qreal blurRadius = m_scaledCornerRadius;
+
         QPainterPath path;
-        path.addRoundedRect(QRectF(0, 0, windowRect.width(), blurHeight), blurRadius, blurRadius);
+        path.addRoundedRect(
+            QRectF(0, 0, windowRect.width(), blurHeight),
+                            blurRadius,
+                            blurRadius
+        );
 
-        // Convert path to QRegion and set as blur region
-        QRegion blurRegion(path.toFillPolygon().toPolygon());
-        this->setBlurRegion(blurRegion);
+        blurRegion = QRegion(path.toFillPolygon().toPolygon());
     } else {
-        calculateWindowAndTitleBarShapes(true);
-        this->setBlurRegion(QRegion(m_windowPath->toFillPolygon().toPolygon()));
+        // Blur the complete decoration, including its borders.
+        blurRegion = QRegion(m_windowPath->toFillPolygon().toPolygon());
     }
+
+    // Force KWin to refresh its cached blur information when opacity
+    // changes but the actual blur region remains identical.
+    if (opacityChanged) {
+        setBlurRegion(QRegion());
+    }
+
+    setBlurRegion(blurRegion);
 }
+
 
 //________________________________________________________________
 void Decoration::calculateWindowAndTitleBarShapes(const bool windowShapeOnly)
