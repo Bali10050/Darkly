@@ -2168,4 +2168,11 @@ QColor Helper::transparentBarBgColor(QColor bgColor, QPainter *painter, const QR
         return bgColor;
     }
 }
+
+//____________________________________________________________________
+QColor Helper::focusOutlineColor(const QPalette &palette) const
+{
+    return KColorUtils::mix(focusColor(palette), palette.color(QPalette::WindowText), 0.15);
+}
+
 } // namespace

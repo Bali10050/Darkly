@@ -6074,16 +6074,44 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
     _animations->inputWidgetEngine().buttonOpacity(widget);
 
     // render hover and focus
-    if (selected || sunken) {
-        const auto color = useStrongFocus ? _helper->focusColor(palette).darker(sunken ? 120 : 0) : _helper->separatorColor(palette);
-        painter->setRenderHints(QPainter::Antialiasing);
-        painter->setBrush(color);
-        painter->setPen(Qt::NoPen);
-        const qreal radius = _helper->frameRadius(0, -1);
-        if (StyleConfigData::cornerRadius() > 1)
-            painter->drawRoundedRect(sunken ? rect.adjusted(2, 2, -2, -2) : rect.adjusted(1, 1, -1, -1), radius, radius);
-        else
-            painter->drawRoundedRect(sunken ? rect.adjusted(1, 1, -1, -1) : rect, radius, radius);
+
+    const qreal radius = _helper->frameRadius(0, -1);
+
+    if (StyleConfigData::breezeStyleMenuHover()) {
+        // Breeze style more lighter
+        if (useStrongFocus && (selected || sunken)) {
+            // const auto color = useStrongFocus ? _helper->focusColor(palette).darker(sunken ? 120 : 0) : _helper->separatorColor(palette);
+            auto color = _helper->focusColor(palette);
+            auto outlineColor = color;
+            if (!sunken) {
+                // If not clicking, use the alphaColor
+                color = _helper->alphaColor(color, 0.3);
+                outlineColor = _helper->focusOutlineColor(palette);
+                painter->setRenderHints(QPainter::Antialiasing);
+                painter->setBrush(color);
+                painter->setPen(outlineColor);
+            }
+
+            if (StyleConfigData::cornerRadius() > 1) {
+                painter->drawRoundedRect(sunken ? rect.adjusted(2, 2, -2, -2) : rect.adjusted(1, 1, -1, -1), radius, radius);
+            } else {
+                painter->drawRoundedRect(sunken ? rect.adjusted(1, 1, -1, -1) : rect, radius, radius);
+            }
+        }
+    } else {
+        // Darkly style more darker
+        if (selected || sunken) {
+            const auto color = useStrongFocus ? _helper->focusColor(palette).darker(sunken ? 120 : 0) : _helper->separatorColor(palette);
+            painter->setRenderHints(QPainter::Antialiasing);
+            painter->setBrush(color);
+            painter->setPen(Qt::NoPen);
+
+            if (StyleConfigData::cornerRadius() > 1) {
+                painter->drawRoundedRect(sunken ? rect.adjusted(2, 2, -2, -2) : rect.adjusted(1, 1, -1, -1), radius, radius);
+            } else {
+                painter->drawRoundedRect(sunken ? rect.adjusted(1, 1, -1, -1) : rect, radius, radius);
+            }
+        }
     }
 
     // get rect available for contents
@@ -6145,14 +6173,24 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
 
         // icon mode
         QIcon::Mode mode;
-        if (selected && !useStrongFocus)
-            mode = QIcon::Active;
-        else if (selected)
-            mode = QIcon::Selected;
-        else if (enabled)
-            mode = QIcon::Normal;
-        else
-            mode = QIcon::Disabled;
+
+        if (StyleConfigData::breezeStyleMenuHover()) {
+            if (enabled) {
+                mode = sunken ? QIcon::Selected : QIcon::Normal;
+            } else {
+                mode = QIcon::Disabled;
+            }
+        } else {
+            if (selected && !useStrongFocus) {
+                mode = QIcon::Active;
+            } else if (selected) {
+                mode = QIcon::Selected;
+            } else if (enabled) {
+                mode = QIcon::Normal;
+            } else {
+                mode = QIcon::Disabled;
+            }
+        }
 
         // icon state
         const QIcon::State iconState(sunken ? QIcon::On : QIcon::Off);
@@ -6202,7 +6240,12 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
         painter->setFont(menuItemOption->font);
 
         // color role
-        const QPalette::ColorRole role = (useStrongFocus && (selected || sunken)) ? QPalette::HighlightedText : QPalette::Text;
+        QPalette::ColorRole role;
+        if (StyleConfigData::breezeStyleMenuHover()) {
+            role = sunken ? QPalette::HighlightedText : QPalette::WindowText;
+        } else {
+            role = (useStrongFocus && (selected || sunken)) ? QPalette::HighlightedText : QPalette::Text;
+        }
 
         // locate accelerator and render
         const int tabPosition(text.indexOf(QLatin1Char('\t')));
