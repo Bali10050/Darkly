@@ -154,6 +154,7 @@ StyleConfig::StyleConfig(QWidget *parent)
     connect(_fullOutline, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_noOutline, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_terminalInactiveTint, &KColorButton::changed, this, &StyleConfig::updateChanged);
+    connect(_breezeStyleMenuHover, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
 }
 
 //__________________________________________________________________
@@ -213,6 +214,7 @@ void StyleConfig::save()
     StyleConfigData::setFullOutline(_fullOutline->isChecked());
     StyleConfigData::setNoOutline(_noOutline->isChecked());
     StyleConfigData::setTerminalInactiveTint(_terminalInactiveTint->color());
+    StyleConfigData::setBreezeStyleMenuHover(_breezeStyleMenuHover->isChecked());
 
     StyleConfigData::self()->save();
 
@@ -359,7 +361,8 @@ void StyleConfig::updateChanged()
         modified = true;
     else if (_terminalInactiveTint->color() != StyleConfigData::terminalInactiveTint())
         modified = true;
-
+    else if (_breezeStyleMenuHover->isChecked() != StyleConfigData::breezeStyleMenuHover())
+        modified = true;
 
     if (_shadowSize->currentIndex() == 0) {
         _shadowColor->setEnabled(false);
@@ -495,6 +498,7 @@ void StyleConfig::load()
     _versionNumber->setText(DARKLY_VERSION_STRING);
     _tabsHeight->setValue(StyleConfigData::tabsHeight());
     _terminalInactiveTint->setColor(StyleConfigData::terminalInactiveTint());
+    _breezeStyleMenuHover->setChecked(StyleConfigData::breezeStyleMenuHover());
 }
 
 }

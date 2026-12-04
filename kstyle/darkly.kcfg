@@ -378,6 +378,12 @@
     <entry name="TerminalInactiveTint" type="Color">
       <default>255, 255, 255, 11</default>
     </entry>
+
+  <!-- Breeze style menu hover (context menu and menu items) -->
+  <entry name="BreezeStyleMenuHover" type="Bool">
+    <default>false</default>
+  </entry>
+
   </group>
 
 </kcfg>

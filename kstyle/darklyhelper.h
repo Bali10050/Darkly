@@ -198,6 +198,9 @@ public:
     //* focus line
     void renderFocusLine(QPainter *, const QRect &, const QColor &) const;
 
+    //* focus rect
+    void renderFocusRect(QPainter *, const QRectF &, const QBrush &, const QColor &outline = QColor(), Sides = {}) const;
+
     //* generic frame
     void renderFrame(QPainter *, const QRect &, const QColor &color, const bool enabled = true) const;
 
@@ -433,6 +436,9 @@ public:
 
     // MenuBar, ToolBar, TabBar background color opacity; widget is the bar being painted
     QColor transparentBarBgColor(QColor, QPainter *, const QRect &, BarType, const QWidget *widget = nullptr) const;
+
+    //* focus outline color, using animations
+    QColor focusOutlineColor(const QPalette &) const;
 
 protected:
     //* return rounded path in a given rect, with only selected corners rounded, and for a given radius
