@@ -1192,6 +1192,11 @@ int Style::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWi
 //______________________________________________________________
 int Style::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *returnData) const
 {
+    // Looking up the palette in setSurfaceFormat() can query this hint again.
+    if (hint == SH_Widget_ShareActivation) {
+        return ParentStyleClass::styleHint(hint, option, widget, returnData);
+    }
+
     setSurfaceFormat(widget); /* FIXME Why here and nowhere else?
                                  Perhaps because of its use in qapplication.cpp. */
     switch (hint) {
