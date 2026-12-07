@@ -6150,14 +6150,12 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
 
         // icon mode
         QIcon::Mode mode;
-        if (selected && !useStrongFocus)
-            mode = QIcon::Active;
-        else if (selected)
-            mode = QIcon::Selected;
-        else if (enabled)
-            mode = QIcon::Normal;
-        else
+
+        if (enabled) {
+            mode = sunken ? QIcon::Selected : QIcon::Normal;
+        } else {
             mode = QIcon::Disabled;
+        }
 
         // icon state
         const QIcon::State iconState(sunken ? QIcon::On : QIcon::Off);
