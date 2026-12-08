@@ -233,8 +233,6 @@ void StyleConfig::defaults()
 void StyleConfig::reset()
 {
     // reparse configuration
-    StyleConfigData::self()->load();
-
     load();
 }
 

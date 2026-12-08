@@ -2464,9 +2464,6 @@ bool Style::eventFilterCommandLinkButton(QCommandLinkButton *button, QEvent *eve
 //_____________________________________________________________________
 void Style::configurationChanged()
 {
-    // reload
-    StyleConfigData::self()->load();
-
     // reload configuration
     loadConfiguration();
 }
