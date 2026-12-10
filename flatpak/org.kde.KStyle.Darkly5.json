@@ -22,9 +22,8 @@
       ],
       "sources": [
         {
-          "type": "git",
-          "url": "https://github.com/Bali10050/Darkly",
-          "branch": "main"
+          "type": "dir",
+          "path": "Darkly-$RELEASE_VERSION"
         }
       ]
     }

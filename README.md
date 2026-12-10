@@ -115,13 +115,19 @@ sudo eopkg install darkly
 Due to flatpak's [restriction on file system access](https://docs.flatpak.org/en/latest/sandbox-permissions.html) (in short no access to system libraries, /dev, etc), Darkly flatpak bundle is only an extension of KDE runtime.
 
 **Important (primarily) for users of immutable distros!**\
-Darkly won't show as an option in `System settings > Theme > Application styles` without system installation. Also, both Darkly runtime version and the KDE runtime version must match (if they don't match, the app won't use Darkly)
+Darkly won't show as an option in `System settings > Theme > Application styles` without system installation. 
+
+Also, both Darkly runtime version and the KDE runtime version must match (if they don't match, the app won't use Darkly)
 
 This brings some untentended behaviour (for any application style, not Darkly in particular), for example:
 - Changing color scheme partly applies for QWidget apps (not at all for QML-based)
 - Changing application style doesn't apply until the app is restarted
 
-Manifests should have the latest versions of KDE Runtime and SDK. Change the version accordingly. (you can find the version of runtime for each app by running `flatpak list --app --columns=app,runtime`)
+[Manifests](https://github.com/Bali10050/Darkly/tree/main/flatpak) should have the latest versions of KDE Runtime and SDK. 
+
+Change the version accordingly. (you can find the version of runtime for each app by running `flatpak list --app --columns=app,runtime`)
+
+Change the variable `$RELEASE_VERSION` to the version which you require building this follows the release tag name .e.g. 0.5
 
 Flatpak manifests can be found inside the flatpak directory.
 
