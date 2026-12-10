@@ -115,5 +115,5 @@ jobs:
         "kde-neon",
         "debian",
         "flatpak",
-        'kubuntu',
+        "kubuntu",
       ]
