@@ -81,6 +81,15 @@ void ToolsAreaManager::removeWindow(const QMainWindow *window)
     });
 }
 
+void ToolsAreaManager::applyToolsAreaPalette(QWidget *widget) const
+{
+    // Without Header colors the tools area keeps the window background (see
+    // Style::drawWidgetPrimitive), so the bars must keep the application
+    // palette too. Otherwise their text comes from kdeglobals while their
+    // background doesn't, which is unreadable outside Plasma with qt6ct.
+    widget->setPalette(_colorSchemeHasHeaderColor ? _palette : QPalette());
+}
+
 void ToolsAreaManager::registerApplication(QApplication *application)
 {
     _listener = new AppListener(this);
@@ -123,7 +132,7 @@ bool ToolsAreaManager::tryRegisterToolBar(QPointer<const QMainWindow> window, QP
     }
 
     if (window->toolBarArea(toolbar) == Qt::TopToolBarArea) {
-        widget->setPalette(palette());
+        applyToolsAreaPalette(widget);
         appendIfNotAlreadyExists(window, toolbar);
         return true;
     }
@@ -161,19 +170,19 @@ void ToolsAreaManager::configUpdated()
     _palette.setBrush(QPalette::Inactive, QPalette::Window, inactive.background());
     _palette.setBrush(QPalette::Inactive, QPalette::WindowText, inactive.foreground());
 
+    _colorSchemeHasHeaderColor = KColorScheme::isColorSetSupported(_config, KColorScheme::Header);
+
     for (const WindowToolBars &windowToolBars : _windows) {
         for (const auto &toolbar : windowToolBars.toolBars) {
             if (!toolbar.isNull()) {
-                toolbar->setPalette(_palette);
+                applyToolsAreaPalette(toolbar);
             }
         }
 
         if (QMenuBar *menuBar = windowToolBars.window->menuBar()) {
-            menuBar->setPalette(_palette);
+            applyToolsAreaPalette(menuBar);
         }
     }
-
-    _colorSchemeHasHeaderColor = KColorScheme::isColorSetSupported(_config, KColorScheme::Header);
 }
 
 bool AppListener::eventFilter(QObject *watched, QEvent *event)
@@ -226,7 +235,7 @@ bool ToolsAreaManager::eventFilter(QObject *watched, QEvent *event)
             if (event->type() == QEvent::ChildAdded) {
                 QChildEvent *childEvent = static_cast<QChildEvent *>(event);
                 if (QMenuBar *menuBar = qobject_cast<QMenuBar *>(childEvent->child())) {
-                    menuBar->setPalette(_palette);
+                    applyToolsAreaPalette(menuBar);
                 }
             }
         } else {
@@ -268,7 +277,7 @@ void ToolsAreaManager::registerWidget(QWidget *widget)
         }
 
         if (QMenuBar *menuBar = mainWindow->menuBar()) {
-            menuBar->setPalette(_palette);
+            applyToolsAreaPalette(menuBar);
         }
 
         return;
