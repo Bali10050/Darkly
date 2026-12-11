@@ -47,6 +47,7 @@ private:
     void appendIfNotAlreadyExists(const QMainWindow *window, const QPointer<QToolBar> &toolBar);
     void removeWindowToolBar(const QMainWindow *window, const QPointer<QToolBar> &toolBar);
     void removeWindow(const QMainWindow *window);
+    void applyToolsAreaPalette(QWidget *widget) const;
 
     friend class AppListener;
 
