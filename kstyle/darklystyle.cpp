@@ -8339,7 +8339,7 @@ bool Style::drawScrollBarComplexControl(const QStyleOptionComplex *option, QPain
     if (option->state & State_Horizontal) {
         separatorRect = QRect(0, 0, option->rect.width(), 1);
     } else {
-        separatorRect = alignedRect(option->direction, Qt::AlignLeft, QSize(PenWidth::Frame, option->rect.height()), option->rect);
+        separatorRect = alignedRect(option->direction, Qt::AlignLeft | Qt::AlignTop, QSize(PenWidth::Frame, qMax(0, option->rect.height() - 2)), option->rect.adjusted(0, 1, 0, 0));
     }
 
     if (StyleConfigData::renderThinSeperatorBetweenTheScrollBar()) {
