@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<upstream>
+		<remote-id type="github">Bali10050/Darkly</remote-id>
+		<bugs-to>https://github.com/Bali10050/Darkly/issues</bugs-to>
+	</upstream>
+</pkgmetadata>

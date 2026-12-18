@@ -98,6 +98,13 @@ jobs:
     with:
       version: ${{ needs.release-ci.outputs.VERSION }}
 
+  Gentoo:
+    needs: release-ci
+    uses: ./.github/workflows/gentoo.yml
+    with:
+      cache-file-path: ${{ needs.release-ci.outputs.ASSET }}
+      version: ${{ needs.release-ci.outputs.VERSION }}
+
   Flatpak:
     needs: release-ci
     uses: ./.github/workflows/flatpak.yml
@@ -116,4 +123,5 @@ jobs:
         "debian",
         "flatpak",
         "kubuntu",
+        "gentoo",
       ]

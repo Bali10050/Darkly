@@ -1,0 +1,112 @@
+# Gentoo
+# Build Darkly from release tag with the in-repo ebuild and publish:
+#   - darkly-<version>-gentoo-x86_64.gpkg.tar      (the binary package)
+#   - darkly-<version>-gentoo-overlay.tar.gz       (x11-themes/darkly + x11-themes/darkly-bin, with Manifests)
+# Dependencies come from Gentoo's official binhost, so only Darkly itself is compiled.
+
+on:
+  workflow_call:
+    inputs:
+      cache-file-path:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+env:
+  ASSETS: $GITHUB_WORKSPACE/.github/assets/gentoo
+  OVERLAY: /var/db/repos/darkly
+  PROFILE: default/linux/amd64/23.0/desktop/plasma
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    container: gentoo/stage3:latest
+    steps:
+      - name: Checkout local
+        uses: actions/checkout@v6.0.2
+        with:
+          repository: ${{ github.repository }}
+          sparse-checkout: .github
+          sparse-checkout-cone-mode: false
+      - uses: actions/cache/restore@v5.0.5
+        with:
+          key: ${{ runner.os }}-v${{ inputs.version }}-${{ hashFiles(inputs.cache-file-path) }}
+          path: ${{ inputs.cache-file-path }}
+          fail-on-cache-miss: true
+      - name: Configure Portage
+        run: |
+          emerge-webrsync -q
+          eselect profile set ${{ env.PROFILE }}
+          # Container has no namespaces for the sandboxes; use signed binaries from the official binhost
+          cat >> /etc/portage/make.conf <<'EOF'
+          FEATURES="${FEATURES} getbinpkg binpkg-request-signature -ipc-sandbox -mount-sandbox -network-sandbox -pid-sandbox"
+          BINPKG_FORMAT="gpkg"
+          BINPKG_COMPRESS="zstd"
+          EMERGE_DEFAULT_OPTS="--quiet-build --binpkg-respect-use=y"
+          ACCEPT_LICENSE="*"
+          EOF
+          getuto
+          # Local overlay holding the Darkly ebuilds
+          mkdir -p ${{ env.OVERLAY }}/{profiles,metadata} /etc/portage/repos.conf
+          echo darkly > ${{ env.OVERLAY }}/profiles/repo_name
+          printf 'masters = gentoo\nthin-manifests = true\n' > ${{ env.OVERLAY }}/metadata/layout.conf
+          printf '[darkly]\nlocation = %s\n' ${{ env.OVERLAY }} > /etc/portage/repos.conf/darkly.conf
+          mkdir -p /etc/portage/package.accept_keywords
+          echo 'x11-themes/darkly*' > /etc/portage/package.accept_keywords/darkly
+      - name: Add ebuilds to overlay
+        run: |
+          v=${{ inputs.version }}
+          mkdir -p ${{ env.OVERLAY }}/x11-themes/{darkly,darkly-bin}
+          cp ${{ env.ASSETS }}/x11-themes/darkly/metadata.xml ${{ env.OVERLAY }}/x11-themes/darkly/
+          cp ${{ env.ASSETS }}/x11-themes/darkly/darkly-9999.ebuild ${{ env.OVERLAY }}/x11-themes/darkly/darkly-$v.ebuild
+          cp ${{ env.ASSETS }}/x11-themes/darkly-bin/metadata.xml ${{ env.OVERLAY }}/x11-themes/darkly-bin/
+          cp ${{ env.ASSETS }}/x11-themes/darkly-bin/darkly-bin-*.ebuild ${{ env.OVERLAY }}/x11-themes/darkly-bin/darkly-bin-$v.ebuild
+          # Use the cached release tarball (same bytes as the GitHub tag archive) as the distfile
+          cp ${{ inputs.cache-file-path }} /var/cache/distfiles/darkly-$v.tar.gz
+          ebuild ${{ env.OVERLAY }}/x11-themes/darkly/darkly-$v.ebuild manifest
+      - name: Install dependencies
+        run: emerge --oneshot --onlydeps --with-bdeps=y x11-themes/darkly
+      - name: Build binary package
+        run: |
+          v=${{ inputs.version }}
+          emerge --oneshot --buildpkgonly x11-themes/darkly
+          gpkg=$(find /var/cache/binpkgs/x11-themes/darkly -name "darkly-$v*.gpkg.tar" | head -n1)
+          test -n "$gpkg" || { echo "gpkg not found"; exit 1; }
+          publish_filename=darkly-$v-gentoo-x86_64.gpkg.tar
+          cp "$gpkg" $GITHUB_WORKSPACE/$publish_filename
+          echo "GPKG=$publish_filename" >> "$GITHUB_ENV"
+      - name: Pin darkly-bin to the versions it was built against
+        run: |
+          v=${{ inputs.version }}
+          majmin() { portageq best_version / "$1" | sed -E 's/.*-([0-9]+\.[0-9]+)(\.[0-9]+)*(-r[0-9]+)?$/\1/'; }
+          QTMIN=$(majmin dev-qt/qtbase:6)
+          KFMIN=$(majmin kde-frameworks/kcoreaddons:6)
+          PLASMAMIN=$(majmin kde-plasma/kdecoration:6)
+          echo "Qt $QTMIN | KF $KFMIN | Plasma $PLASMAMIN"
+          bin=${{ env.OVERLAY }}/x11-themes/darkly-bin/darkly-bin-$v.ebuild
+          sed -i -e "s/^QTMIN=.*/QTMIN=$QTMIN/" -e "s/^KFMIN=.*/KFMIN=$KFMIN/" -e "s/^PLASMAMIN=.*/PLASMAMIN=$PLASMAMIN/" $bin
+          cp $GITHUB_WORKSPACE/${{ env.GPKG }} /var/cache/distfiles/
+          ebuild $bin manifest
+      - name: Verify darkly-bin installs from the built gpkg
+        run: |
+          emerge --oneshot x11-themes/darkly-bin
+          test -f /usr/lib64/qt6/plugins/styles/darkly6.so
+          test -f /usr/lib64/qt6/plugins/org.kde.kdecoration3/org.kde.darkly.so
+      - name: Pack overlay
+        run: |
+          publish_filename=darkly-${{ inputs.version }}-gentoo-overlay.tar.gz
+          tar -C ${{ env.OVERLAY }} -czf $GITHUB_WORKSPACE/$publish_filename x11-themes
+          echo "OVERLAY_TARBALL=$publish_filename" >> "$GITHUB_ENV"
+      - name: Upload gpkg
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: ${{ env.GPKG }}
+          path: ${{ env.GPKG }}
+          retention-days: 1
+      - name: Upload overlay
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: ${{ env.OVERLAY_TARBALL }}
+          path: ${{ env.OVERLAY_TARBALL }}
+          retention-days: 1
