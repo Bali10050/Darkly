@@ -34,7 +34,8 @@ jobs:
         run: |
           apt install -y -qq libkf5coreaddons-dev libkf5configwidgets-dev libkf5iconthemes-dev \
                                   libkf5windowsystem-dev libkf5kcmutils-dev libkf6style6 \
-                                  qtdeclarative5-dev libkf5style-dev
+                                  qtdeclarative5-dev libkf5style-dev \
+                                  kwin-dev libdrm-dev libvulkan-dev libwayland-dev
       - name: Extract release tarball
         run: |
           tar xvf ${{ inputs.cache-file-path }}
@@ -45,6 +46,12 @@ jobs:
            -S Darkly-${{ inputs.version }}
            -DBUILD_DEBS=ON
            )
+           # The floating titlebar effect only compiles with KWin 6.7 or newer
+           kwin_version=$(dpkg-query -W -f='${source:Upstream-Version}' kwin-dev)
+           if dpkg --compare-versions "$kwin_version" lt 6.7; then
+             echo "KWin $kwin_version is too old, building without the KWin effect"
+             cmake_opts+=(-DWITH_KWIN_EFFECT=OFF)
+           fi
            echo "${cmake_opts[@]}"
            cmake "${cmake_opts[@]}" && cmake --build Darkly-${{ inputs.version }}/build -j$(nproc) && echo "Build completed!" || echo "Build failed!" || exit 1
       - name: Build DEB

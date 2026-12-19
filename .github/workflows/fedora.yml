@@ -32,7 +32,8 @@ jobs:
                 kf6-kirigami-devel kf6-kcmutils-devel kf6-frameworkintegration-devel \
                 "cmake(KF6Crash)" "cmake(KF6GlobalAccel)" "cmake(KF6KIO)" "cmake(KF6Notifications)" \
                 "cmake(KF6Package)" "cmake(KWayland)" "cmake(Plasma)" "cmake(Plasma5Support)" \
-                kf6-kpackage-devel libepoxy-devel fdupes
+                kf6-kpackage-devel libepoxy-devel fdupes \
+                libdrm-devel vulkan-headers vulkan-loader-devel wayland-devel
       - name: Extract tarball
         run: tar xf ${{ inputs.cache-file-path }}
       - name: Build source
