@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Category": "Appearance",
+        "Description": "Makes the floating titlebar option in darkly work in newer plasma versions",
+        "EnabledByDefault": true,
+        "License": "GPL",
+        "Name": "Floating titlebar"
+    }
+}

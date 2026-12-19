@@ -38,20 +38,96 @@
 #include <KColorUtils>
 #include <KConfigGroup>
 #include <KPluginFactory>
+#include <KPluginMetaData>
 #include <KSharedConfig>
 
+#include <QCoreApplication>
+#include <QDBusConnection>
+#include <QDebug>
+#include <QLibrary>
 #include <QPainter>
+#include <QPainterPath>
+#include <QPluginLoader>
 #include <QTextStream>
 #include <QTimer>
 #include <QVariantAnimation>
+#include <QVersionNumber>
 
 #if DARKLY_HAVE_X11
 #include <QX11Info>
 #endif
 
 #include <cmath>
+#include <vector>
 
-K_PLUGIN_FACTORY_WITH_JSON(DarklyDecoFactory, "darkly.json", registerPlugin<Darkly::Decoration>(); registerPlugin<Darkly::Button>();)
+// KCoreAddons has this for the code that it generates for static plugins, and no header
+// that declares it
+extern void kRegisterStaticPluginFunction(const QString &pluginId, const QString &directory, QStaticPlugin plugin);
+
+namespace
+{
+// The content below a floating title bar is rounded by a KWin effect, roundedcontent. KWin
+// loads an effect only if it was built with the very version that is running: one built
+// with 6.8.4 is turned down by master, which is 6.8.80, and the other way round. That
+// effect works with both, see RunningKWin there, and a decoration is loaded whatever it
+// was built with. So if KWin is going to turn the effect down for its version, it is
+// offered from here as a static plugin, the kind that KWin does not check the version of,
+// as it has those built in. All else stays with KWin: it loads the effect along with the
+// others, if it is enabled in the settings, and asks it whether it can work there.
+//
+// KWin loads the decoration before the effects, so that is in time.
+void offerRoundedContent()
+{
+    // not in System Settings, where the decoration is loaded for its preview, and not in
+    // KWin for X11, which has effects of its own
+    if (!QCoreApplication::instance() || !QCoreApplication::instance()->inherits("KWin::ApplicationWayland")) {
+        return;
+    }
+    // KWin was restarted as it kept crashing, and from 6.9 on it leaves out every effect
+    // that is not its own then. It takes a static one for its own.
+    if (qEnvironmentVariableIntValue("KWIN_RESTART_COUNT") >= 2) {
+        return;
+    }
+
+    const QString directory = QStringLiteral("kwin/effects/plugins");
+    const QString name = QStringLiteral("roundedcontent");
+    const QList<KPluginMetaData> found = KPluginMetaData::findPlugins(directory, [&name](const KPluginMetaData &data) {
+        return data.pluginId() == name;
+    });
+    if (found.isEmpty() || found.first().isStaticPlugin()) {
+        return; // it is not installed, or was offered already
+    }
+    const KPluginMetaData &effect = found.first();
+
+    // What it was built with is at the end of the name of its interface. Only another
+    // 6.8 will do for one built with 6.8, up to the version that master has until 6.9.
+    const QString interface = QStringLiteral("org.kde.kwin.EffectPluginFactory");
+    const QString iid = QPluginLoader(effect.fileName()).metaData().value(QLatin1String("IID")).toString();
+    const QVersionNumber built = QVersionNumber::fromString(QStringView(iid).mid(interface.size()));
+    const QVersionNumber running = QVersionNumber::fromString(QCoreApplication::applicationVersion());
+    if (!iid.startsWith(interface) || built == running || built.majorVersion() != running.majorVersion() || built.minorVersion() != running.minorVersion()) {
+        return; // KWin loads it by itself, or is right not to
+    }
+
+    QLibrary library(effect.fileName());
+    const auto instance = reinterpret_cast<QtPluginInstanceFunction>(library.resolve("qt_plugin_instance"));
+    const auto metaData = reinterpret_cast<QtPluginMetaDataFunction>(library.resolve("qt_plugin_query_metadata_v2"));
+    if (!instance || !metaData) {
+        qWarning() << "Darkly: cannot load" << effect.fileName() << library.errorString();
+        return;
+    }
+    kRegisterStaticPluginFunction(name, directory, QStaticPlugin(instance, metaData));
+
+    // The effects are there already if the decoration was changed to this one while
+    // KWin runs. Then nothing else would load it before the next login.
+    QObject *effects = QDBusConnection::sessionBus().objectRegisteredAt(QStringLiteral("/Effects"));
+    if (effects && KSharedConfig::openConfig(QStringLiteral("kwinrc"))->group(QStringLiteral("Plugins")).readEntry(name + QLatin1String("Enabled"), effect.isEnabledByDefault())) {
+        QMetaObject::invokeMethod(effects, "loadEffect", Qt::QueuedConnection, Q_ARG(QString, name));
+    }
+}
+}
+
+K_PLUGIN_FACTORY_WITH_JSON(DarklyDecoFactory, "darkly.json", registerPlugin<Darkly::Decoration>(); registerPlugin<Darkly::Button>(); offerRoundedContent();)
 
 namespace
 {
@@ -136,10 +212,170 @@ using KDecoration3::ColorRole;
 
 //________________________________________________________________
 static int g_sDecoCount = 0;
-static int g_shadowSizeEnum = InternalSettings::ShadowLarge;
-static int g_shadowStrength = 255;
-static QColor g_shadowColor = Qt::black;
-static std::shared_ptr<KDecoration3::DecorationShadow> g_sShadow;
+
+// window()->isMaximized() tells what was asked for: it changes as soon as the
+// window is told to maximize, while the window stays as it was, borders and
+// size, until the application has drawn itself at the new size. What is shown
+// in between has to be made for the window as it is, so whether it is maximized
+// goes along with the borders, which KWin applies together with the new size.
+class ShownState : public KDecoration3::DecorationState
+{
+public:
+    std::shared_ptr<KDecoration3::DecorationState> clone() const override
+    {
+        return std::make_shared<ShownState>(*this);
+    }
+
+    bool maximized = false;
+};
+
+std::shared_ptr<KDecoration3::DecorationState> Decoration::createState()
+{
+    return std::make_shared<ShownState>();
+}
+
+// Whether the window is asked to look maximized. With a floating title bar that
+// is so for every window that lies against an edge of the screen, as nothing can
+// float there: one that is maximized in one direction only, and one that is tiled
+// to a half or a quarter of the screen, or in a custom tile at its edge. KWin
+// gives no edges for tiles that have a gap around them, so those still float.
+// KWin's own isMaximized() is true for both directions together only.
+static bool askedMaximized(const KDecoration3::DecoratedWindow *window, const InternalSettingsPtr &settings)
+{
+    return window->isMaximized()
+        || (settings->floatingTitlebar() && (window->isMaximizedHorizontally() || window->isMaximizedVertically() || window->adjacentScreenEdges()));
+}
+
+// Whether the window is maximized as it is shown now, see askedMaximized()
+static bool shownMaximized(const Decoration *decoration)
+{
+    return std::static_pointer_cast<ShownState>(decoration->currentState())->maximized;
+}
+
+// The same, for what isMaximized() is asked for when painting
+static bool paintedMaximized(const Decoration *decoration, const InternalSettingsPtr &settings)
+{
+    return shownMaximized(decoration) && !settings->drawBorderOnMaximizedWindows();
+}
+
+// A floating title bar as it is painted: there is a gap between it and the content,
+// but for a window that is shown maximized
+static QRectF floatingTitleBar(const Decoration *decoration, const InternalSettingsPtr &settings)
+{
+    const qreal gap = paintedMaximized(decoration, settings) ? 0 : 4;
+    return QRectF(0, 0, decoration->size().width(), std::max<qreal>(decoration->borderTop() - gap, 0));
+}
+
+// How round the corners of the content are. With a floating title bar those of a
+// window that floats are as round as the window's own, and those of one that is shown
+// maximized go by the height of the font alone, which makes them a little smaller.
+static qreal contentRadius(const Decoration *decoration, const InternalSettingsPtr &settings, qreal windowRadius)
+{
+    if (!shownMaximized(decoration)) {
+        return settings->roundedCorners() ? windowRadius : 0;
+    }
+    const int radius = settings->otherCornerRadius() < 0 ? settings->cornerRadius() : settings->otherCornerRadius();
+    const int spacing = std::max(qRound(QFontMetricsF(decoration->settings()->font()).height() / 8), 1);
+    return KDecoration3::snapToPixelGrid(radius * spacing, decoration->window()->scale());
+}
+
+// The line along the bottom of a floating title bar, and along the edges of the content
+static constexpr QColor EdgeLine(0, 0, 0, 25);
+
+// The highlight along the top of the title bar, and of the content if that is turned on
+static constexpr QColor TopHighlight(255, 255, 255, 30);
+
+// Whether there is such a highlight: only on a dark title bar, and if it is enabled
+static bool hasTopHighlight(const Decoration *decoration, const InternalSettingsPtr &settings)
+{
+    return settings->drawHighlight() && qGray(decoration->titleBarColor().rgb()) < 130;
+}
+
+// Whether what is behind the window shows through what the decoration paints,
+// which is the only thing that blur is there for
+static bool paintsTranslucent(const Decoration *decoration, const InternalSettingsPtr &settings)
+{
+    if (decoration->titleBarColor().alpha() < 255) {
+        return true;
+    }
+    // The borders are in the title bar's colour when the window is shown maximized,
+    // and in one of their own otherwise. Those of a window with a floating title
+    // bar are not blurred then.
+    if (shownMaximized(decoration) || settings->floatingTitlebar()) {
+        return false;
+    }
+    const auto c = decoration->window();
+    return c->color(c->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Frame).alpha() < 255;
+}
+
+// What a shadow is made for. The shadow's texture holds the corners of the
+// window and what lies along its edges, so windows share one only when those
+// are the same: with a floating title bar that is the borders, the title bar's
+// height and the corner radius, as well as the shadow's own settings.
+struct ShadowKey {
+    int size = 0;
+    int strength = 0;
+    QRgb color = 0;
+    qreal radius = 0;
+    bool shaped = false; // cut to a floating title bar, see shadowMask()
+    QMarginsF borders;
+    qreal titleHeight = 0;
+
+    bool operator==(const ShadowKey &other) const
+    {
+        return size == other.size && strength == other.strength && color == other.color && radius == other.radius && shaped == other.shaped
+            && borders == other.borders && titleHeight == other.titleHeight;
+    }
+};
+
+// The shadows that were made, the most lately used last. A window that is
+// maximized or moved to a screen edge has other borders, and goes back to the
+// shadow it had.
+static std::vector<std::pair<ShadowKey, std::shared_ptr<KDecoration3::DecorationShadow>>> g_shadows;
+static constexpr size_t MaxShadows = 8;
+
+// What of the window the shadow is cut away under, in the texture: `frame` is
+// where the window's frame lies in it, and stands for a frame of any size, as
+// KWin stretches the middle row and column of the texture over what is
+// between its corners.
+//
+// Without a floating title bar that is the frame, round at its corners. With
+// one it is what shows of the window: the title bar, the borders that the
+// decoration paints, and the content, which is rounded at its corners as
+// well. The gap between the title bar and the content, and the corners cut
+// off the content, show what is behind the window, and so the shadow too.
+static QPainterPath shadowMask(const QRectF &frame, const ShadowKey &key)
+{
+    const qreal outline = key.radius > 0 ? key.radius + 0.5 : 0; // as the frame's own outline is cut
+    QPainterPath path;
+    if (!key.shaped) {
+        path.addRoundedRect(frame, outline, outline);
+        return path;
+    }
+
+    // the title bar
+    QPainterPath bar;
+    bar.addRoundedRect(QRectF(frame.left(), frame.top(), frame.width(), key.titleHeight), outline, outline);
+
+    // the borders: the frame below the title bar, as far in as the content
+    QPainterPath body;
+    body.addRoundedRect(frame, outline, outline);
+    QPainterPath below;
+    below.addRect(QRectF(frame.left(), frame.top() + key.borders.top(), frame.width(), frame.height() - key.borders.top()));
+    body = body.intersected(below);
+    const QRectF content = frame.adjusted(key.borders.left(), key.borders.top(), -key.borders.right(), -key.borders.bottom());
+    if (!content.isEmpty()) {
+        QPainterPath square;
+        square.addRect(content);
+        body = body.subtracted(square);
+
+        // the content, rounded as the window's corners are
+        QPainterPath rounded;
+        rounded.addRoundedRect(content, key.radius, key.radius);
+        body = body.united(rounded);
+    }
+    return bar.united(body);
+}
 
 //________________________________________________________________
 Decoration::Decoration(QObject *parent, const QVariantList &args)
@@ -154,8 +390,8 @@ Decoration::~Decoration()
 {
     g_sDecoCount--;
     if (g_sDecoCount == 0) {
-        // last deco destroyed, clean up shadow
-        g_sShadow.reset();
+        // last deco destroyed, clean up shadows
+        g_shadows.clear();
     }
 }
 
@@ -236,6 +472,52 @@ bool Decoration::init()
         setOpacity(value.toReal());
     });
 
+    // KWin has a decoration paint around the content only, not behind it, not on it and
+    // not in its blur. With a floating title bar there is something to do in all of these
+    // places, which the KWin effect that rounds the content does. How it looks is for the
+    // decoration to say, as it has the settings and the colours, and paints what is next
+    // to it. The effect goes by these properties and by nothing else:
+    //
+    //  - darklyContentRadius: how round the corners of the content are. It is there only
+    //    with a floating title bar, and the effect leaves a window without it alone.
+    //  - darklyShownMaximized: whether the title bar, the borders and the corners of the
+    //    content are in one piece, see shownMaximized()
+    //  - darklyContentFill: the colour of that piece, which the cut corners are filled
+    //    with, or else of the frame. A gap that the content leaves is filled with it too.
+    //  - darklyContentLine: the colour of the line along the bottom of the content, not
+    //    valid if there are no lines
+    //  - darklyContentTopLine: the same for the line along the top, which can look like
+    //    the title bar's highlight if that has one
+    //  - darklyBlurShape and darklyBlurRadius: the rounded rectangle that blurRegion()
+    //    stands for, empty if it is not round. A region is made of whole logical pixels,
+    //    so the curve itself, antialiased, is cut by the effect.
+    //
+    // All that changes how the window is painted comes with damaged(), also another state,
+    // which apply() says first of all. So they are right before anything else is told.
+    const auto tellEffect = [this] {
+        if (!m_internalSettings || !m_internalSettings->floatingTitlebar()) {
+            setProperty("darklyContentRadius", QVariant());
+            return;
+        }
+        const bool maximized = shownMaximized(this);
+        const auto c = window();
+        const QColor fill = maximized || borderBottom() < 1 ? titleBarColor() : c->color(c->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Frame);
+        const bool round = !maximized && !blurRegion().isEmpty();
+        setProperty("darklyShownMaximized", maximized);
+        setProperty("darklyContentFill", fill);
+        setProperty("darklyContentLine", maximized ? QColor() : EdgeLine);
+        QColor topLine = maximized ? QColor() : EdgeLine;
+        if (0 && !maximized && hasTopHighlight(this, m_internalSettings)) { // TODO: replace 0 with the future setting, 1 turns it on
+            topLine = TopHighlight;
+        }
+        setProperty("darklyContentTopLine", topLine);
+        setProperty("darklyBlurShape", round ? floatingTitleBar(this, m_internalSettings) : QRectF());
+        setProperty("darklyBlurRadius", m_scaledCornerRadius);
+        setProperty("darklyContentRadius", contentRadius(this, m_internalSettings, m_scaledCornerRadius));
+    };
+    connect(this, &KDecoration3::Decoration::damaged, this, tellEffect);
+    connect(this, &KDecoration3::Decoration::blurRegionChanged, this, tellEffect);
+
     reconfigure();
     updateTitleBar();
     updateBlur();
@@ -252,8 +534,10 @@ bool Decoration::init()
     connect(s.get(), &KDecoration3::DecorationSettings::decorationButtonsRightChanged, this, &Decoration::updateButtonsGeometryDelayed);
 
     // full reconfiguration
-    connect(s.get(), &KDecoration3::DecorationSettings::reconfigured, this, &Decoration::reconfigure);
+    // (the provider goes first, or the first window of all has its borders and its blur
+    // made for the settings as they were before)
     connect(s.get(), &KDecoration3::DecorationSettings::reconfigured, SettingsProvider::self(), &SettingsProvider::reconfigure, Qt::UniqueConnection);
+    connect(s.get(), &KDecoration3::DecorationSettings::reconfigured, this, &Decoration::reconfigure);
     connect(s.get(), &KDecoration3::DecorationSettings::reconfigured, this, &Decoration::updateButtonsGeometryDelayed);
 
     connect(window(), &KDecoration3::DecoratedWindow::activeChanged, this, &Decoration::recalculateBorders);
@@ -263,6 +547,9 @@ bool Decoration::init()
     connect(c, &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateBlur);
     connect(c, &KDecoration3::DecoratedWindow::adjacentScreenEdgesChanged, this, &Decoration::updateBlur);
     connect(this, &KDecoration3::Decoration::bordersChanged, this, &Decoration::updateBlur);
+    // KWin applies the borders first and puts the content between them after that, which
+    // it does not tell if the content keeps its size. So once more when it is done.
+    connect(this, &KDecoration3::Decoration::bordersChanged, this, &Decoration::updateBlur, Qt::QueuedConnection);
     connect(c, &KDecoration3::DecoratedWindow::shadedChanged, this, &Decoration::recalculateBorders);
     connect(c, &KDecoration3::DecoratedWindow::captionChanged, this, [this]() {
         // update the caption area
@@ -287,8 +574,38 @@ bool Decoration::init()
     // shade button doesn't resize properly so this is now required
     connect(this, &KDecoration3::Decoration::bordersChanged, this, &Decoration::updateButtonsGeometryDelayed);
 
+    // the shadow is cut to the borders and the title bar
+    connect(this, &KDecoration3::Decoration::bordersChanged, this, &Decoration::createShadow);
+
+    // maximized or restored for real, also where the borders are the same in both
+    connect(this, &KDecoration3::Decoration::currentStateChanged, this, &Decoration::updateBlur);
+    connect(this, &KDecoration3::Decoration::currentStateChanged, this, &Decoration::createShadow);
+    connect(c, &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::createShadow);
+    connect(c, &KDecoration3::DecoratedWindow::shadedChanged, this, &Decoration::createShadow);
+
+    // Tiled, or maximized in one direction, or in the other one, instead of in both.
+    // KWin does not send maximizedChanged for all of these, and the borders can be
+    // the same before and after. These come after recalculateBorders, see above.
+    for (const auto changed : {&KDecoration3::DecoratedWindow::maximizedHorizontallyChanged, &KDecoration3::DecoratedWindow::maximizedVerticallyChanged}) {
+        connect(c, changed, this, &Decoration::updateBlur);
+        connect(c, changed, this, &Decoration::updateTitleBar);
+        connect(c, changed, this, &Decoration::updateButtonsGeometry);
+        connect(c, changed, this, &Decoration::createShadow);
+    }
+    connect(c, &KDecoration3::DecoratedWindow::adjacentScreenEdgesChanged, this, &Decoration::createShadow);
+
+    // A tile can come to lie against the screen's edge, or no longer do so, with the
+    // window in it, when the gap between tiles is changed. KWin says nothing then,
+    // but the window gets another size.
+    connect(c, &KDecoration3::DecoratedWindow::sizeChanged, this, [this, c] {
+        if (askedMaximized(c, m_internalSettings) != std::static_pointer_cast<ShownState>(nextState())->maximized) {
+            recalculateBorders();
+        }
+    });
+
     createButtons();
     createShadow();
+    tellEffect();
     return true;
 }
 
@@ -296,74 +613,76 @@ bool Decoration::init()
 
 void Decoration::updateBlur()
 {
-    auto c = window();
+    // As the window is shown, not as it was asked to be: a region for the whole
+    // window, set while it is not maximized yet, is a square blurred outline
+    // around it that lasts until the application has resized.
+    const bool maximized = shownMaximized(this);
     const bool floating = m_internalSettings->floatingTitlebar();
     const QColor tbColor = titleBarColor();
 
     // Floating titlebars must remain non-opaque so KWin can blur
     // the decoration, including its borders.
-    const bool shouldBeOpaque =
-    !floating && tbColor.alpha() == 255 && c->isMaximized();
-
-    // Remember whether the opacity state changed.
-    const bool opacityChanged = (isOpaque() != shouldBeOpaque);
-    setOpaque(shouldBeOpaque);
+    setOpaque(!floating && tbColor.alpha() == 255 && maximized);
 
     // Recalculate the window shape before generating the blur region.
     calculateWindowAndTitleBarShapes(true);
 
-    QRegion blurRegion;
-
-    if (floating && !c->isMaximized()) {
-        // Preserve the existing floating-titlebar blur logic.
-        const QRect windowRect(QPoint(0, 0), c->size().toSize());
-
-        const int blurHeight =
-        buttonSize() + (Metrics::TitleBar_TopMargin * 2) + 8;
-
-        const qreal blurRadius = m_scaledCornerRadius;
-
-        QPainterPath path;
-        path.addRoundedRect(
-            QRectF(0, 0, windowRect.width(), blurHeight),
-                            blurRadius,
-                            blurRadius
-        );
-
-        blurRegion = QRegion(path.toFillPolygon().toPolygon());
+    QRegion region;
+    if (!paintsTranslucent(this, m_internalSettings)) {
+        // An opaque decoration asks for no blur at all. That also tells the KWin effect
+        // that rounds the content not to blur the corners that it fills in the title
+        // bar's colour.
+    } else if (floating && !maximized) {
+        // The title bar, and no more than that: what is blurred in the gap below it shows,
+        // and where the blur ends inside of the title bar shows through it. Its height is
+        // in whole pixels of the screen, which the region cannot always be, so it is the
+        // most of them that do not reach below the title bar. The corners are cut by the
+        // KWin effect, see darklyBlurShape.
+        const QRectF titleBar = floatingTitleBar(this, m_internalSettings);
+        const qreal scale = window()->scale();
+        int height = qFloor(titleBar.height());
+        if (std::round((height + 1) * scale) <= std::round(titleBar.height() * scale)) {
+            ++height;
+        }
+        region = QRect(0, 0, qCeil(titleBar.width()), height);
     } else {
         // Blur the complete decoration, including its borders.
-        blurRegion = QRegion(m_windowPath->toFillPolygon().toPolygon());
+        region = QRegion(m_windowPath->toFillPolygon().toPolygon());
     }
 
-    // Force KWin to refresh its cached blur information when opacity
-    // changes but the actual blur region remains identical.
-    if (opacityChanged) {
-        setBlurRegion(QRegion());
+    // KWin's blur effects look at the region when it changes. At the same time they look at
+    // how much of it lies behind the content, which they leave out, and at what the
+    // application wants blurred behind that, which can be all of it. When the window gets
+    // another size or other borders, those are not the same any more, but the region can
+    // be, above all an empty one. So the effects are told to look again in any case. If not,
+    // the blur, and the corners that are cut out of it, would stay where they were.
+    if (region != blurRegion()) {
+        setBlurRegion(region);
+    } else {
+        Q_EMIT blurRegionChanged();
     }
-
-    setBlurRegion(blurRegion);
 }
 
 
 //________________________________________________________________
 void Decoration::calculateWindowAndTitleBarShapes(const bool windowShapeOnly)
 {
+    const bool maximized = paintedMaximized(this, m_internalSettings);
+
 if (m_internalSettings->floatingTitlebar()){
     auto c = window();
     auto s = settings();
 
-    const qreal shrinkAmount = !isMaximized() ? 4 : 0;
+    const qreal shrinkAmount = !maximized ? 4 : 0;
 
     // --- Title Bar ---
     if (!windowShapeOnly || c->isShaded()) {
-        const qreal titleHeight = std::max<qreal>(borderTop() - shrinkAmount, 0);
-        m_titleRect = QRectF(0, 0, size().width(), titleHeight);
+        m_titleRect = floatingTitleBar(this, m_internalSettings);
 
         // Clear previous path
         m_titleBarPath->clear();
 
-        if (isMaximized() || !s->isAlphaChannelSupported()) {
+        if (maximized || !s->isAlphaChannelSupported()) {
             m_titleBarPath->addRect(m_titleRect);
         } else {
             m_titleBarPath->addRoundedRect(m_titleRect, m_scaledCornerRadius, m_scaledCornerRadius);
@@ -377,7 +696,7 @@ if (m_internalSettings->floatingTitlebar()){
         QRect adjustedRect = rect().toRect();
         adjustedRect.setHeight(std::max(adjustedRect.height() - int(shrinkAmount), 0));
 
-        if (s->isAlphaChannelSupported() && !isMaximized()) {
+        if (s->isAlphaChannelSupported() && !maximized) {
             m_windowPath->addRoundedRect(adjustedRect, m_scaledCornerRadius, m_scaledCornerRadius);
         } else {
             m_windowPath->addRect(adjustedRect);
@@ -393,7 +712,7 @@ if (m_internalSettings->floatingTitlebar()){
         // set titleBar geometry and path
         m_titleRect = QRectF(0, 0, size().width(), borderTop());
         m_titleBarPath->clear(); // clear the path for subsequent calls to this function
-        if (isMaximized() || !s->isAlphaChannelSupported()) {
+        if (maximized || !s->isAlphaChannelSupported()) {
             m_titleBarPath->addRect(m_titleRect);
 
         } else if (c->isShaded()) {
@@ -418,7 +737,7 @@ if (m_internalSettings->floatingTitlebar()){
     // set windowPath
     m_windowPath->clear(); // clear the path for subsequent calls to this function
     if (!c->isShaded()) {
-        if (s->isAlphaChannelSupported() && !isMaximized())
+        if (s->isAlphaChannelSupported() && !maximized)
             m_windowPath->addRoundedRect(rect(), m_scaledCornerRadius, m_scaledCornerRadius);
         else
             m_windowPath->addRect(rect());
@@ -434,6 +753,15 @@ void Decoration::updateTitleBar()
 {
     // The titlebar rect has margins around it so the window can be resized by dragging a decoration edge.
     auto s = settings();
+    if (m_internalSettings->floatingTitlebar() && (isLeftEdge() || isRightEdge() || isTopEdge() || isBottomEdge())) {
+        // Out to the edges of the screen that the window lies against. The margin
+        // stays at the others, as the window can still be resized there.
+        const qreal left = isLeftEdge() ? 0 : s->smallSpacing() * Metrics::TitleBar_SideMargin;
+        const qreal right = isRightEdge() ? 0 : s->smallSpacing() * Metrics::TitleBar_SideMargin;
+        const qreal top = isTopEdge() ? 0 : s->smallSpacing() * Metrics::TitleBar_TopMargin;
+        setTitleBar(QRectF(left, top, size().width() - left - right, borderTop() - top));
+        return;
+    }
     const bool maximized = isMaximized();
     const qreal width = maximized ? window()->width() : window()->width() - 2 * s->smallSpacing() * Metrics::TitleBar_SideMargin;
     const qreal height = (maximized || isTopEdge()) ? borderTop() : borderTop() - s->smallSpacing() * Metrics::TitleBar_TopMargin;
@@ -548,8 +876,17 @@ void Decoration::reconfigure()
 //________________________________________________________________
 void Decoration::recalculateBorders()
 {
+    // goes first, so that it is there when the borders made for it are applied
+    const bool maximized = askedMaximized(window(), m_internalSettings);
+    if (std::static_pointer_cast<ShownState>(nextState())->maximized != maximized) {
+        setState([maximized](KDecoration3::DecorationState *state) {
+            static_cast<ShownState *>(state)->maximized = maximized;
+        });
+    }
+
 if (m_internalSettings->floatingTitlebar()){
     const qreal scale = window()->nextScale();
+    const bool looksMaximized = maximized && !m_internalSettings->drawBorderOnMaximizedWindows();
     setBorders(bordersFor(scale));
 
     const qreal extSize = KDecoration3::snapToPixelGrid(settings()->largeSpacing(), scale);
@@ -570,14 +907,15 @@ if (m_internalSettings->floatingTitlebar()){
     qreal bottomLeftRadius = 0;
     qreal bottomRightRadius = 0;
 
-    if (m_internalSettings->roundedCorners()) {
+    // A maximized window is square, also at the edges that do not touch the screen's
+    if (m_internalSettings->roundedCorners() && !looksMaximized) {
         // Top corners
         if (!isTopEdge()) {
             topLeftRadius = m_scaledCornerRadius;
             topRightRadius = m_scaledCornerRadius;
         }
         // Bottom corners
-        if (!isBottomEdge() && !window()->isMaximized()) {
+        if (!isBottomEdge() && !maximized) {
             bottomLeftRadius = m_scaledCornerRadius;
             bottomRightRadius = m_scaledCornerRadius;
         }
@@ -587,7 +925,7 @@ if (m_internalSettings->floatingTitlebar()){
     setBorderRadius(KDecoration3::BorderRadius(topLeftRadius, topRightRadius, bottomRightRadius, bottomLeftRadius));
 #endif
 
-    if (isMaximized() || !outlinesEnabled()) {
+    if (looksMaximized || !outlinesEnabled()) {
 #if KDECORATION_VERSION >= KDECORATION_VERSION_CHECK(6, 6, 0)
         setBorderOutline(KDecoration3::BorderOutline()); // no outline
 #endif
@@ -596,11 +934,11 @@ if (m_internalSettings->floatingTitlebar()){
             window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive,
             ColorRole::Frame);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0) && KDECORATION_VERSION >= KDECORATION_VERSION_CHECK(6, 6, 0)
-        const auto color = window()->isMaximized()
+        const auto color = maximized
             ? titleBarColor()
             : KColorUtils::mix(frameColor, window()->palette().text().color(), KColorScheme::frameContrast());
 #else
-        const auto color = window()->isMaximized()
+        const auto color = maximized
             ? titleBarColor()
             : KColorUtils::mix(frameColor, window()->palette().text().color(), 0.2);
 #endif
@@ -714,12 +1052,20 @@ void Decoration::updateButtonsGeometry()
 if (m_internalSettings->floatingTitlebar()){
     const auto s = settings();
 
+    // The border of a maximized window is there for the content, the buttons are
+    // as far from the edge as they are without it
+    const bool maximized = paintedMaximized(this, m_internalSettings);
+    const qreal leftBorder = maximized ? 0 : borderLeft();
+    const qreal rightBorder = maximized ? 0 : borderRight();
+
     // adjust button position
     const auto buttonList = m_leftButtons->buttons() + m_rightButtons->buttons();
     for (KDecoration3::DecorationButton *button : buttonList) {
         auto btn = static_cast<Button *>(button);
 
         // vertical offset reduced to move buttons up
+        // (isMaximized() is meant here and below, both directions: it makes up for
+        // Button::drawIcon(), which moves the icons down in that state only)
         const int verticalOffset = (isTopEdge() ? s->smallSpacing() * Metrics::TitleBar_TopMargin : 0) + (isMaximized() ? 0 : 1);
 
         const QSizeF preferredSize = btn->preferredSize();
@@ -755,7 +1101,7 @@ if (m_internalSettings->floatingTitlebar()){
             m_leftButtons->setPos(QPointF(0, vPadding));
 
         } else {
-            m_leftButtons->setPos(QPointF(hPadding + borderLeft(), vPadding));
+            m_leftButtons->setPos(QPointF(hPadding + leftBorder, vPadding));
         }
     }
 
@@ -781,7 +1127,7 @@ if (m_internalSettings->floatingTitlebar()){
             m_rightButtons->setPos(QPointF(size().width() - m_rightButtons->geometry().width(), vPadding));
 
         } else {
-            m_rightButtons->setPos(QPointF(size().width() - m_rightButtons->geometry().width() - hPadding - borderRight(), vPadding));
+            m_rightButtons->setPos(QPointF(size().width() - m_rightButtons->geometry().width() - hPadding - rightBorder, vPadding));
         }
     }
 
@@ -867,6 +1213,14 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
     // TODO: optimize based on repaintRegion
     auto c = window();
     auto s = settings();
+    const bool maximized = shownMaximized(this);
+
+    // The colours can change without any of what updateBlur() is connected to: the
+    // opacity is one of the style's settings, and KWin is not told of those. Not
+    // done right here, as the blur effects must not be changed while painting.
+    if (paintsTranslucent(this, m_internalSettings) == blurRegion().isEmpty()) {
+        QTimer::singleShot(0, this, &Decoration::updateBlur);
+    }
 
     calculateWindowAndTitleBarShapes();
 
@@ -876,7 +1230,7 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing);
         painter->setPen(Qt::NoPen);
-        painter->setBrush(c->isMaximized()
+        painter->setBrush(maximized
             ? titleBarColor()
             : c->color(c->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Frame));
 
@@ -886,7 +1240,7 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
             painter->setClipRect(frameRect, Qt::IntersectClip);
         }
 
-        if (s->isAlphaChannelSupported() && !window()->isMaximized())
+        if (s->isAlphaChannelSupported() && !maximized)
             painter->drawRoundedRect(rect(), m_scaledCornerRadius, m_scaledCornerRadius);
         else
             painter->drawRect(rect());
@@ -912,6 +1266,7 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
 void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
 {
     const auto c = window();
+    const bool maximized = paintedMaximized(this, m_internalSettings);
     const QColor titleBarColor = this->titleBarColor();
     QRectF rect(QPointF(0, 0), QSizeF(size().width(), borderTop()));
     QBrush frontBrush;
@@ -939,16 +1294,16 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
     painter->drawPath(*m_titleBarPath);
 
     // top highlight
-    if (qGray(titleBarColor.rgb()) < 130 && m_internalSettings->drawHighlight()) {
-        if (isMaximized() || !s->isAlphaChannelSupported()) {
-            painter->setPen(QColor(255, 255, 255, 30));
+    if (hasTopHighlight(this, m_internalSettings)) {
+        if (maximized || !s->isAlphaChannelSupported()) {
+            painter->setPen(TopHighlight);
             painter->drawLine(m_titleRect.topLeft(), m_titleRect.topRight() - QPointF(1, 0));
 
         } else if (!c->isShaded()) {
             const QRect copy = m_titleRect.toRect().adjusted(isLeftEdge() ? -m_scaledCornerRadius : 0,
-                                                            isTopEdge() ? -m_scaledCornerRadius : 0,
-                                                            isRightEdge() ? m_scaledCornerRadius : 0,
-                                                            m_scaledCornerRadius);
+                                                             isTopEdge() ? -m_scaledCornerRadius : 0,
+                                                             isRightEdge() ? m_scaledCornerRadius : 0,
+                                                             m_scaledCornerRadius);
 
             QPixmap pix = QPixmap(copy.width(), copy.height());
             pix.fill(Qt::transparent);
@@ -956,7 +1311,7 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
             QPainter p(&pix);
             p.setRenderHint(QPainter::Antialiasing);
             p.setPen(Qt::NoPen);
-            p.setBrush(QColor(255, 255, 255, 30));
+            p.setBrush(TopHighlight);
             p.drawRoundedRect(copy, m_scaledCornerRadius, m_scaledCornerRadius);
 
             p.setBrush(Qt::black);
@@ -967,48 +1322,69 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
         }
     }
 
-    painter->restore();
+    // same as highlight, but now a shadow
+    if (m_internalSettings->floatingTitlebar() && !maximized && s->isAlphaChannelSupported()) {
+        const QRect r(QPoint(0, 0), m_titleRect.size().toSize());
 
-if (m_internalSettings->floatingTitlebar()){
-    const QColor outlineColor(this->outlineColor());
-    if (!c->isShaded() && outlineColor.isValid()) {
-        // outline
-        painter->setRenderHint(QPainter::Antialiasing, false);
-        painter->setBrush(Qt::NoBrush);
-        painter->setPen(outlineColor);
-        const QRectF separatorRect = m_titleRect.adjusted(0, 0, -1, -1);
-        painter->drawLine(separatorRect.bottomLeft(), separatorRect.bottomRight());
+        QPixmap pix(r.size());
+        pix.fill(Qt::transparent);
+
+        QPainter p(&pix);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(EdgeLine);
+        p.drawRoundedRect(r, m_scaledCornerRadius, m_scaledCornerRadius);
+
+        p.setBrush(Qt::black);
+        p.setCompositionMode(QPainter::CompositionMode_DestinationOut);
+        p.drawRoundedRect(r.adjusted(0, -3, 0, -1), m_scaledCornerRadius, m_scaledCornerRadius);
+        p.end();
+
+        painter->drawPixmap(m_titleRect.topLeft(), pix);
     }
 
-    // draw caption
-    painter->setFont(s->font());
-    painter->setPen(fontColor());
-    const auto cR = captionRect();
+    painter->restore();
 
-    // Move caption up by 2 pixels
-    QRectF captionRectMoved = cR.first;
-    if (!isMaximized())
-    captionRectMoved.translate(0, -2.0); // floating-point translation
-    const QString caption = painter->fontMetrics().elidedText(
-        c->caption(), Qt::ElideMiddle, int(captionRectMoved.width())
-    );
-    painter->drawText(captionRectMoved, cR.second | Qt::TextSingleLine, caption);
+    if (m_internalSettings->floatingTitlebar()){
+        const QColor outlineColor(this->outlineColor());
+        if (!c->isShaded() && outlineColor.isValid()) {
+            // outline
+            painter->setRenderHint(QPainter::Antialiasing, false);
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(outlineColor);
+            const QRectF separatorRect = m_titleRect.adjusted(0, 0, -1, -1);
+            painter->drawLine(separatorRect.bottomLeft(), separatorRect.bottomRight());
+        }
 
-    // draw all buttons
-    m_leftButtons->paint(painter, repaintRegion);
-    m_rightButtons->paint(painter, repaintRegion);
-} else {
-    // draw caption
-    painter->setFont(s->font());
-    painter->setPen(fontColor());
-    const auto cR = captionRect();
-    const QString caption = painter->fontMetrics().elidedText(c->caption(), Qt::ElideMiddle, cR.first.width());
-    painter->drawText(cR.first, cR.second | Qt::TextSingleLine, caption);
+        // draw caption
+        painter->setFont(s->font());
+        painter->setPen(fontColor());
+        const auto cR = captionRect();
 
-    // draw all buttons
-    m_leftButtons->paint(painter, repaintRegion);
-    m_rightButtons->paint(painter, repaintRegion);
-}
+        // Move caption up by 2 pixels
+        QRectF captionRectMoved = cR.first;
+        if (!maximized)
+            captionRectMoved.translate(0, -2.0); // floating-point translation
+            const QString caption = painter->fontMetrics().elidedText(
+                c->caption(), Qt::ElideMiddle, int(captionRectMoved.width())
+            );
+        painter->drawText(captionRectMoved, cR.second | Qt::TextSingleLine, caption);
+
+        // draw all buttons
+        m_leftButtons->paint(painter, repaintRegion);
+        m_rightButtons->paint(painter, repaintRegion);
+    } else {
+        // draw caption
+        painter->setFont(s->font());
+        painter->setPen(fontColor());
+        const auto cR = captionRect();
+        const QString caption = painter->fontMetrics().elidedText(c->caption(), Qt::ElideMiddle, cR.first.width());
+        painter->drawText(cR.first, cR.second | Qt::TextSingleLine, caption);
+
+        // draw all buttons
+        m_leftButtons->paint(painter, repaintRegion);
+        m_rightButtons->paint(painter, repaintRegion);
+    }
 }
 
 //________________________________________________________________
@@ -1089,81 +1465,113 @@ QPair<QRectF, Qt::Alignment> Decoration::captionRect() const
 //________________________________________________________________
 void Decoration::createShadow()
 {
-    if (!g_sShadow || g_shadowSizeEnum != m_internalSettings->shadowSize() || g_shadowStrength != m_internalSettings->shadowStrength()
-        || g_shadowColor != m_internalSettings->shadowColor()) {
-        g_shadowSizeEnum = m_internalSettings->shadowSize();
-        g_shadowStrength = m_internalSettings->shadowStrength();
-        g_shadowColor = m_internalSettings->shadowColor();
-
-        const CompositeShadowParams params = lookupShadowParams(g_shadowSizeEnum);
-        if (params.isNone()) {
-            g_sShadow.reset();
-            setShadow(g_sShadow);
-            return;
-        }
-
-        auto withOpacity = [](const QColor &color, qreal opacity) -> QColor {
-            QColor c(color);
-            c.setAlphaF(opacity);
-            return c;
-        };
-
-        const QSize boxSize =
-            BoxShadowRenderer::calculateMinimumBoxSize(params.shadow1.radius).expandedTo(BoxShadowRenderer::calculateMinimumBoxSize(params.shadow2.radius));
-
-        BoxShadowRenderer shadowRenderer;
-        shadowRenderer.setBorderRadius(m_scaledCornerRadius + 0.5);
-        shadowRenderer.setBoxSize(boxSize);
-
-        const qreal strength = static_cast<qreal>(g_shadowStrength) / 255.0;
-        shadowRenderer.addShadow(params.shadow1.offset, params.shadow1.radius, withOpacity(g_shadowColor, params.shadow1.opacity * strength));
-        shadowRenderer.addShadow(params.shadow2.offset, params.shadow2.radius, withOpacity(g_shadowColor, params.shadow2.opacity * strength));
-
-        QImage shadowTexture = shadowRenderer.render();
-
-        QPainter painter(&shadowTexture);
-        painter.setRenderHint(QPainter::Antialiasing);
-
-        const QRect outerRect = shadowTexture.rect();
-
-        QRect boxRect(QPoint(0, 0), boxSize);
-        boxRect.moveCenter(outerRect.center());
-
-        const QMargins padding = QMargins(boxRect.left() - outerRect.left() - Metrics::Shadow_Overlap - params.offset.x(),
-                                          boxRect.top() - outerRect.top() - Metrics::Shadow_Overlap - params.offset.y(),
-                                          outerRect.right() - boxRect.right() - Metrics::Shadow_Overlap + params.offset.x(),
-                                          outerRect.bottom() - boxRect.bottom() - Metrics::Shadow_Overlap + params.offset.y());
-        const QRect innerRect = outerRect - padding;
-
-        // Draw outline.
-        painter.setPen(withOpacity(g_shadowColor, 0.4 * strength));
-        painter.setBrush(Qt::NoBrush);
-        painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
-        if (m_internalSettings->floatingTitlebar()){
-        painter.drawRoundedRect(innerRect.adjusted(0, isMaximized() ? 0 : (buttonSize() + (Metrics::TitleBar_TopMargin * 2) + 13), 0, 0), m_scaledCornerRadius - 0.5, m_scaledCornerRadius - 0.5);
-        } else {
-        painter.drawRoundedRect(innerRect, m_scaledCornerRadius - 0.5, m_scaledCornerRadius - 0.5);
-        }
-
-        // Mask out inner rect.
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(Qt::black);
-        painter.setCompositionMode(QPainter::CompositionMode_DestinationOut);
-        if (m_internalSettings->floatingTitlebar()){
-        painter.drawRoundedRect(innerRect.adjusted(0, isMaximized() ? 0 : (buttonSize() + (Metrics::TitleBar_TopMargin * 2) + 13), 0, 0), m_scaledCornerRadius + 0.5, m_scaledCornerRadius + 0.5);
-        } else {
-        painter.drawRoundedRect(innerRect, m_scaledCornerRadius + 0.5, m_scaledCornerRadius + 0.5);
-        }
-
-        painter.end();
-
-        g_sShadow = std::make_shared<KDecoration3::DecorationShadow>();
-        g_sShadow->setPadding(padding);
-        g_sShadow->setInnerShadowRect(QRect(outerRect.center(), QSize(1, 1)));
-        g_sShadow->setShadow(shadowTexture);
+    if (!m_internalSettings) {
+        return;
+    }
+    ShadowKey key;
+    key.size = m_internalSettings->shadowSize();
+    key.strength = m_internalSettings->shadowStrength();
+    key.color = m_internalSettings->shadowColor().rgba();
+    key.radius = m_scaledCornerRadius;
+    // A maximized window has no gap and no round corners to cut the shadow to. KWin
+    // draws none when it is maximized in both directions, but does when it is in
+    // one or is tiled, and then it must not show through the square corners. A
+    // shaded window is its title bar alone.
+    const bool square = m_internalSettings->floatingTitlebar() && paintedMaximized(this, m_internalSettings);
+    if (square) {
+        key.radius = 0;
+    }
+    key.shaped = m_internalSettings->floatingTitlebar() && !square && !window()->isShaded() && settings()->isAlphaChannelSupported()
+        && !hideTitleBar();
+    if (key.shaped) {
+        key.borders = borders();
+        key.titleHeight = floatingTitleBar(this, m_internalSettings).height();
     }
 
-    setShadow(g_sShadow);
+    for (auto it = g_shadows.begin(); it != g_shadows.end(); ++it) {
+        if (it->first == key) {
+            auto entry = *it;
+            g_shadows.erase(it);
+            g_shadows.push_back(entry);
+            setShadow(entry.second);
+            return;
+        }
+    }
+
+    const CompositeShadowParams params = lookupShadowParams(key.size);
+    if (params.isNone()) {
+        setShadow(std::shared_ptr<KDecoration3::DecorationShadow>());
+        return;
+    }
+
+    auto withOpacity = [](const QColor &color, qreal opacity) -> QColor {
+        QColor c(color);
+        c.setAlphaF(opacity);
+        return c;
+    };
+
+    QSize boxSize =
+    BoxShadowRenderer::calculateMinimumBoxSize(params.shadow1.radius).expandedTo(BoxShadowRenderer::calculateMinimumBoxSize(params.shadow2.radius));
+
+    // KWin stretches the middle row and column of the texture over the
+    // window, so all of the window's corners and edges that are not the same
+    // all along have to be in the texture's corners. The box is made as big as
+    // that needs: the frame lies `Shadow_Overlap` outside of it and is moved
+    // by the offset.
+    if (key.shaped) {
+        const qreal reach = key.radius + 2;
+        const qreal top = std::max(key.borders.top(), key.titleHeight) + reach;
+        const qreal bottom = key.borders.bottom() + reach;
+        const qreal side = std::max(key.borders.left(), key.borders.right()) + reach;
+        const int halfHeight = int(std::ceil(std::max(top - Metrics::Shadow_Overlap - params.offset.y(), bottom - Metrics::Shadow_Overlap + params.offset.y())));
+        const int halfWidth = int(std::ceil(std::max(side - Metrics::Shadow_Overlap - params.offset.x(), side - Metrics::Shadow_Overlap + params.offset.x())));
+        // odd, so that there is a middle texel
+        boxSize = boxSize.expandedTo(QSize(2 * halfWidth + 1, 2 * halfHeight + 1));
+    }
+
+    BoxShadowRenderer shadowRenderer;
+    shadowRenderer.setBorderRadius(key.radius > 0 ? key.radius + 0.5 : 0);
+    shadowRenderer.setBoxSize(boxSize);
+
+    const qreal strength = static_cast<qreal>(key.strength) / 255.0;
+    const QColor shadowColor = m_internalSettings->shadowColor();
+    shadowRenderer.addShadow(params.shadow1.offset, params.shadow1.radius, withOpacity(shadowColor, params.shadow1.opacity * strength));
+    shadowRenderer.addShadow(params.shadow2.offset, params.shadow2.radius, withOpacity(shadowColor, params.shadow2.opacity * strength));
+
+    QImage shadowTexture = shadowRenderer.render();
+
+    QPainter painter(&shadowTexture);
+    painter.setRenderHint(QPainter::Antialiasing);
+
+    const QRect outerRect = shadowTexture.rect();
+
+    QRect boxRect(QPoint(0, 0), boxSize);
+    boxRect.moveCenter(outerRect.center());
+
+    const QMargins padding = QMargins(boxRect.left() - outerRect.left() - Metrics::Shadow_Overlap - params.offset.x(),
+                                      boxRect.top() - outerRect.top() - Metrics::Shadow_Overlap - params.offset.y(),
+                                      outerRect.right() - boxRect.right() - Metrics::Shadow_Overlap + params.offset.x(),
+                                      outerRect.bottom() - boxRect.bottom() - Metrics::Shadow_Overlap + params.offset.y());
+    const QRect innerRect = outerRect - padding;
+
+    // Mask out what the window covers.
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(Qt::black);
+    painter.setCompositionMode(QPainter::CompositionMode_DestinationOut);
+    painter.drawPath(shadowMask(QRectF(innerRect.topLeft(), QSizeF(innerRect.size())), key));
+
+    painter.end();
+
+    auto shadow = std::make_shared<KDecoration3::DecorationShadow>();
+    shadow->setPadding(padding);
+    shadow->setInnerShadowRect(QRect(outerRect.center(), QSize(1, 1)));
+    shadow->setShadow(shadowTexture);
+
+    if (g_shadows.size() >= MaxShadows) {
+        g_shadows.erase(g_shadows.begin());
+    }
+    g_shadows.emplace_back(key, shadow);
+    setShadow(shadow);
 }
 
 QMarginsF Decoration::bordersFor(qreal scale) const
@@ -1182,7 +1590,7 @@ QMarginsF Decoration::bordersFor(qreal scale) const
         // padding below
         const int baseSize = settings()->smallSpacing();
         if (m_internalSettings->floatingTitlebar()){
-        if (isMaximized())
+        if (askedMaximized(window(), m_internalSettings) && !m_internalSettings->drawBorderOnMaximizedWindows())
         top += KDecoration3::snapToPixelGrid((baseSize + 2) * Metrics::TitleBar_BottomMargin, scale);
         else
         top += KDecoration3::snapToPixelGrid((baseSize + 4.5) * Metrics::TitleBar_BottomMargin, scale);
@@ -1205,7 +1613,7 @@ QMarginsF Decoration::bordersFor(qreal scale) const
 
 qreal Decoration::maximizedContentBorder(qreal scale) const
 {
-    if (1 && window()->isMaximized()) { // TODO: replace 1 with the future setting
+    if (1 && askedMaximized(window(), m_internalSettings) && m_internalSettings->floatingTitlebar()) { // TODO: replace 1 with the future setting
         return KDecoration3::snapToPixelGrid(5, scale);
     }
     return 0;

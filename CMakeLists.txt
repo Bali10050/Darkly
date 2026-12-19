@@ -168,6 +168,12 @@ function(build_qt6)
             -DKDECORATION_VERSION_PATCH=${KDECORATION_VERSION_PATCH}
         )
         add_subdirectory(kdecoration)
+
+        option(WITH_KWIN_EFFECT "Build the KWin effect for the floating titlebar" ON)
+        if(WITH_KWIN_EFFECT)
+            find_package(KWin REQUIRED COMPONENTS kwin)
+            add_subdirectory(kwineffect)
+        endif()
     endif()
 
     ki18n_install(po)
