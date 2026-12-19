@@ -1301,9 +1301,9 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
 
         } else if (!c->isShaded()) {
             const QRect copy = m_titleRect.toRect().adjusted(isLeftEdge() ? -m_scaledCornerRadius : 0,
-                                                             isTopEdge() ? -m_scaledCornerRadius : 0,
-                                                             isRightEdge() ? m_scaledCornerRadius : 0,
-                                                             m_scaledCornerRadius);
+                                                            isTopEdge() ? -m_scaledCornerRadius : 0,
+                                                            isRightEdge() ? m_scaledCornerRadius : 0,
+                                                            m_scaledCornerRadius);
 
             QPixmap pix = QPixmap(copy.width(), copy.height());
             pix.fill(Qt::transparent);
@@ -1345,46 +1345,46 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
 
     painter->restore();
 
-    if (m_internalSettings->floatingTitlebar()){
-        const QColor outlineColor(this->outlineColor());
-        if (!c->isShaded() && outlineColor.isValid()) {
-            // outline
-            painter->setRenderHint(QPainter::Antialiasing, false);
-            painter->setBrush(Qt::NoBrush);
-            painter->setPen(outlineColor);
-            const QRectF separatorRect = m_titleRect.adjusted(0, 0, -1, -1);
-            painter->drawLine(separatorRect.bottomLeft(), separatorRect.bottomRight());
-        }
-
-        // draw caption
-        painter->setFont(s->font());
-        painter->setPen(fontColor());
-        const auto cR = captionRect();
-
-        // Move caption up by 2 pixels
-        QRectF captionRectMoved = cR.first;
-        if (!maximized)
-            captionRectMoved.translate(0, -2.0); // floating-point translation
-            const QString caption = painter->fontMetrics().elidedText(
-                c->caption(), Qt::ElideMiddle, int(captionRectMoved.width())
-            );
-        painter->drawText(captionRectMoved, cR.second | Qt::TextSingleLine, caption);
-
-        // draw all buttons
-        m_leftButtons->paint(painter, repaintRegion);
-        m_rightButtons->paint(painter, repaintRegion);
-    } else {
-        // draw caption
-        painter->setFont(s->font());
-        painter->setPen(fontColor());
-        const auto cR = captionRect();
-        const QString caption = painter->fontMetrics().elidedText(c->caption(), Qt::ElideMiddle, cR.first.width());
-        painter->drawText(cR.first, cR.second | Qt::TextSingleLine, caption);
-
-        // draw all buttons
-        m_leftButtons->paint(painter, repaintRegion);
-        m_rightButtons->paint(painter, repaintRegion);
+if (m_internalSettings->floatingTitlebar()){
+    const QColor outlineColor(this->outlineColor());
+    if (!c->isShaded() && outlineColor.isValid()) {
+        // outline
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(outlineColor);
+        const QRectF separatorRect = m_titleRect.adjusted(0, 0, -1, -1);
+        painter->drawLine(separatorRect.bottomLeft(), separatorRect.bottomRight());
     }
+
+    // draw caption
+    painter->setFont(s->font());
+    painter->setPen(fontColor());
+    const auto cR = captionRect();
+
+    // Move caption up by 2 pixels
+    QRectF captionRectMoved = cR.first;
+    if (!maximized)
+    captionRectMoved.translate(0, -2.0); // floating-point translation
+    const QString caption = painter->fontMetrics().elidedText(
+        c->caption(), Qt::ElideMiddle, int(captionRectMoved.width())
+    );
+    painter->drawText(captionRectMoved, cR.second | Qt::TextSingleLine, caption);
+
+    // draw all buttons
+    m_leftButtons->paint(painter, repaintRegion);
+    m_rightButtons->paint(painter, repaintRegion);
+} else {
+    // draw caption
+    painter->setFont(s->font());
+    painter->setPen(fontColor());
+    const auto cR = captionRect();
+    const QString caption = painter->fontMetrics().elidedText(c->caption(), Qt::ElideMiddle, cR.first.width());
+    painter->drawText(cR.first, cR.second | Qt::TextSingleLine, caption);
+
+    // draw all buttons
+    m_leftButtons->paint(painter, repaintRegion);
+    m_rightButtons->paint(painter, repaintRegion);
+}
 }
 
 //________________________________________________________________
