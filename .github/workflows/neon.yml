@@ -34,8 +34,17 @@ jobs:
         run: |
           apt install -y -qq libkf5coreaddons-dev libkf5configwidgets-dev libkf5iconthemes-dev \
                                   libkf5windowsystem-dev libkf5kcmutils-dev libkf6style6 \
-                                  qtdeclarative5-dev libkf5style-dev \
-                                  kwin-dev libdrm-dev libvulkan-dev libwayland-dev
+                                  qtdeclarative5-dev libkf5style-dev
+      - name: Install KWin effect dependencies
+        run: |
+          # kwin-dev needs the exact same build of kwin-common, which can't always be installed on neon.
+          # That should not block the release, so the package is built without the KWin effect then.
+          if ! apt install -y -qq kwin-dev kwin-common libdrm-dev libvulkan-dev libwayland-dev; then
+            echo "::warning title=KDE neon::kwin-dev can't be installed, building without the KWin effect (floating titlebar)"
+            # Show what is in the way
+            apt-cache policy kwin-dev kwin-common
+            apt-get install -s -o Debug::pkgProblemResolver=yes kwin-dev kwin-common || true
+          fi
       - name: Extract release tarball
         run: |
           tar xvf ${{ inputs.cache-file-path }}
@@ -47,9 +56,10 @@ jobs:
            -DBUILD_DEBS=ON
            )
            # The floating titlebar effect only compiles with KWin 6.7 or newer
-           kwin_version=$(dpkg-query -W -f='${source:Upstream-Version}' kwin-dev)
+           # The version is empty if kwin-dev is not installed, which counts as older than any other
+           kwin_version=$(dpkg-query -W -f='${source:Upstream-Version}' kwin-dev 2>/dev/null || true)
            if dpkg --compare-versions "$kwin_version" lt 6.7; then
-             echo "KWin $kwin_version is too old, building without the KWin effect"
+             echo "KWin ${kwin_version:-(not installed)} can't be used, building without the KWin effect"
              cmake_opts+=(-DWITH_KWIN_EFFECT=OFF)
            fi
            echo "${cmake_opts[@]}"

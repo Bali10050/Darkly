@@ -42,6 +42,13 @@ DEPEND="
 RDEPEND="${DEPEND}
 	!x11-themes/darkly-bin
 "
+# Only needed to build the KWin effect
+DEPEND+="
+	decorations? (
+		>=kde-plasma/kwin-6.7:6
+		dev-util/vulkan-headers
+	)
+"
 
 src_configure() {
 	local mycmakeargs=(

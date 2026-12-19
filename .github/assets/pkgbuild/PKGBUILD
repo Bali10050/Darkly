@@ -19,6 +19,8 @@ makedepends=(
     'cmake'
     'extra-cmake-modules'
     'git'
+    'kwin'
+    'vulkan-headers'
 )
 
 options=(!emptydirs !debug)
