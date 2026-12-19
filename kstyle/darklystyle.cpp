@@ -1192,6 +1192,11 @@ int Style::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWi
 //______________________________________________________________
 int Style::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *returnData) const
 {
+    // Looking up the palette in setSurfaceFormat() can query this hint again.
+    if (hint == SH_Widget_ShareActivation) {
+        return ParentStyleClass::styleHint(hint, option, widget, returnData);
+    }
+
     setSurfaceFormat(widget); /* FIXME Why here and nowhere else?
                                  Perhaps because of its use in qapplication.cpp. */
     switch (hint) {
@@ -2459,9 +2464,6 @@ bool Style::eventFilterCommandLinkButton(QCommandLinkButton *button, QEvent *eve
 //_____________________________________________________________________
 void Style::configurationChanged()
 {
-    // reload
-    StyleConfigData::self()->load();
-
     // reload configuration
     loadConfiguration();
 }
@@ -6008,7 +6010,7 @@ bool Style::drawMenuBarItemControl(const QStyleOption *option, QPainter *painter
         const auto textRect = option->fontMetrics.boundingRect(rect, textFlags, menuItemOption->text);
 
         // render text
-        const QPalette::ColorRole role = (useStrongFocus && sunken) ? QPalette::HighlightedText : QPalette::WindowText;
+        const QPalette::ColorRole role = (useStrongFocus && (sunken || selected )) ? QPalette::HighlightedText : QPalette::WindowText;
         drawItemText(painter, textRect, textFlags, palette, enabled, menuItemOption->text, role);
 
         // render outline
@@ -6145,14 +6147,12 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
 
         // icon mode
         QIcon::Mode mode;
-        if (selected && !useStrongFocus)
-            mode = QIcon::Active;
-        else if (selected)
-            mode = QIcon::Selected;
-        else if (enabled)
-            mode = QIcon::Normal;
-        else
+
+        if (enabled) {
+            mode = sunken ? QIcon::Selected : QIcon::Normal;
+        } else {
             mode = QIcon::Disabled;
+        }
 
         // icon state
         const QIcon::State iconState(sunken ? QIcon::On : QIcon::Off);
@@ -8339,7 +8339,7 @@ bool Style::drawScrollBarComplexControl(const QStyleOptionComplex *option, QPain
     if (option->state & State_Horizontal) {
         separatorRect = QRect(0, 0, option->rect.width(), 1);
     } else {
-        separatorRect = alignedRect(option->direction, Qt::AlignLeft, QSize(PenWidth::Frame, option->rect.height()), option->rect);
+        separatorRect = alignedRect(option->direction, Qt::AlignLeft | Qt::AlignTop, QSize(PenWidth::Frame, qMax(0, option->rect.height() - 2)), option->rect.adjusted(0, 1, 0, 0));
     }
 
     if (StyleConfigData::renderThinSeperatorBetweenTheScrollBar()) {
