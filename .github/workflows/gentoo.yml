@@ -72,7 +72,9 @@ jobs:
       - name: Build binary package
         run: |
           v=${{ inputs.version }}
-          emerge --oneshot --buildpkgonly x11-themes/darkly
+          # Portage verifies every package it creates, and this one is unsigned, so don't require a signature here.
+          # Packages from the official binhost are still verified (verify-signature in binrepos.conf)
+          FEATURES="-binpkg-request-signature" emerge --oneshot --buildpkgonly x11-themes/darkly
           gpkg=$(find /var/cache/binpkgs/x11-themes/darkly -name "darkly-$v*.gpkg.tar" | head -n1)
           test -n "$gpkg" || { echo "gpkg not found"; exit 1; }
           publish_filename=darkly-$v-gentoo-x86_64.gpkg.tar
