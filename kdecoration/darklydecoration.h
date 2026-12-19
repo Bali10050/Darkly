@@ -113,6 +113,10 @@ public:
 public Q_SLOTS:
     virtual bool init() override;
 
+protected:
+    //* the decoration state, which knows whether it is for a maximized window
+    std::shared_ptr<KDecoration3::DecorationState> createState() override;
+
 private Q_SLOTS:
     void reconfigure();
     void recalculateBorders();
@@ -140,6 +144,7 @@ private:
     inline bool hasNoBorders() const;
     inline bool hasNoSideBorders() const;
     QMarginsF bordersFor(qreal scale) const;
+    qreal maximizedContentBorder(qreal scale) const;
     //@}
 
     InternalSettingsPtr m_internalSettings;
