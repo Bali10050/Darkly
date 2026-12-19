@@ -66,7 +66,9 @@ jobs:
           cp ${{ inputs.cache-file-path }} /var/cache/distfiles/darkly-$v.tar.gz
           ebuild ${{ env.OVERLAY }}/x11-themes/darkly/darkly-$v.ebuild manifest
       - name: Install dependencies
-        run: emerge --oneshot --onlydeps --with-bdeps=y x11-themes/darkly
+        # --changed-use: the stage3 packages were built for the default profile. Without it, Portage can keep the
+        # preinstalled zlib[-minizip] and ask for minizip-ng[compat] instead of reinstalling zlib[minizip]
+        run: emerge --oneshot --onlydeps --with-bdeps=y --changed-use x11-themes/darkly
       - name: Build binary package
         run: |
           v=${{ inputs.version }}
