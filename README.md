@@ -170,6 +170,43 @@ Adjust flatpak settings (via Flatseal or command)
 
 ***
 
+#### Gentoo
+
+Gentoo only ships Qt6/KF6, so build with `QT6`:
+
+```
+sudo emerge --ask --noreplace dev-build/cmake kde-frameworks/extra-cmake-modules \
+      dev-qt/qtbase:6 dev-qt/qtdeclarative:6 kde-plasma/kdecoration:6 \
+      kde-frameworks/kcmutils:6 kde-frameworks/kcolorscheme:6 kde-frameworks/kconfig:6 \
+      kde-frameworks/kconfigwidgets:6 kde-frameworks/kcoreaddons:6 kde-frameworks/kguiaddons:6 \
+      kde-frameworks/ki18n:6 kde-frameworks/kiconthemes:6 kde-frameworks/kirigami:6 \
+      kde-frameworks/kwindowsystem:6 kde-frameworks/frameworkintegration:6
+```
+
+```
+git clone --single-branch --depth=1 https://github.com/Bali10050/Darkly.git
+cd Darkly
+./install.sh QT6
+```
+
+Alternatively, use the ebuilds from the [Releases](https://github.com/Bali10050/Darkly/releases) page.
+Each release ships `darkly-<version>-gentoo-overlay.tar.gz` with two packages, Manifests included:
+
+- `x11-themes/darkly`: builds from source.
+- `x11-themes/darkly-bin`: installs the prebuilt `darkly-<version>-gentoo-x86_64.gpkg.tar` (amd64 only).
+  It needs at least the Qt/KF6/Plasma versions it was built against, which are set at the top of the ebuild.
+
+```
+sudo eselect repository create darkly
+sudo tar -xzf darkly-<version>-gentoo-overlay.tar.gz -C /var/db/repos/darkly
+echo 'x11-themes/darkly-bin ~amd64' | sudo tee /etc/portage/package.accept_keywords/darkly
+sudo emerge --ask x11-themes/darkly-bin    # or x11-themes/darkly to build from source
+```
+
+The ebuild sources live in [`.github/assets/gentoo`](.github/assets/gentoo).
+
+***
+
 #### Void Linux
 
 ```
