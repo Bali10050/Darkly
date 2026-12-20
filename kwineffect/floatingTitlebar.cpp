@@ -301,6 +301,15 @@ namespace KWin
     class InContext
     {
     public:
+        // Gives the context that was current back, see makeCurrent(). This is the
+        // first member of what holds the things, so it goes last.
+        ~InContext()
+        {
+            if (m_previous && m_previous != m_context.get()) {
+                (void)m_previous->makeCurrent();
+            }
+        }
+
         // What is made from now on is made in the current context
         void enter()
         {
@@ -309,16 +318,25 @@ namespace KWin
             }
         }
 
-        // For the destructor of what holds these things, which comes before theirs
-        void makeCurrent() const
+        // For the destructor of what holds these things, which comes before theirs.
+        // The one that was current is current again afterwards: KWin may be getting
+        // another graphics card's output ready, and would go on in this context.
+        void makeCurrent()
         {
             if (m_context) {
+                m_previous = EglContext::currentContext();
                 (void)m_context->makeCurrent();
             }
         }
 
+        EglContext *owner() const
+        {
+            return m_context.get();
+        }
+
     private:
         std::shared_ptr<EglContext> m_context;
+        EglContext *m_previous = nullptr;
     };
 
     // What is made once for every graphics card that paints. It is kept until the last of
@@ -344,6 +362,22 @@ namespace KWin
             for (auto it = m_entries.begin(); it != m_entries.end();) {
                 it->second.views.erase(view);
                 it = it->second.views.empty() ? m_entries.erase(it) : std::next(it);
+            }
+        }
+
+        // Calls `function` with the tools of every context, which is made current for it
+        template<typename Function>
+        void forEach(Function function)
+        {
+            EglContext *previous = EglContext::currentContext();
+            for (auto &[context, entry] : m_entries) {
+                if (EglContext *owner = entry.context.owner(); owner && EglContext::currentContext() != owner) {
+                    (void)owner->makeCurrent();
+                }
+                function(entry.tools);
+            }
+            if (previous && EglContext::currentContext() != previous) {
+                (void)previous->makeCurrent();
             }
         }
 
@@ -641,10 +675,13 @@ namespace KWin
     //    of the cut corners
     //  - maximized with a blurred title bar: the cut corners are blurred, so that
     //    their title bar coloured fill matches the title bar. The top ones carry
-    //    on the pixels the blur effect made right above them; nothing is blurred
-    //    near the bottom ones, so those are blurred here, the way that effect
-    //    blurs the title bar: with its settings, and from a rectangle of the
-    //    same size. Corners that the effect blurs anyway are left alone: those
+    //    on the pixels the blur effect made right above them, and the bottom ones
+    //    those that it made right below them, in the window's bottom border. That
+    //    needs nothing of what is behind the window but what can be seen anyway,
+    //    so the window is never taken as translucent for it, see prepare(). It used
+    //    to blur a strip as wide as the window behind the bottom of its content,
+    //    which had KWin paint all that lies behind a maximized window, in every
+    //    frame. Corners that the effect blurs anyway are left alone: those
     //    that the application asks to have blurred, and those that it does not
     //    declare opaque anywhere, where the effect blurs what it is set to blur.
     //    A corner that the declared opaque region touches only in part, as
@@ -683,62 +720,6 @@ void main()
     position0 = position;
     texcoord0 = texcoord;
     gl_Position = modelViewProjectionMatrix * vec4(position, 0.0, 1.0);
-}
-    )glsl");
-
-    // The two halves of the dual Kawase blur, with the sample pattern of KWin's
-    // or, as Glass does it, one pattern for both.
-    static const QByteArray kBlurFragment = QByteArrayLiteral(R"glsl(
-#version 140
-
-uniform sampler2D sampler;
-uniform vec2 reach;
-uniform int mode; // 0: KWin downwards, 1: KWin upwards, 2: Glass
-uniform float boost;
-
-in vec2 texcoord0;
-
-out vec4 fragColor;
-
-void main()
-{
-    vec2 uv = texcoord0;
-    vec2 o = reach;
-    vec4 sum;
-    if (mode == 2) {
-        sum = texture(sampler, uv) * 4.0;
-        sum += texture(sampler, uv + vec2(-2.0 * o.x, 0.0));
-        sum += texture(sampler, uv + vec2(2.0 * o.x, 0.0));
-        sum += texture(sampler, uv + vec2(0.0, -2.0 * o.y));
-        sum += texture(sampler, uv + vec2(0.0, 2.0 * o.y));
-        sum += texture(sampler, uv + vec2(-o.x, -o.y)) * 2.0;
-        sum += texture(sampler, uv + vec2(o.x, -o.y)) * 2.0;
-        sum += texture(sampler, uv + vec2(-o.x, o.y)) * 2.0;
-        sum += texture(sampler, uv + vec2(o.x, o.y)) * 2.0;
-        sum /= 16.0;
-        if (boost > 1.001) {
-            float luma = dot(sum.rgb, vec3(0.2126, 0.7152, 0.0722));
-            sum.rgb = mix(vec3(luma), sum.rgb, mix(1.0, boost, smoothstep(0.04, 0.25, luma)));
-        }
-        fragColor = sum;
-    } else if (mode == 0) {
-        sum = texture(sampler, uv) * 4.0;
-        sum += texture(sampler, uv - o);
-        sum += texture(sampler, uv + o);
-        sum += texture(sampler, uv + vec2(o.x, -o.y));
-        sum += texture(sampler, uv + vec2(-o.x, o.y));
-        fragColor = sum / 8.0;
-    } else {
-        sum = texture(sampler, uv + vec2(-2.0 * o.x, 0.0));
-        sum += texture(sampler, uv + vec2(2.0 * o.x, 0.0));
-        sum += texture(sampler, uv + vec2(0.0, -2.0 * o.y));
-        sum += texture(sampler, uv + vec2(0.0, 2.0 * o.y));
-        sum += texture(sampler, uv + vec2(-o.x, -o.y)) * 2.0;
-        sum += texture(sampler, uv + vec2(o.x, -o.y)) * 2.0;
-        sum += texture(sampler, uv + vec2(-o.x, o.y)) * 2.0;
-        sum += texture(sampler, uv + vec2(o.x, o.y)) * 2.0;
-        fragColor = sum / 12.0;
-    }
 }
     )glsl");
 
@@ -1033,7 +1014,7 @@ void main()
         Leave,    // nothing
         Cut,      // take the blur away: bring the background back as it was
         Continue, // top corner: carry the title bar's blur on below it
-        Blur,     // bottom corner: blur it like the title bar
+        Blur,     // bottom corner: carry the border's blur on above it
     };
 
     // Corners are numbered top left, top right, bottom left, bottom right: the
@@ -1045,7 +1026,6 @@ void main()
         std::array<Corner, AllCorners> corners{};
         RectF surface; // the rounded surface, relative to the window
         RectF blur;    // what the title bar is blurred from, relative to the window
-        RectF strip;   // the same moved to the bottom, for Corner::Blur
         RectF decorationBlur; // what the decoration has blurred, relative to the window
         qreal decorationBlurRadius = 0;
         bool decorationPaints = false; // that is what it paints, not all of the window
@@ -1088,15 +1068,15 @@ void main()
         // Before a frame: decides what each corner needs and has KWin repaint
         // enough for it when something changes behind the window.
         //
-        // Returns whether the window has to be painted as translucent. Only
-        // corners that are blurred here do: the blur is made from what is behind
-        // the bottom of the window, below its content, which KWin does not paint
-        // there while the content is taken to hide it. Everything else this effect
-        // does with the background is at corners, which KWin knows to be see-through
-        // as the content is rounded there. Taking more windows as translucent than
-        // that gives up occlusion culling: every window below them is painted,
-        // and blurred, whether it can be seen or not, which is what made moving
-        // and maximizing windows so slow.
+        // Returns whether the window has to be painted as translucent, which no
+        // window does any more. All this effect does with the background is at
+        // corners, which KWin knows to be see-through as the content is rounded
+        // there, and the corners that match a blurred title bar only carry on what the
+        // blur effect has made next to them. Taking a window as
+        // translucent gives up occlusion culling: every window below it is painted,
+        // and blurred, whether it can be seen or not, also whenever something
+        // changes behind it, which made maximized windows with a blurred title bar
+        // several times slower to paint.
         bool prepare(EffectWindow *window, const Look &look)
         {
             const CornerPlan plan = planFor(window, look);
@@ -1118,15 +1098,21 @@ void main()
                 title = RectF(0, 0, window->width(), window->contentsRect().top() + std::max(radius.topLeft(), radius.topRight()));
             }
             setRepaintArea(state.titleItem, window, title);
-            setRepaintArea(state.bottomItem, window, plan.strip);
-            return plan.has(Corner::Blur);
+            // the same for the bottom corners and the border below them, which they carry on
+            RectF bottom;
+            if (plan.corners[2] == Corner::Blur || plan.corners[3] == Corner::Blur) {
+                const BorderRadius radius = window->windowItem()->surfaceItem()->borderRadius();
+                const qreal top = plan.surface.bottom() - std::max(radius.bottomLeft(), radius.bottomRight());
+                bottom = RectF(0, top, window->width(), window->height() - top);
+            }
+            setRepaintArea(state.bottomItem, window, bottom);
+            return false;
         }
 
         // The same for a window that is closing, which keeps what it had
-        bool prepareClosing(EffectWindow *window) const
+        bool prepareClosing(EffectWindow *) const
         {
-            const auto it = m_windows.find(window);
-            return it != m_windows.end() && it->second.plan.has(Corner::Blur);
+            return false;
         }
 
         // Called before anything paints the window: saves the background. There is no
@@ -1235,7 +1221,6 @@ void main()
             State &state = m_windows[window];
             ViewCopies &copies = state.views[view];
             copies.context.enter();
-            const GLenum format = formatOf(renderTarget);
 
             for (int i = 0; i < AllCorners; ++i) {
                 if (plan.corners[i] == Corner::Cut) {
@@ -1330,27 +1315,6 @@ void main()
                 }
             }
 
-            if (plan.has(Corner::Blur)) {
-                // Rounded as the blur effect rounds the title bar's rectangle and
-                // only then moved down, so that both are the same size in pixels
-                const Rect source = RectF(plan.blur.x() * scaling.x() + translation.x() + window->x(),
-                                          plan.blur.y() * scaling.y() + translation.y() + window->y(),
-                                          plan.blur.width() * scaling.x(), plan.blur.height() * scaling.y())
-                .rounded();
-                const int bottom = qRound(window->y() + translation.y() + plan.surface.bottom() * scaling.y());
-                const Rect strip = source.translated(0, std::max(bottom - source.y() - source.height(), 0));
-                if (updateStrip(copies, strip, renderTarget, viewport, deviceRegion)) {
-                    copies.blurOutdated = true;
-                }
-                const BlurSettings &settings = blurSettings();
-                const bool visible = touches(deviceRegion, toDevice(viewport, paint.squares[2]))
-                || touches(deviceRegion, toDevice(viewport, paint.squares[3]));
-                if (visible && (copies.blurOutdated || !(copies.blurredWith == settings))) {
-                    copies.blurOutdated = !blur(copies, settings, format);
-                    copies.blurredWith = settings;
-                }
-            }
-
             paint.plan = plan;
             return paint;
         }
@@ -1409,18 +1373,28 @@ void main()
                     }
 
                     case Corner::Blur: {
-                        if (copies.blurOutdated || copies.levels.empty()) {
+                        // The rows right below the content, mirrored upwards: the window's
+                        // border, which the blur effect has blurred along with the title
+                        // bar. The fill around the curve then comes out just like the border
+                        // that it lies against. Nothing but the border is taken, and with no
+                        // border below the content there is nothing to carry on.
+                        const int line = int(std::round(paint.box.y() + paint.box.w()));
+                        const Rect screen = viewport.scaledRenderRect();
+                        const int below = std::min(int(std::floor(paint.outline.y() + paint.outline.w())), screen.y() + screen.height() - 1) - line;
+                        const int rows = std::min(square.height(), below);
+                        if (rows < 1) {
                             break;
                         }
-                        // placed in pixels as the blur effect places its own
-                        const RectF strip(RectF(copies.strip.area).scaled(viewport.scale()).rounded());
-                        // Glass leaves the window's own opacity out
-                        const qreal opacity = (copies.blurredWith.glass ? 1.0 : paint.window->opacity()) * data.opacity();
-                        replace(paint, paint.box, paint.boxRadius, false, square, viewport, deviceRegion, copies.levels.front().texture.get(), &paint.outline, opacity * opacity,
-                                [&strip](const QPointF &p) {
-                                    return textureCoordinate(p, strip);
-                                },
-                                &copies.blurredWith);
+                        Copy &copy = copies.bottom[i - 2];
+                        update(copy, Rect(square.x(), line, square.width(), rows), renderTarget, viewport, deviceRegion);
+                        if (!copy.valid()) {
+                            break;
+                        }
+                        const qreal last = line + rows - 0.5;
+                        replace(paint, paint.box, paint.boxRadius, false, square, viewport, deviceRegion, copy.texture.get(), &paint.outline, 1.0,
+                                [&copy, line, last](const QPointF &p) {
+                                    return textureCoordinate(QPointF(p.x(), std::min(2.0 * line - p.y(), last)), RectF(copy.area));
+                                });
                         break;
                     }
                 }
@@ -1496,6 +1470,17 @@ void main()
             {
                 return framebuffer && framebuffer->valid();
             }
+
+            // For scratch space, which copies of other sizes take turns with: one at
+            // least as big as `size` is kept, instead of making one anew every time
+            void reserve(GLenum format, const QSize &size, GLenum filter)
+            {
+                if (!texture || texture->internalFormat() != format) {
+                    allocate(format, size, filter);
+                } else if (texture->width() < size.width() || texture->height() < size.height()) {
+                    allocate(format, size.expandedTo(texture->size()), filter);
+                }
+            }
         };
 
         // Every screen has its own copies
@@ -1508,16 +1493,12 @@ void main()
             InContext context;
             std::array<Copy, AllCorners> background; // under each corner, before any blur
             std::array<Copy, 2> titleBar;   // above the top corners, after the blur effect
-            Copy strip;                     // background along the bottom of the window
-            std::vector<Copy> levels;       // its blur
-            BlurSettings blurredWith;
-            bool blurOutdated = true;
+            std::array<Copy, 2> bottom;     // below the bottom corners, after the blur effect
         };
 
         // And every graphics card that paints has its own of these
         struct Tools {
             std::unique_ptr<GLShader> cornerShader;
-            std::unique_ptr<GLShader> blurShader;
             Copy scratch;
         };
 
@@ -1728,14 +1709,6 @@ void main()
                     plan.corners[i] = i < 2 ? Corner::Continue : Corner::Blur;
                 }
             }
-
-            if (plan.has(Corner::Blur)) {
-                // A blur repeats the pixels at the edges of what it is computed
-                // from, so its size shows in the result: the title bar's own, or
-                // more where the application has parts of its content blurred
-                // too. Moved to the bottom, or left as it is if it reaches that.
-                plan.strip = plan.blur.translated(0, std::max<qreal>(plan.surface.bottom() - plan.blur.bottom(), 0));
-            }
             return plan;
         }
 
@@ -1874,7 +1847,7 @@ void main()
                 return;
             }
             Copy &scratch = tools().scratch;
-            scratch.allocate(formatOf(renderTarget), covered.size(), GL_NEAREST);
+            scratch.reserve(formatOf(renderTarget), covered.size(), GL_NEAREST);
             if (!scratch.valid()) {
                 return;
             }
@@ -1887,30 +1860,6 @@ void main()
                 }
             }
             GLFramebuffer::popFramebuffer();
-        }
-
-        // Keeps the saved background along the bottom up to date, at logical
-        // resolution as KWin's blur does. Returns whether it changed.
-        static bool updateStrip(ViewCopies &copies, const Rect &strip, const RenderTarget &renderTarget, const RenderViewport &viewport, const Region &deviceRegion)
-        {
-            Copy &copy = copies.strip;
-            const bool fresh = copy.allocate(formatOf(renderTarget), strip.size(), GL_LINEAR) || copy.area != strip;
-            if (!copy.valid()) {
-                return false;
-            }
-            copy.area = strip;
-            Region dirty(strip);
-            if (fresh) {
-                if (!covers(deviceRegion, viewport.mapToDeviceCoordinatesAligned(strip))) {
-                    effects->addRepaint(strip);
-                }
-            } else if (deviceRegion != Region::infinite()) {
-                dirty = viewport.mapFromDeviceCoordinatesContained(deviceRegion).intersected(strip);
-            }
-            for (const Rect &rect : dirty.rects()) {
-                copy.framebuffer->blitFromRenderTarget(renderTarget, viewport, rect, rect.translated(-strip.topLeft()));
-            }
-            return !dirty.isEmpty();
         }
 
         template<typename TextureCoordinate>
@@ -1937,53 +1886,6 @@ void main()
         static QVector2D textureCoordinate(const QPointF &point, const RectF &area)
         {
             return QVector2D((point.x() - area.x()) / area.width(), 1.0 - (point.y() - area.y()) / area.height());
-        }
-
-        bool blur(ViewCopies &copies, const BlurSettings &settings, GLenum format)
-        {
-            std::unique_ptr<GLShader> &shader = tools().blurShader;
-            if (!shader) {
-                shader = ShaderManager::instance()->generateCustomShader(ShaderTrait::MapTexture, kCornerVertex, kBlurFragment);
-            }
-            if (!shader || !copies.strip.valid()) {
-                return false;
-            }
-            copies.levels.resize(settings.iterations);
-            for (int i = 0; i < settings.iterations; ++i) {
-                const QSize size = (copies.strip.texture->size() / (2 << i)).expandedTo(QSize(1, 1));
-                copies.levels[i].allocate(format, size, GL_LINEAR);
-                if (!copies.levels[i].valid()) {
-                    return false;
-                }
-            }
-
-            glDisable(GL_BLEND);
-            ShaderBinder binder(shader.get());
-            const auto pass = [&](const Copy &from, const Copy &to) {
-                const QRectF target(QPointF(), to.texture->size());
-                QMatrix4x4 projection;
-                projection.ortho(target);
-                shader->setUniform(GLShader::Mat4Uniform::ModelViewProjectionMatrix, projection);
-                shader->setUniform("reach", QVector2D(0.5f / from.texture->width(), 0.5f / from.texture->height()) * settings.offset);
-                from.texture->bind();
-                GLFramebuffer::pushFramebuffer(to.framebuffer.get());
-                drawRects({RectF(target)}, [&target](const QPointF &p) {
-                    return textureCoordinate(p, RectF(target));
-                });
-                GLFramebuffer::popFramebuffer();
-            };
-            shader->setUniform("mode", settings.glass ? 2 : 0);
-            shader->setUniform("boost", 1.0f);
-            for (int i = 0; i < settings.iterations; ++i) {
-                pass(i == 0 ? copies.strip : copies.levels[i - 1], copies.levels[i]);
-            }
-            shader->setUniform("mode", settings.glass ? 2 : 1);
-            for (int i = settings.iterations - 1; i > 0; --i) {
-                // Glass boosts the colours in the last of these
-                shader->setUniform("boost", i == 1 ? settings.boost : 1.0f);
-                pass(copies.levels[i], copies.levels[i - 1]);
-            }
-            return true;
         }
 
         Tools &tools()
@@ -2197,11 +2099,31 @@ void main()
     class SeamlessEdge
     {
     public:
+        // What the outermost pixel of a corner comes out as on the screen depends on, see
+        // finish(): it is painted anew only when one of these changes
+        struct FillKey {
+            QColor color;      // the fill, as the decoration says
+            qreal brightness = 1;
+            qreal saturation = 1;
+            std::shared_ptr<ColorDescription> colorDescription; // of the screen
+            int radius = 0;
+            qreal scale = 0;
+            GLint format = 0;
+
+            bool operator==(const FillKey &other) const
+            {
+                return color == other.color && brightness == other.brightness && saturation == other.saturation && radius == other.radius
+                    && scale == other.scale && format == other.format && colorDescription && other.colorDescription
+                    && *colorDescription == *other.colorDescription;
+            }
+        };
+
         // Called when the window has just been painted the way it is, not moved,
         // scaled or faded, with a fill that is opaque. `draw` paints the window
         // once more, into what it is given.
         template<typename Draw>
-        void finish(RenderView *view, EffectWindow *window, const RenderTarget &renderTarget, const RenderViewport &viewport, const Region &deviceRegion, Draw draw)
+        void finish(RenderView *view, EffectWindow *window, const RenderTarget &renderTarget, const RenderViewport &viewport, const Region &deviceRegion,
+                    const QColor &fillColor, const WindowPaintData &data, Draw draw)
         {
             const WindowItem *windowItem = window->windowItem();
             const SurfaceItem *surface = windowItem ? windowItem->surfaceItem() : nullptr;
@@ -2253,7 +2175,7 @@ void main()
             // the coordinates of the framebuffer, so it makes no difference if the
             // screen is turned or flipped.
             const Format format = currentFormat();
-            auto &[copies, fill] = tools.copies[format.internal];
+            auto &copies = tools.copies[format.internal].parts;
             const QPoint toDevice = CornerBlur::toDevice(viewport, box).topLeft() - box.topLeft();
             std::array<Rect, Parts> copied; // where they were in the framebuffer
             bool any = false;
@@ -2270,21 +2192,43 @@ void main()
                 copied[i] = from;
                 any = true;
             }
-            if (!any || !fill.allocate(format, QSize(1, 1))) {
+            if (!any) {
                 return;
             }
 
             // The outermost pixel of a corner shows nothing but the fill, or, in a
             // corner too small for that, the title bar right above it does. It is
             // painted by itself, as on the screen another window may be on top.
-            const QPoint outermost = box.topLeft() - QPoint(0, radius < 4 ? 1 : 0);
-            const RenderTarget pixel(fill.framebuffer.get(), renderTarget.colorDescription());
-            const RenderViewport corner(RectF(Rect(outermost, QSize(1, 1))).scaled(1.0 / scale), scale, pixel, QPoint());
-            GLFramebuffer::pushFramebuffer(fill.framebuffer.get());
-            glClearColor(0, 0, 0, 0);
-            glClear(GL_COLOR_BUFFER_BIT);
-            draw(pixel, corner, Region(Rect(0, 0, 1, 1)));
-            GLFramebuffer::popFramebuffer();
+            // That is all of the window painted once more, so it is kept for as long
+            // as nothing that it depends on changes.
+            Fill &fillCache = tools.fills[window];
+            Copy &fill = fillCache.pixel;
+            const FillKey key{
+                .color = fillColor,
+                .brightness = data.brightness(),
+                .saturation = data.saturation(),
+                .colorDescription = renderTarget.colorDescription(),
+                .radius = radius,
+                .scale = scale,
+                .format = format.internal,
+            };
+            if (!(fillCache.key == key) || !fill.framebuffer) {
+                if (fillCache.key.format != key.format) {
+                    fill.release(); // allocate() keeps a texture of another format
+                }
+                if (!fill.allocate(format, QSize(1, 1))) {
+                    return;
+                }
+                const QPoint outermost = box.topLeft() - QPoint(0, radius < 4 ? 1 : 0);
+                const RenderTarget pixel(fill.framebuffer.get(), renderTarget.colorDescription());
+                const RenderViewport corner(RectF(Rect(outermost, QSize(1, 1))).scaled(1.0 / scale), scale, pixel, QPoint());
+                GLFramebuffer::pushFramebuffer(fill.framebuffer.get());
+                glClearColor(0, 0, 0, 0);
+                glClear(GL_COLOR_BUFFER_BIT);
+                draw(pixel, corner, Region(Rect(0, 0, 1, 1)));
+                GLFramebuffer::popFramebuffer();
+                fillCache.key = key;
+            }
 
             ShaderBinder binder(shader.get());
             shader->setUniform(GLShader::Mat4Uniform::ModelViewProjectionMatrix, viewport.projectionMatrix());
@@ -2340,6 +2284,13 @@ void main()
         void forgetView(RenderView *view)
         {
             m_tools.forgetView(view);
+        }
+
+        void forget(EffectWindow *window)
+        {
+            m_tools.forEach([window](Tools &tools) {
+                tools.fills.erase(window);
+            });
         }
 
     private:
@@ -2412,11 +2363,17 @@ void main()
         // one of them can differ from it too
         struct CopySet {
             std::array<Copy, Parts> parts;
-            Copy fill;
+        };
+
+        // The outermost pixel of a window's corners, see finish()
+        struct Fill {
+            Copy pixel;
+            FillKey key;
         };
 
         struct Tools {
             std::map<GLint, CopySet> copies;
+            std::map<EffectWindow *, Fill> fills;
             std::unique_ptr<GLShader> shader;
         };
         PerContext<Tools> m_tools;
@@ -2433,10 +2390,9 @@ void main()
             RunningKWin::self().adopt(this, functions());
 
             readParts();
-            QTimer::singleShot(0, this, [] {
-                effects->loadEffect(QStringLiteral("roundedcontentblur"));
-            });
             connect(effects, &EffectsHandler::windowDeleted, this, [this](EffectWindow *window) {
+                m_looks.erase(window);
+                m_seamlessEdge.forget(window);
                 m_cornerFills.erase(window);
                 m_gapFills.erase(window);
                 m_contentLines.erase(window);
@@ -2482,15 +2438,17 @@ void main()
             if (!m_treated.empty()) {
                 return true;
             }
+            // not from m_looks: that is only kept up to date while this effect runs
             const auto windows = effects->stackingOrder();
-            return std::any_of(windows.begin(), windows.end(), [this](EffectWindow *window) {
-                return applies(window);
+            return std::any_of(windows.begin(), windows.end(), [](EffectWindow *window) {
+                return !window->isDeleted() && lookOf(window).has_value();
             });
         }
 
         void prePaintScreen(ScreenPrePaintData &data) override
         {
             m_view = data.view;
+            m_looks.clear(); // what the decorations say is read anew for every frame
             // Not left to prePaintWindow(), which is not called for a window that is
             // not painted now, one that is minimized say. Those would keep what
             // they have, and this effect would stay active for them.
@@ -2514,7 +2472,7 @@ void main()
                 if (applies(window) && (m_cornerBlur.prepareClosing(window) || forceTranslucent)) {
                     data.setTranslucent();
                 }
-            } else if (const std::optional<Look> look = lookOf(window)) {
+            } else if (const std::optional<Look> &look = lookOfCached(window)) {
                 if (m_treated.insert(window).second) {
                     followSize(window);
                 }
@@ -2536,7 +2494,7 @@ void main()
             // Nothing of the window is painted yet, no blur behind it either.
             CornerPaint paint;
             if (applies(window)) {
-                paint = m_cornerBlur.begin(m_view, renderTarget, viewport, window, window->isDeleted() ? std::nullopt : lookOf(window), mask, deviceRegion, data);
+                paint = m_cornerBlur.begin(m_view, renderTarget, viewport, window, window->isDeleted() ? std::nullopt : lookOfCached(window), mask, deviceRegion, data);
             }
             // The previous value comes back afterwards, as painting can nest.
             CornerPaint previous = std::exchange(m_cornerPaint, std::move(paint));
@@ -2644,7 +2602,7 @@ void main()
                     return kwin.drawWindow(this, device, matched, viewport, window, mask, deviceRegion, data);
                 },
                 [&] {
-                    m_seamlessEdge.finish(m_view, window, matched, viewport, deviceRegion, [&](const RenderTarget &target, const RenderViewport &part, const Region &region) {
+                    m_seamlessEdge.finish(m_view, window, matched, viewport, deviceRegion, m_cornerFills.at(window).color, original, [&](const RenderTarget &target, const RenderViewport &part, const Region &region) {
                         WindowPaintData again(original);
                         (void)kwin.drawWindow(this, device, target, part, window, mask, region, again);
                     });
@@ -2704,7 +2662,19 @@ void main()
         // isActive().
         bool applies(EffectWindow *window) const
         {
-            return window->isDeleted() ? m_treated.contains(window) : lookOf(window).has_value();
+            return window->isDeleted() ? m_treated.contains(window) : lookOfCached(window).has_value();
+        }
+
+        // lookOf() reads eight properties of the decoration by their names, which
+        // took about 2 microseconds, and it was asked for every window up to five
+        // times in a frame. The decoration changes them between frames only.
+        const std::optional<Look> &lookOfCached(EffectWindow *window) const
+        {
+            const auto [it, inserted] = m_looks.try_emplace(window);
+            if (inserted) {
+                it->second = lookOf(window);
+            }
+            return it->second;
         }
 
         // Rounds the content of a window that this effect is for
@@ -2746,6 +2716,7 @@ void main()
             m_gapFills.erase(window);
             m_contentLines.erase(window);
             m_cornerBlur.forget(window);
+            m_seamlessEdge.forget(window);
         }
 
         // Scene items that colour in the four cut corners of a maximised window.
@@ -3151,6 +3122,7 @@ void main()
 
         // The windows that something was done to and not undone yet, see release()
         std::set<EffectWindow *> m_treated;
+        mutable std::map<EffectWindow *, std::optional<Look>> m_looks; // see lookOfCached()
         struct {
             bool fill = false;
             bool lines = false;

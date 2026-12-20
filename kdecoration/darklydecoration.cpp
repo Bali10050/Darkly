@@ -90,7 +90,8 @@ void offerRoundedContent()
     }
 
     const QString directory = QStringLiteral("kwin/effects/plugins");
-    const QString name = QStringLiteral("roundedcontent");
+    // the plugin's id, which is the base name of its file, see kwineffect/CMakeLists.txt
+    const QString name = QStringLiteral("floatingTitlebar");
     const QList<KPluginMetaData> found = KPluginMetaData::findPlugins(directory, [&name](const KPluginMetaData &data) {
         return data.pluginId() == name;
     });
