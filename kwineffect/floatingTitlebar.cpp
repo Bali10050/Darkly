@@ -1135,6 +1135,15 @@ void main()
             if (plan.isEmpty() || !window->windowItem()->surfaceItem()) {
                 return paint; // no blur effect blurs this window, or none reaches its corners
             }
+            // KWin's own blur paints nothing behind a window that is moved, scaled or
+            // otherwise transformed: in every frame of a desktop switch, of a minimize, of
+            // an open or close animation. Then there is no blur to cut out of the corners
+            // either, and saving the background and putting it back would only cost a copy
+            // and a draw for every corner of every window in every frame of it. Another blur
+            // effect may blur during animations, so for those the corners are still cut.
+            if (blurSettings().effect == QLatin1String("blur") && kwinBlurSkips(window, mask, data)) {
+                return paint;
+            }
             // Why a corner of the decoration's blur is not cut, for the log
             std::array<const char *, AllCorners> why{};
             const auto planned = plan.corners;
@@ -1333,6 +1342,8 @@ void main()
             }
             ViewCopies &copies = state->second.views[paint.view];
             copies.context.enter();
+            // bound once for all the corners, and not again and again for each of them
+            ShaderBinder binder(cornerShader()->shader.get());
 
             for (int i = 0; i < AllCorners; ++i) {
                 const Rect &square = paint.squares[i];
@@ -1496,9 +1507,32 @@ void main()
             std::array<Copy, 2> bottom;     // below the bottom corners, after the blur effect
         };
 
+        // The shader that replaces what is around a corner, with the places of its
+        // uniforms. GLShader::setUniform() looks a name up anew on every call, which
+        // was some twenty lookups for every corner of every window in every frame.
+        struct CornerShader {
+            std::unique_ptr<GLShader> shader;
+            int box = -1;
+            int boxRadius = -1;
+            int painted = -1;
+            int insideOutline = -1;
+            int outline = -1;
+            int outlineRadius = -1;
+            int amount = -1;
+            int blurred = -1;
+            int reach = -1;
+            int colorMatrix = -1;
+            int noise = -1;
+            int noiseScale = -1;
+            int tint = -1;
+            int autoTint = -1;
+            int autoTintRange = -1;
+            int oklabSaturation = -1;
+        };
+
         // And every graphics card that paints has its own of these
         struct Tools {
-            std::unique_ptr<GLShader> cornerShader;
+            CornerShader cornerShader;
             Copy scratch;
         };
 
@@ -1757,6 +1791,18 @@ void main()
             }
         }
 
+        // Exactly BlurEffect::shouldBlur() of KWin 6.8 and master, turned round: whether
+        // KWin's own blur leaves the window alone in this frame
+        static bool kwinBlurSkips(EffectWindow *window, int mask, const WindowPaintData &data)
+        {
+            if (window->data(WindowForceBlurRole).toBool()) {
+                return false;
+            }
+            const bool scaled = !qFuzzyCompare(data.xScale(), 1.0) && !qFuzzyCompare(data.yScale(), 1.0);
+            const bool translated = data.xTranslation() || data.yTranslation();
+            return effects->activeFullScreenEffect() || scaled || translated || (mask & Effect::PAINT_WINDOW_TRANSFORMED);
+        }
+
         // The rule KWin's blur follows for windows that are being animated
         static bool blurSkipped(EffectWindow *window, int mask, const WindowPaintData &data)
         {
@@ -1893,13 +1939,34 @@ void main()
             return m_tools.get(m_view);
         }
 
-        GLShader *cornerShader()
+        // Null if it cannot be made here
+        const CornerShader *cornerShader()
         {
-            std::unique_ptr<GLShader> &shader = tools().cornerShader;
-            if (!shader) {
-                shader = ShaderManager::instance()->generateCustomShader(ShaderTrait::MapTexture, kCornerVertex, kCornerFragment);
+            CornerShader &corner = tools().cornerShader;
+            if (!corner.shader) {
+                corner.shader = ShaderManager::instance()->generateCustomShader(ShaderTrait::MapTexture, kCornerVertex, kCornerFragment);
+                if (!corner.shader) {
+                    return nullptr;
+                }
+                GLShader *shader = corner.shader.get();
+                corner.box = shader->uniformLocation("box");
+                corner.boxRadius = shader->uniformLocation("boxRadius");
+                corner.painted = shader->uniformLocation("painted");
+                corner.insideOutline = shader->uniformLocation("insideOutline");
+                corner.outline = shader->uniformLocation("outline");
+                corner.outlineRadius = shader->uniformLocation("outlineRadius");
+                corner.amount = shader->uniformLocation("amount");
+                corner.blurred = shader->uniformLocation("blurred");
+                corner.reach = shader->uniformLocation("reach");
+                corner.colorMatrix = shader->uniformLocation("colorMatrix");
+                corner.noise = shader->uniformLocation("noise");
+                corner.noiseScale = shader->uniformLocation("noiseScale");
+                corner.tint = shader->uniformLocation("tint");
+                corner.autoTint = shader->uniformLocation("autoTint");
+                corner.autoTintRange = shader->uniformLocation("autoTintRange");
+                corner.oklabSaturation = shader->uniformLocation("oklabSaturation");
             }
-            return shader.get();
+            return &corner;
         }
 
         // Paints `source` over the part of a corner square that the rounded
@@ -1925,25 +1992,29 @@ void main()
                 return;
             }
 
-            GLShader *shader = cornerShader();
+            const CornerShader *corner = cornerShader();
+            if (!corner) {
+                return;
+            }
+            GLShader *shader = corner->shader.get();
             ShaderBinder binder(shader);
             shader->setUniform(GLShader::Mat4Uniform::ModelViewProjectionMatrix, viewport.projectionMatrix());
-            shader->setUniform("box", box);
-            shader->setUniform("boxRadius", boxRadius);
-            shader->setUniform("painted", painted ? 1 : 0);
-            shader->setUniform("insideOutline", outline ? 1 : 0);
-            shader->setUniform("outline", paint.outline);
-            shader->setUniform("outlineRadius", paint.outlineRadius);
-            shader->setUniform("amount", float(amount));
-            shader->setUniform("blurred", blurred ? 1 : 0);
+            shader->setUniform(corner->box, box);
+            shader->setUniform(corner->boxRadius, boxRadius);
+            shader->setUniform(corner->painted, painted ? 1 : 0);
+            shader->setUniform(corner->insideOutline, outline ? 1 : 0);
+            shader->setUniform(corner->outline, paint.outline);
+            shader->setUniform(corner->outlineRadius, paint.outlineRadius);
+            shader->setUniform(corner->amount, float(amount));
+            shader->setUniform(corner->blurred, blurred ? 1 : 0);
             if (blurred) {
-                shader->setUniform("reach", QVector2D(0.5f / source->width(), 0.5f / source->height()) * blurred->offset);
-                shader->setUniform("colorMatrix", blurred->colorMatrix);
-                shader->setUniform("noise", float(blurred->noise));
+                shader->setUniform(corner->reach, QVector2D(0.5f / source->width(), 0.5f / source->height()) * blurred->offset);
+                shader->setUniform(corner->colorMatrix, blurred->colorMatrix);
+                shader->setUniform(corner->noise, float(blurred->noise));
                 // KWin and Glass size the grain by the primary screen's DPI,
                 // not by the scale of the screen it is on
                 const QScreen *primary = QGuiApplication::primaryScreen();
-                shader->setUniform("noiseScale", float(primary ? std::max(primary->logicalDotsPerInch() / 96.0, 1.0) : 1.0));
+                shader->setUniform(corner->noiseScale, float(primary ? std::max(primary->logicalDotsPerInch() / 96.0, 1.0) : 1.0));
 
                 const KDecoration3::Decoration *decoration = paint.window->decoration();
                 const QColor tint = blurred->paletteTint && decoration ? decoration->window()->palette().color(QPalette::Window) : blurred->tint;
@@ -1951,10 +2022,10 @@ void main()
                 if (blurred->titleBarTinted) {
                     strength = blurred->paletteTint && blurred->autoTint ? 1.0f : float(tint.alphaF());
                 }
-                shader->setUniform("tint", QVector4D(tint.redF(), tint.greenF(), tint.blueF(), strength));
-                shader->setUniform("autoTint", blurred->autoTint ? 1 : 0);
-                shader->setUniform("autoTintRange", blurred->autoTintRange);
-                shader->setUniform("oklabSaturation", blurred->oklabSaturation);
+                shader->setUniform(corner->tint, QVector4D(tint.redF(), tint.greenF(), tint.blueF(), strength));
+                shader->setUniform(corner->autoTint, blurred->autoTint ? 1 : 0);
+                shader->setUniform(corner->autoTintRange, blurred->autoTintRange);
+                shader->setUniform(corner->oklabSaturation, blurred->oklabSaturation);
             }
             source->bind();
             glEnable(GL_BLEND);
@@ -2131,13 +2202,11 @@ void main()
                 return;
             }
             Tools &tools = m_tools.get(view);
-            std::unique_ptr<GLShader> &shader = tools.shader;
-            if (!shader) {
-                shader = ShaderManager::instance()->generateCustomShader(ShaderTrait::MapTexture, kCornerVertex, kEdgeFragment);
-            }
-            if (!shader) {
+            const EdgeShader *edge = edgeShader(tools);
+            if (!edge) {
                 return;
             }
+            GLShader *shader = edge->shader.get();
             // Where the renderer puts the content, in the pixels of the screen layout
             const qreal scale = viewport.scale();
             QPointF origin;
@@ -2174,8 +2243,6 @@ void main()
             // Copies those that are being painted. They are moved pixel by pixel in
             // the coordinates of the framebuffer, so it makes no difference if the
             // screen is turned or flipped.
-            const Format format = currentFormat();
-            auto &copies = tools.copies[format.internal].parts;
             const QPoint toDevice = CornerBlur::toDevice(viewport, box).topLeft() - box.topLeft();
             std::array<Rect, Parts> copied; // where they were in the framebuffer
             bool any = false;
@@ -2184,16 +2251,23 @@ void main()
                 if (device.isEmpty() || !CornerBlur::touches(deviceRegion, parts[i].translated(toDevice))) {
                     continue;
                 }
-                const Rect from = renderTarget.transform().map(device, renderTarget.transformedSize());
+                copied[i] = renderTarget.transform().map(device, renderTarget.transformedSize());
+                any = true;
+            }
+            if (!any) {
+                return; // nothing of the edge is repainted, which is most frames
+            }
+            const Format format = currentFormat(tools, renderTarget);
+            auto &copies = tools.copies[format.internal].parts;
+            for (int i = 0; i < Parts; ++i) {
+                const Rect &from = copied[i];
+                if (from.isEmpty()) {
+                    continue;
+                }
                 if (!copies[i].allocate(format, from.size())) {
                     return;
                 }
                 copies[i].framebuffer->blitFromFramebuffer(from, Rect(QPoint(), from.size()), GL_NEAREST);
-                copied[i] = from;
-                any = true;
-            }
-            if (!any) {
-                return;
             }
 
             // The outermost pixel of a corner shows nothing but the fill, or, in a
@@ -2230,26 +2304,37 @@ void main()
                 fillCache.key = key;
             }
 
-            ShaderBinder binder(shader.get());
+            ShaderBinder binder(shader);
             shader->setUniform(GLShader::Mat4Uniform::ModelViewProjectionMatrix, viewport.projectionMatrix());
-            shader->setUniform("box", QVector4D(box.width(), box.height(), box.width(), box.height()) / 2);
-            shader->setUniform("radius", float(radius));
-            shader->setUniform("level", 1.0f / format.levels);
+            shader->setUniform(edge->box, QVector4D(box.width(), box.height(), box.width(), box.height()) / 2);
+            shader->setUniform(edge->radius, float(radius));
+            shader->setUniform(edge->level, 1.0f / format.levels);
             const ColorDescription &from = *surface->colorDescription();
             const ColorDescription &to = *renderTarget.colorDescription();
             const double white = to.referenceLuminance() * from.maxHdrLuminance().value_or(from.referenceLuminance()) / from.referenceLuminance();
             const float most = std::min(white, to.maxHdrLuminance().value_or(white));
-            shader->setUniform("brightest", to.transferFunction().nitsToEncoded(QVector3D(most, most, most)).x());
-            shader->setUniform("fillSampler", 1);
+            shader->setUniform(edge->brightest, to.transferFunction().nitsToEncoded(QVector3D(most, most, most)).x());
+            shader->setUniform(edge->fillSampler, 1);
             glActiveTexture(GL_TEXTURE1);
             fill.texture->bind();
             glActiveTexture(GL_TEXTURE0);
             glDisable(GL_BLEND);
 
-            const QList<EffectWindow *> windows = effects->stackingOrder();
-            const auto obscured = [&](const Rect &part) {
-                return std::any_of(std::find(windows.begin(), windows.end(), window), windows.end(), [&](const EffectWindow *other) {
-                    return other != window && other->isVisible() && other->expandedGeometry().scaled(scale).intersects(RectF(part));
+            // What lies on top of the window, looked up once and not for each part: the
+            // stacking order is a new list every time, and the geometry of every window
+            // above was worked out once for every part, eight times
+            std::vector<RectF> above;
+            {
+                const QList<EffectWindow *> windows = effects->stackingOrder();
+                for (auto it = std::find(windows.begin(), windows.end(), window); it != windows.end(); ++it) {
+                    if (*it != window && (*it)->isVisible()) {
+                        above.push_back((*it)->expandedGeometry().scaled(scale));
+                    }
+                }
+            }
+            const auto obscured = [&above](const Rect &part) {
+                return std::any_of(above.begin(), above.end(), [&part](const RectF &other) {
+                    return other.intersects(RectF(part));
                 });
             };
             for (int i = 0; i < Parts; ++i) {
@@ -2268,8 +2353,8 @@ void main()
                 }
                 // OpenGL counts the rows from the bottom
                 const int below = renderTarget.size().height() - copied[i].y();
-                shader->setUniform("toCopy", QVector2D(-copied[i].x(), copies[i].texture->height() - below));
-                shader->setUniform("obscured", obscured(seen[i]) ? 1 : 0);
+                shader->setUniform(edge->toCopy, QVector2D(-copied[i].x(), copies[i].texture->height() - below));
+                shader->setUniform(edge->obscured, obscured(seen[i]) ? 1 : 0);
                 copies[i].texture->bind();
                 CornerBlur::drawRects(rects, [&box](const QPointF &p) {
                     return QVector2D(p - QPointF(box.topLeft()));
@@ -2302,22 +2387,35 @@ void main()
             float levels = 255;
         };
 
-        // What the current framebuffer really holds
-        static Format currentFormat()
-        {
-            GLint bits = 0;
-            GLint type = 0;
-            glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_RED_SIZE, &bits);
-            glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE, &type);
-            if (type == GL_FLOAT) {
-                return Format{GL_RGBA16F, GL_HALF_FLOAT, 1023};
-            } else if (bits == 16) {
-                return Format{GL_RGBA16, GL_UNSIGNED_SHORT, 1023};
-            } else if (bits == 10) {
-                return Format{GL_RGB10_A2, GL_UNSIGNED_INT_2_10_10_10_REV, 1023};
-            }
-            return Format();
-        }
+        // The edge shader, with the places of its uniforms, see CornerBlur::CornerShader
+        struct EdgeShader {
+            std::unique_ptr<GLShader> shader;
+            int box = -1;
+            int radius = -1;
+            int level = -1;
+            int brightest = -1;
+            int fillSampler = -1;
+            int toCopy = -1;
+            int obscured = -1;
+        };
+
+        // What a framebuffer was found to hold, see currentFormat()
+        struct KnownFormat {
+            GLFramebuffer *framebuffer = nullptr;
+            GLuint handle = 0;
+            GLTexture *texture = nullptr;
+            GLenum reported = 0; // what the texture says it is
+            QSize size;
+            Format format;
+        };
+
+        struct Tools;
+        static const EdgeShader *edgeShader(Tools &tools);
+
+        // What the current framebuffer really holds. Asking OpenGL that is a round trip to
+        // the driver, which waits for all that was queued before it where it runs OpenGL in
+        // a thread of its own, so it is asked once for each framebuffer that is painted on.
+        static Format currentFormat(Tools &tools, const RenderTarget &renderTarget);
 
         // Holds pixels of the screen without rounding them once more. It is not
         // made with GLTexture::allocate(), as that of KWin 6.8 makes 8 bits per
@@ -2374,10 +2472,56 @@ void main()
         struct Tools {
             std::map<GLint, CopySet> copies;
             std::map<EffectWindow *, Fill> fills;
-            std::unique_ptr<GLShader> shader;
+            EdgeShader shader;
+            KnownFormat format;
         };
         PerContext<Tools> m_tools;
     };
+
+    const SeamlessEdge::EdgeShader *SeamlessEdge::edgeShader(Tools &tools)
+    {
+        EdgeShader &edge = tools.shader;
+        if (!edge.shader) {
+            edge.shader = ShaderManager::instance()->generateCustomShader(ShaderTrait::MapTexture, kCornerVertex, kEdgeFragment);
+            if (!edge.shader) {
+                return nullptr;
+            }
+            GLShader *shader = edge.shader.get();
+            edge.box = shader->uniformLocation("box");
+            edge.radius = shader->uniformLocation("radius");
+            edge.level = shader->uniformLocation("level");
+            edge.brightest = shader->uniformLocation("brightest");
+            edge.fillSampler = shader->uniformLocation("fillSampler");
+            edge.toCopy = shader->uniformLocation("toCopy");
+            edge.obscured = shader->uniformLocation("obscured");
+        }
+        return &edge;
+    }
+
+    SeamlessEdge::Format SeamlessEdge::currentFormat(Tools &tools, const RenderTarget &renderTarget)
+    {
+        GLFramebuffer *framebuffer = renderTarget.framebuffer();
+        GLTexture *texture = renderTarget.texture();
+        KnownFormat &known = tools.format;
+        if (known.framebuffer == framebuffer && known.handle == framebuffer->handle() && known.texture == texture
+            && known.reported == texture->internalFormat() && known.size == texture->size()) {
+            return known.format;
+        }
+        GLint bits = 0;
+        GLint type = 0;
+        glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_RED_SIZE, &bits);
+        glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE, &type);
+        Format format;
+        if (type == GL_FLOAT) {
+            format = Format{GL_RGBA16F, GL_HALF_FLOAT, 1023};
+        } else if (bits == 16) {
+            format = Format{GL_RGBA16, GL_UNSIGNED_SHORT, 1023};
+        } else if (bits == 10) {
+            format = Format{GL_RGB10_A2, GL_UNSIGNED_INT_2_10_10_10_REV, 1023};
+        }
+        known = KnownFormat{framebuffer, framebuffer->handle(), texture, texture->internalFormat(), texture->size(), format};
+        return format;
+    }
 
     class RoundedContentEffect : public Effect
     {
@@ -2593,16 +2737,20 @@ void main()
             // For all of the window, not only for its content: the title bar, the
             // fill and the content have to keep matching each other.
             const RenderTarget matched(renderTarget.framebuffer(), matchBlack(renderTarget.colorDescription(), window, data.brightness()));
-            if (!hasOpaqueFill(window, data)) {
+            const std::optional<QColor> fill = opaqueFill(window, data);
+            if (!fill) {
                 return kwin.drawWindow(this, device, matched, viewport, window, mask, deviceRegion, data);
             }
             const WindowPaintData original(data); // painting may change it
+            // the colour is taken now: what is called to draw the window is not this
+            // effect's, and at() would throw, which ends KWin, if the fill was gone after it
+            const QColor fillColor = *fill;
             return drawThen(
                 [&] {
                     return kwin.drawWindow(this, device, matched, viewport, window, mask, deviceRegion, data);
                 },
                 [&] {
-                    m_seamlessEdge.finish(m_view, window, matched, viewport, deviceRegion, m_cornerFills.at(window).color, original, [&](const RenderTarget &target, const RenderViewport &part, const Region &region) {
+                    m_seamlessEdge.finish(m_view, window, matched, viewport, deviceRegion, fillColor, original, [&](const RenderTarget &target, const RenderViewport &part, const Region &region) {
                         WindowPaintData again(original);
                         (void)kwin.drawWindow(this, device, target, part, window, mask, region, again);
                     });
@@ -2868,14 +3016,17 @@ void main()
             }
         }
 
-        // Whether the content is rounded against an opaque fill, on a window that is
-        // painted the way it is: not moved, scaled or faded by anything
-        bool hasOpaqueFill(EffectWindow *window, const WindowPaintData &data) const
+        // The opaque fill that the content is rounded against, on a window that is
+        // painted the way it is: not moved, scaled or faded by anything. Nothing otherwise.
+        std::optional<QColor> opaqueFill(EffectWindow *window, const WindowPaintData &data) const
         {
             const auto fill = m_cornerFills.find(window);
-            return fill != m_cornerFills.end() && fill->second.color.alpha() == 255
-            && window->opacity() == 1 && data.opacity() == 1 && data.rotationAngle() == 0
-            && data.xScale() == 1 && data.yScale() == 1 && data.xTranslation() == 0 && data.yTranslation() == 0;
+            if (fill != m_cornerFills.end() && fill->second.color.alpha() == 255
+                && window->opacity() == 1 && data.opacity() == 1 && data.rotationAngle() == 0
+                && data.xScale() == 1 && data.yScale() == 1 && data.xTranslation() == 0 && data.yTranslation() == 0) {
+                return fill->second.color;
+            }
+            return std::nullopt;
         }
 
         // Items behind the content that fill what the content leaves of the
@@ -2894,6 +3045,8 @@ void main()
         struct GapFill {
             std::array<std::unique_ptr<ImageItem>, 4> items; // top, bottom, left, right
             SurfaceItem *surface = nullptr;
+            QColor color;  // what `image` was made for
+            QImage image;  // a single pixel of it, as QPainter paints it
         };
 
         void updateGapFill(EffectWindow *window, const Look &look)
@@ -2973,8 +3126,14 @@ void main()
             }
 
             GapFill &fill = m_gapFills[window];
-            QImage image(1, 1, QImage::Format_ARGB32_Premultiplied);
-            *reinterpret_cast<QRgb *>(image.scanLine(0)) = paintedPixel(look.fill);
+            // Made only when the colour changes: QPainter was set up for it in every frame,
+            // for as long as the content leaves a gap, which a terminal can do for good
+            if (fill.image.isNull() || fill.color != look.fill) {
+                fill.image = QImage(1, 1, QImage::Format_ARGB32_Premultiplied);
+                *reinterpret_cast<QRgb *>(fill.image.scanLine(0)) = paintedPixel(look.fill);
+                fill.color = look.fill;
+            }
+            const QImage &image = fill.image;
 
             const bool newSurface = fill.surface != surface;
             fill.surface = surface;
