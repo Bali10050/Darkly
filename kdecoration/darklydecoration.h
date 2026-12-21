@@ -55,6 +55,9 @@ public:
     //* paint
     void paint(QPainter *painter, const QRectF &repaintRegion) override;
 
+    //* the KWin effect says something about this window
+    bool event(QEvent *event) override;
+
     //* internal settings
     InternalSettingsPtr internalSettings() const
     {

@@ -57,6 +57,8 @@
 #include <QX11Info>
 #endif
 
+#include <QEvent>
+
 #include <cmath>
 #include <vector>
 
@@ -493,6 +495,11 @@ bool Decoration::init()
     //    stands for, empty if it is not round. A region is made of whole logical pixels,
     //    so the curve itself, antialiased, is cut by the effect.
     //
+    // One goes the other way:
+    //
+    //  - darklyBordersBlurred: the effect blurs what is behind the borders of this window,
+    //    which is maximized. Then they are not to be a part of blurRegion(), see updateBlur().
+    //
     // All that changes how the window is painted comes with damaged(), also another state,
     // which apply() says first of all. So they are right before anything else is told.
     const auto tellEffect = [this] {
@@ -621,9 +628,12 @@ void Decoration::updateBlur()
     const bool floating = m_internalSettings->floatingTitlebar();
     const QColor tbColor = titleBarColor();
 
-    // Floating titlebars must remain non-opaque so KWin can blur
-    // the decoration, including its borders.
-    setOpaque(!floating && tbColor.alpha() == 255 && maximized);
+    // While something shows through it a floating title bar must not be opaque, so that
+    // KWin can blur what is behind it. When the window is painted maximized in an opaque
+    // colour nothing does: there is no gap then, and no corner is cut. KWin has to know
+    // that, or it goes on painting the title bar and the borders whenever something
+    // changes in a window that is hidden behind this one.
+    setOpaque(tbColor.alpha() == 255 && (floating ? paintedMaximized(this, m_internalSettings) : maximized));
 
     // Recalculate the window shape before generating the blur region.
     calculateWindowAndTitleBarShapes(true);
@@ -633,6 +643,14 @@ void Decoration::updateBlur()
         // An opaque decoration asks for no blur at all. That also tells the KWin effect
         // that rounds the content not to blur the corners that it fills in the title
         // bar's colour.
+    } else if (floating && maximized && property("darklyBordersBlurred").toBool()) {
+        // The title bar, and not the borders. KWin's blur effect takes all that it blurs of a
+        // window as one rectangle, and with borders all around the content that is the
+        // window: KWin then paints and blurs the whole screen whenever something changes
+        // behind it, even if nothing of that can be seen. So the KWin effect that rounds the
+        // content blurs the borders if it is there. Up to the whole pixel, as the content
+        // follows right below and is left out by the blur effect.
+        region = QRect(0, 0, qCeil(size().width()), qCeil(borderTop()));
     } else if (floating && !maximized) {
         // The title bar, and no more than that: what is blurred in the gap below it shows,
         // and where the blur ends inside of the title bar shows through it. Its height is
@@ -664,6 +682,17 @@ void Decoration::updateBlur()
     }
 }
 
+
+//________________________________________________________________
+bool Decoration::event(QEvent *event)
+{
+    // Said by the KWin effect while it gets ready to paint, and other effects are not to be
+    // told of another region right then
+    if (event->type() == QEvent::DynamicPropertyChange && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() == "darklyBordersBlurred") {
+        QTimer::singleShot(0, this, &Decoration::updateBlur);
+    }
+    return KDecoration3::Decoration::event(event);
+}
 
 //________________________________________________________________
 void Decoration::calculateWindowAndTitleBarShapes(const bool windowShapeOnly)
