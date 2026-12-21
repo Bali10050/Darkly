@@ -1362,7 +1362,7 @@ void main()
                         replace(paint, content ? paint.box : paint.decorationBlur, content ? paint.boxRadius : paint.decorationBlurRadius,
                                 !content && paint.plan.decorationPaints, square, viewport, deviceRegion, copy.texture.get(), nullptr, 1.0,
                                 [&copy](const QPointF &p) {
-                                    return textureCoordinate(p, RectF(copy.area));
+                                    return copy.coordinate(p);
                                 });
                         break;
                     }
@@ -1378,7 +1378,7 @@ void main()
                         }
                         replace(paint, paint.box, paint.boxRadius, false, square, viewport, deviceRegion, copy.texture.get(), &paint.outline, 1.0,
                                 [&copy, line](const QPointF &p) {
-                                    return textureCoordinate(QPointF(p.x(), 2 * line - p.y()), RectF(copy.area));
+                                    return copy.coordinate(QPointF(p.x(), 2 * line - p.y()));
                                 });
                         break;
                     }
@@ -1404,7 +1404,7 @@ void main()
                         const qreal last = line + rows - 0.5;
                         replace(paint, paint.box, paint.boxRadius, false, square, viewport, deviceRegion, copy.texture.get(), &paint.outline, 1.0,
                                 [&copy, line, last](const QPointF &p) {
-                                    return textureCoordinate(QPointF(p.x(), std::min(2.0 * line - p.y(), last)), RectF(copy.area));
+                                    return copy.coordinate(QPointF(p.x(), std::min(2.0 * line - p.y(), last)));
                                 });
                         break;
                     }
@@ -1461,14 +1461,23 @@ void main()
             std::unique_ptr<GLFramebuffer> framebuffer;
             Rect area; // what it shows
 
-            // Returns whether it had to be made anew
+            // Returns whether it had to be made anew. One that is big enough is kept: the
+            // size of a corner is another one in nearly every frame while the window is
+            // scaled, as it is when it is maximized or restored, and while it is moved on a
+            // screen with a fractional scale. What is copied lies at the top left of it.
             bool allocate(GLenum format, const QSize &size, GLenum filter)
             {
-                if (texture && texture->size() == size && texture->internalFormat() == format) {
+                if (texture && texture->internalFormat() == format && texture->width() >= size.width() && texture->height() >= size.height()) {
                     return false;
                 }
+                // With some room to grow, so that this does not happen for every pixel more,
+                // and never smaller than it was, for those that take turns with one of them
+                QSize room((size.width() + 31) & ~31, (size.height() + 31) & ~31);
+                if (texture && texture->internalFormat() == format) {
+                    room = room.expandedTo(texture->size());
+                }
                 framebuffer.reset();
-                texture = GLTexture::allocate(format, size);
+                texture = GLTexture::allocate(format, room);
                 if (texture) {
                     texture->setFilter(filter);
                     texture->setWrapMode(GL_CLAMP_TO_EDGE);
@@ -1482,15 +1491,10 @@ void main()
                 return framebuffer && framebuffer->valid();
             }
 
-            // For scratch space, which copies of other sizes take turns with: one at
-            // least as big as `size` is kept, instead of making one anew every time
-            void reserve(GLenum format, const QSize &size, GLenum filter)
+            // Where `point`, a pixel of the screen layout, lies in the texture
+            QVector2D coordinate(const QPointF &point) const
             {
-                if (!texture || texture->internalFormat() != format) {
-                    allocate(format, size, filter);
-                } else if (texture->width() < size.width() || texture->height() < size.height()) {
-                    allocate(format, size.expandedTo(texture->size()), filter);
-                }
+                return QVector2D((point.x() - area.x()) / texture->width(), 1.0 - (point.y() - area.y()) / texture->height());
             }
         };
 
@@ -1876,24 +1880,28 @@ void main()
         {
             const auto [logical, covered] = blitArea(viewport, pixels);
             const Rect device = toDevice(viewport, covered);
+            // `covered` is a little more than that, as it is in whole logical pixels. That
+            // reaches into the content, and past the edge of the screen: counting it had
+            // the corners copied whenever the content changed, and never in one go.
+            const Rect needed = toDevice(viewport, pixels).intersected(renderTarget.transformedRect());
             const bool fresh = copy.allocate(formatOf(renderTarget), covered.size(), GL_NEAREST) || copy.area != covered;
             if (!copy.valid()) {
                 return;
             }
             copy.area = covered;
             const Rect whole(QPoint(), covered.size());
-            if (fresh || covers(deviceRegion, device)) {
+            if (fresh || covers(deviceRegion, needed)) {
                 copy.framebuffer->blitFromRenderTarget(renderTarget, viewport, logical, whole);
-                if (!covers(deviceRegion, device)) {
+                if (!covers(deviceRegion, needed)) {
                     effects->addRepaint(logical); // take a proper one next frame
                 }
                 return;
             }
-            if (!touches(deviceRegion, device)) {
+            if (!touches(deviceRegion, needed)) {
                 return;
             }
             Copy &scratch = tools().scratch;
-            scratch.reserve(formatOf(renderTarget), covered.size(), GL_NEAREST);
+            scratch.allocate(formatOf(renderTarget), covered.size(), GL_NEAREST);
             if (!scratch.valid()) {
                 return;
             }
@@ -1926,12 +1934,6 @@ void main()
             vbo->reset();
             vbo->setVertices(vertices);
             vbo->render(GL_TRIANGLES);
-        }
-
-        // Where `point` lies in a texture that shows `area`
-        static QVector2D textureCoordinate(const QPointF &point, const RectF &area)
-        {
-            return QVector2D((point.x() - area.x()) / area.width(), 1.0 - (point.y() - area.y()) / area.height());
         }
 
         Tools &tools()
@@ -2473,7 +2475,10 @@ void main()
             std::map<GLint, CopySet> copies;
             std::map<EffectWindow *, Fill> fills;
             EdgeShader shader;
-            KnownFormat format;
+            // A screen has a few framebuffers that it takes turns with, and there can be
+            // more than one screen, so that remembering the last one only is no use
+            std::array<KnownFormat, 8> formats;
+            size_t nextFormat = 0;
         };
         PerContext<Tools> m_tools;
     };
@@ -2502,10 +2507,11 @@ void main()
     {
         GLFramebuffer *framebuffer = renderTarget.framebuffer();
         GLTexture *texture = renderTarget.texture();
-        KnownFormat &known = tools.format;
-        if (known.framebuffer == framebuffer && known.handle == framebuffer->handle() && known.texture == texture
-            && known.reported == texture->internalFormat() && known.size == texture->size()) {
-            return known.format;
+        for (const KnownFormat &known : tools.formats) {
+            if (known.framebuffer == framebuffer && known.handle == framebuffer->handle() && known.texture == texture
+                && known.reported == texture->internalFormat() && known.size == texture->size()) {
+                return known.format;
+            }
         }
         GLint bits = 0;
         GLint type = 0;
@@ -2519,7 +2525,7 @@ void main()
         } else if (bits == 10) {
             format = Format{GL_RGB10_A2, GL_UNSIGNED_INT_2_10_10_10_REV, 1023};
         }
-        known = KnownFormat{framebuffer, framebuffer->handle(), texture, texture->internalFormat(), texture->size(), format};
+        tools.formats[tools.nextFormat++ % tools.formats.size()] = KnownFormat{framebuffer, framebuffer->handle(), texture, texture->internalFormat(), texture->size(), format};
         return format;
     }
 
@@ -2620,8 +2626,9 @@ void main()
                 if (m_treated.insert(window).second) {
                     followSize(window);
                 }
-                round(window, *look);
-                updateCornerFill(window, *look);
+                // Corners that are painted over need not be cut off, see updateCornerFill()
+                const bool covered = updateCornerFill(window, *look);
+                round(window, covered ? 0 : look->radius);
                 updateGapFill(window, *look);
                 updateContentLines(window, *look);
                 if (m_cornerBlur.prepare(window, *look) || forceTranslucent) {
@@ -2826,10 +2833,10 @@ void main()
         }
 
         // Rounds the content of a window that this effect is for
-        static void round(EffectWindow *window, const Look &look)
+        static void round(EffectWindow *window, qreal radius)
         {
             if (SurfaceItem *item = window->windowItem()->surfaceItem()) {
-                item->setBorderRadius(BorderRadius(look.radius));
+                item->setBorderRadius(BorderRadius(radius));
             }
         }
 
@@ -2867,10 +2874,16 @@ void main()
             m_seamlessEdge.forget(window);
         }
 
-        // Scene items that colour in the four cut corners of a maximised window.
-        // They sit behind the client surface, so they only show where its border
-        // radius has cut it away. The decoration cannot do that itself: KWin has it
-        // paint around the content, and these are within it.
+        // Scene items that colour in the four corners of a maximised window. The
+        // decoration cannot do that itself: KWin has it paint around the content, and
+        // these are within it.
+        //
+        // Where the title bar and the content are opaque they lie on top of the content
+        // and hide its corners, which looks just the same as cutting them off and is a lot
+        // cheaper: the content is left square and opaque, so KWin does not have to run
+        // its rounded corner shader and blend for all of it, and there is no edge that
+        // SeamlessEdge has to look at again. Otherwise they sit behind the client surface,
+        // and only show where its border radius has cut it away.
         struct CornerFill {
             std::array<std::unique_ptr<ImageItem>, 4> items;
             SurfaceItem *surface = nullptr;
@@ -2880,7 +2893,27 @@ void main()
             qreal opacity = 1; // the window's, see cornerImage()
             QColor color;      // what the decoration says, see Look
             std::array<QByteArray, 4> content; // how opaque the content is there, see ContentAlpha
+            bool covers = false; // on top of the content, not behind it
         };
+
+        // The same corner for on top of the content: as much of every pixel as KWin's
+        // rounded corner shader would take away from the content.
+        static QImage cornerCover(int radius, bool left, bool top, QRgb pixel)
+        {
+            QImage image(radius, radius, QImage::Format_ARGB32_Premultiplied);
+            for (int y = 0; y < radius; ++y) {
+                QRgb *line = reinterpret_cast<QRgb *>(image.scanLine(y));
+                for (int x = 0; x < radius; ++x) {
+                    const qreal dx = x + 0.5 - (left ? radius : 0);
+                    const qreal dy = y + 0.5 - (top ? radius : 0);
+                    const qreal length = std::hypot(dx, dy);
+                    const qreal width = (std::abs(dx) + std::abs(dy)) / length;
+                    const qreal share = std::clamp(0.5 + (length - radius) / width, 0.0, 1.0);
+                    line[x] = qRgba(qRound(qRed(pixel) * share), qRound(qGreen(pixel) * share), qRound(qBlue(pixel) * share), qRound(qAlpha(pixel) * share));
+                }
+            }
+            return image;
+        }
 
         // The fill for one corner: the pixels that the surface's border radius
         // cuts into, in the title bar's own colour and opacity.
@@ -2931,14 +2964,15 @@ void main()
             return image;
         }
 
-        void updateCornerFill(EffectWindow *window, const Look &look)
+        // Returns whether they hide the corners of the content, which then has to stay square
+        bool updateCornerFill(EffectWindow *window, const Look &look)
         {
             SurfaceItem *surface = window->windowItem()->surfaceItem();
             const qreal scale = window->screen()->scale();
             const int radius = surface && look.maximized && !m_partsOff.fill ? qRound(look.radius * scale) : 0;
             if (radius <= 0) {
                 m_cornerFills.erase(window);
-                return;
+                return false;
             }
 
             CornerFill &fill = m_cornerFills[window];
@@ -2950,7 +2984,7 @@ void main()
             const QSize size(qRound(geometry.width() * scale), qRound(geometry.height() * scale));
             if (size.width() < 2 * radius || size.height() < 2 * radius) {
                 m_cornerFills.erase(window); // no room for them
-                return;
+                return false;
             }
             std::array<QRect, 4> squares; // relative to the content
             std::array<QByteArray, 4> content;
@@ -2960,12 +2994,16 @@ void main()
                 content[i] = contentAlpha.corner(squares[i], size);
             }
 
+            const bool covers = opacity == 1 && look.fill.alpha() == 255 && std::all_of(content.begin(), content.end(), [](const QByteArray &alphas) {
+                return alphas.isEmpty(); // opaque
+            });
             const bool newColor = fill.color != look.fill;
             const bool newContent = fill.content != content;
-            if (!newColor && !newContent && fill.surface == surface && fill.geometry == geometry && fill.scale == scale && fill.radius == radius && fill.opacity == opacity) {
-                return;
+            if (!newColor && !newContent && fill.surface == surface && fill.geometry == geometry && fill.scale == scale && fill.radius == radius && fill.opacity == opacity && fill.covers == covers) {
+                return covers;
             }
-            const bool newSurface = fill.surface != surface;
+            const bool restack = fill.surface != surface || fill.covers != covers;
+            fill.covers = covers;
             fill.surface = surface;
             fill.geometry = geometry;
             fill.scale = scale;
@@ -2995,18 +3033,22 @@ void main()
                 const bool left = i % 2 == 0;
                 const bool top = i < 2;
                 const QPoint corner = origin + squares[i].topLeft();
-                const QImage image = cornerImage(radius, left, top, pixel, opacity, content[i]);
+                const QImage image = covers ? cornerCover(radius, left, top, pixel) : cornerImage(radius, left, top, pixel, opacity, content[i]);
                 const QPointF position = QPointF(corner) / scale;
                 const QSizeF itemSize = QSizeF(radius, radius) / scale;
 
                 // A sibling of the surface item, never its child: KWin assumes
                 // that all children of a surface item are surface items.
                 std::unique_ptr<ImageItem> &item = fill.items[i];
-                if (!item || newSurface) {
+                if (!item || restack) {
                     if (!item) {
                         item = std::make_unique<ImageItem>(surface->parentItem());
                     }
-                    item->stackBefore(surface);
+                    if (covers) {
+                        item->stackAfter(surface);
+                    } else {
+                        item->stackBefore(surface);
+                    }
                 }
                 if (item->position() != position || item->size() != itemSize || item->image() != image) {
                     item->setPosition(position);
@@ -3014,14 +3056,16 @@ void main()
                     item->setImage(image);
                 }
             }
+            return covers;
         }
 
         // The opaque fill that the content is rounded against, on a window that is
-        // painted the way it is: not moved, scaled or faded by anything. Nothing otherwise.
+        // painted the way it is: not moved, scaled or faded by anything. Nothing otherwise,
+        // nor where it covers the content, which is not rounded then.
         std::optional<QColor> opaqueFill(EffectWindow *window, const WindowPaintData &data) const
         {
             const auto fill = m_cornerFills.find(window);
-            if (fill != m_cornerFills.end() && fill->second.color.alpha() == 255
+            if (fill != m_cornerFills.end() && !fill->second.covers && fill->second.color.alpha() == 255
                 && window->opacity() == 1 && data.opacity() == 1 && data.rotationAngle() == 0
                 && data.xScale() == 1 && data.yScale() == 1 && data.xTranslation() == 0 && data.yTranslation() == 0) {
                 return fill->second.color;
