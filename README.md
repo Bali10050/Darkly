@@ -12,6 +12,12 @@ Forked from the ***lightly*** theme, this style brings a fresh and unique look t
 
 ***
 
+> [!WARNING]
+> If your distro runs a plasma version older than 6.7, the floating titlebar effect will make it crash. An option to disable building the effect will soon be added to the install script, until then please use one of the binaries from the release section if possible
+
+
+***
+
 QT Application Style
 
 Window Decoration
