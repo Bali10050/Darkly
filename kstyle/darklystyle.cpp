@@ -277,6 +277,10 @@ void Style::polish(QApplication *app)
 
     updateDolphinSelectionStyle();
 
+    if (_isKonsole) {
+        _isBarsOpaque = false;
+    }
+
     if (StyleConfigData::opaqueApps().contains(appName, Qt::CaseInsensitive) || StyleConfigData::forceOpaque().contains(appName, Qt::CaseInsensitive))
         _isOpaque = true;
 
@@ -1192,11 +1196,6 @@ int Style::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWi
 //______________________________________________________________
 int Style::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *returnData) const
 {
-    // Looking up the palette in setSurfaceFormat() can query this hint again.
-    if (hint == SH_Widget_ShareActivation) {
-        return ParentStyleClass::styleHint(hint, option, widget, returnData);
-    }
-
     setSurfaceFormat(widget); /* FIXME Why here and nowhere else?
                                  Perhaps because of its use in qapplication.cpp. */
     switch (hint) {
@@ -2510,6 +2509,10 @@ void Style::loadConfiguration()
     StyleConfigData::self()->load();
 
     updateDolphinSelectionStyle();
+
+    _isBarsOpaque = !_isKonsole
+        && (StyleConfigData::toolBarOpacity() < 100 || StyleConfigData::menuBarOpacity() < 100 || StyleConfigData::tabBarOpacity() < 100
+            || StyleConfigData::dolphinSidebarOpacity() < 100);
 
     // the tools area follows the window decoration's inactive titlebar colours
     _matchInactiveTitleBar = StyleConfigData::self()->sharedConfig()->group(QStringLiteral("Windeco")).readEntry("MatchInactiveTitleBar", false);
@@ -9037,6 +9040,14 @@ bool Style::hasAlteredBackground(const QWidget *widget) const
 */
 void Style::setSurfaceFormat(QWidget *widget) const
 {
+    // Looking up widget->palette() below can re-enter styleHint(SH_Widget_ShareActivation).
+    // Guard against re-entrancy instead of skipping SH_Widget_ShareActivation, because it is
+    // often the only styleHint queried on top-level windows before WA_WState_Created is set.
+    static thread_local bool inSetSurfaceFormat = false;
+    if (inSetSurfaceFormat)
+        return;
+    QScopedValueRollback<bool> guard(inSetSurfaceFormat, true);
+
     if (!widget || !_helper->compositingActive() || _subApp || _isLibreoffice || _isKonsole)
         return;
 
