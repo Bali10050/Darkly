@@ -15,36 +15,29 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    container: deltacopy/darkly-kde-neon:0.2
+    container: deltacopy/neon:noble
     defaults:
       run:
         shell: bash
     steps:
+      - name: Run update
+        run: apt update -y && apt dist-upgrade -y
+      - name: Install extra build dependencies
+        run: |
+          apt install -y -qq git zstd cmake build-essential libkf5config-dev libkdecorations3-dev \
+              libqt5x11extras5-dev qtdeclarative5-dev extra-cmake-modules \
+              libkf5guiaddons-dev libkf5configwidgets-dev libkf5windowsystem-dev kirigami2-dev \
+              libkf5coreaddons-dev libkf5iconthemes-dev gettext qt3d5-dev libkf5kcmutils-dev \
+              qt6-base-dev libkf6coreaddons-dev libkf6colorscheme-dev \
+              libkf6config-dev libkf6guiaddons-dev libkf6i18n-dev libkf6iconthemes-dev \
+              libkf6windowsystem-dev libkf6kcmutils-dev libkirigami-dev libkf6style-dev \
+              kwin-dev libdrm-dev libvulkan-dev libwayland-dev
       - uses: actions/cache/restore@v5.0.5
         id: cache
         with:
           key: ${{ runner.os }}-v${{ inputs.version }}-${{ hashFiles(inputs.cache-file-path) }}
           path: ${{ inputs.cache-file-path }}
           fail-on-cache-miss: true
-      - name: Run update
-        run: apt update -y
-      - name: Run dist dist-upgrade
-        run: apt dist-upgrade -y
-      - name: Install extra build dependencies
-        run: |
-          apt install -y -qq libkf5coreaddons-dev libkf5configwidgets-dev libkf5iconthemes-dev \
-                                  libkf5windowsystem-dev libkf5kcmutils-dev libkf6style6 \
-                                  qtdeclarative5-dev libkf5style-dev
-      - name: Install KWin effect dependencies
-        run: |
-          # kwin-dev needs the exact same build of kwin-common, which can't always be installed on neon.
-          # That should not block the release, so the package is built without the KWin effect then.
-          if ! apt install -y -qq kwin-dev kwin-common libdrm-dev libvulkan-dev libwayland-dev; then
-            echo "::warning title=KDE neon::kwin-dev can't be installed, building without the KWin effect (floating titlebar)"
-            # Show what is in the way
-            apt-cache policy kwin-dev kwin-common
-            apt-get install -s -o Debug::pkgProblemResolver=yes kwin-dev kwin-common || true
-          fi
       - name: Extract release tarball
         run: |
           tar xvf ${{ inputs.cache-file-path }}
@@ -55,13 +48,6 @@ jobs:
            -S Darkly-${{ inputs.version }}
            -DBUILD_DEBS=ON
            )
-           # The floating titlebar effect only compiles with KWin 6.7 or newer
-           # The version is empty if kwin-dev is not installed, which counts as older than any other
-           kwin_version=$(dpkg-query -W -f='${source:Upstream-Version}' kwin-dev 2>/dev/null || true)
-           if dpkg --compare-versions "$kwin_version" lt 6.7; then
-             echo "KWin ${kwin_version:-(not installed)} can't be used, building without the KWin effect"
-             cmake_opts+=(-DWITH_KWIN_EFFECT=OFF)
-           fi
            echo "${cmake_opts[@]}"
            cmake "${cmake_opts[@]}" && cmake --build Darkly-${{ inputs.version }}/build -j$(nproc) && echo "Build completed!" || echo "Build failed!" || exit 1
       - name: Build DEB
