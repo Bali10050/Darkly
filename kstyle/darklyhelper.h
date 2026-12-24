@@ -31,9 +31,12 @@
 #include <KColorScheme>
 #include <KSharedConfig>
 #include <KStatefulBrush>
+#include <QCache>
 #include <QIcon>
 #include <QPainterPath>
+#include <QPixmap>
 #include <QToolBar>
+#include <QVector>
 #include <QWidget>
 
 namespace Darkly
@@ -187,6 +190,9 @@ public:
     //* merge active and inactive palettes based on ratio, for smooth enable state change transition
     QPalette disabledPalette(const QPalette &, qreal ratio) const;
 
+    //* make the backgrounds of disabled and inactive widgets as translucent as the ones of active widgets
+    void keepTranslucent(QPalette &) const;
+
     //@}
 
     //*@name rendering utilities
@@ -199,7 +205,7 @@ public:
     void renderFocusLine(QPainter *, const QRect &, const QColor &) const;
 
     //* generic frame
-    void renderFrame(QPainter *, const QRect &, const QColor &color, const bool enabled = true) const;
+    void renderFrame(QPainter *, const QRect &, const QColor &color, const bool enabled = true, const bool isWindow = false) const;
 
     //* side panel frame
     void renderSidePanelFrame(QPainter *, const QRect &, const QColor &outline, Side) const;
@@ -207,29 +213,59 @@ public:
     //* menu frame
     void renderMenuFrame(QPainter *, const QRect &, const QColor &color, const QColor &outline, bool roundCorners = true) const;
 
+    //* rectangle of a widget, aligned to device pixels. Antialiased edges would be cut off at fractional scale factors otherwise
+    QRectF alignedRect(const QPainter *, const QRect &) const;
+
+    //* the device pixels of a widget with the given rectangle. Empty if there are none, because the painter is rotated for example
+    QRect deviceRect(const QPainter *, const QRect &) const;
+
+    //* copy of the given device pixels
+    QImage copyPixels(const QPainter *, const QRect &deviceRect) const;
+
+    //* put the copied pixels back where a translucent \p background with rounded corners is going to be painted in \p covered.
+    //* Its straight edges have to be aligned to device pixels, circles can be anywhere
+    void restorePixels(QPainter *,
+                       const QRect &deviceRect,
+                       QImage pixels,
+                       const QRectF &covered,
+                       const qreal radius,
+                       const QColor &background) const;
+
     //* outline for widgets
     void renderOutline(QPainter *painter, const QRectF &rect, const int radius, const int outlineStrength) const;
 
     //* shadow for widgets
-    void renderBoxShadow(QPainter *,
-                         const QRect &,
-                         const int xOffset,
-                         const int yOffset,
-                         const int size,
-                         const int cornerRadius,
-                         TileSet::Tiles = TileSet::Ring) const;
+    void renderBoxShadow(QPainter *painter, const QRectF &rect, const int xOffset, const int yOffset, const int blurRadius, const int cornerRadius) const
+    {
+        renderBoxShadow(painter, rect, xOffset, yOffset, blurRadius, cornerRadius, QColor(), QRectF(), 0);
+    }
 
+    //* shadow for widgets that paint a \p background as large as their shadow
+    /**
+    It starts at the edge of the background. There is nothing below, because translucent colors would reveal it
+    */
     void renderBoxShadow(QPainter *painter,
                          const QRectF &rect,
                          const int xOffset,
                          const int yOffset,
-                         const int size,
+                         const int blurRadius,
                          const int cornerRadius,
-                         TileSet::Tiles tiles = TileSet::Ring) const
+                         const QColor &background) const
     {
-        QRect copy = QRect(rect.x(), rect.y(), rect.width(), rect.height());
-        renderBoxShadow(painter, copy, xOffset, yOffset, size, cornerRadius, tiles);
+        renderBoxShadow(painter, rect, xOffset, yOffset, blurRadius, cornerRadius, background, rect, cornerRadius);
     }
+
+    //* shadow for widgets that paint a \p background with rounded \p corners in the rectangle \p covered
+    void renderBoxShadow(QPainter *,
+                         const QRectF &,
+                         const int xOffset,
+                         const int yOffset,
+                         const int blurRadius,
+                         const int cornerRadius,
+                         const QColor &background,
+                         const QRectF &covered,
+                         const qreal coveredRadius,
+                         const Corners corners = AllCorners) const;
 
     //* shadow for ellipses
     void renderEllipseShadow(QPainter *,
@@ -242,6 +278,20 @@ public:
                              const int yOffset,
                              const bool outline = false,
                              const int outlineStrength = 0) const;
+
+    //* shadow for ellipses that paint a \p background, there is nothing below of what is \p covered
+    void renderEllipseShadow(QPainter *,
+                             const QRectF &,
+                             const QColor &color,
+                             const int size,
+                             const float param1,
+                             const float param2,
+                             const int xOffset,
+                             const int yOffset,
+                             const bool outline,
+                             const int outlineStrength,
+                             const QColor &background,
+                             const QRectF &covered) const;
 
     //* top outline highlight in dark themes
     void topHighlight(QPainter *, const QRectF &, const qreal radius, const QColor &color = QColor(255, 255, 255, 30)) const;
@@ -313,7 +363,8 @@ public:
     void renderSliderGroove(QPainter *, const QRect &, const QColor &) const;
 
     //* slider handle
-    void renderSliderHandle(QPainter *, const QRect &, const QColor &, const bool focus, bool sunken) const;
+    //* \p behind is a copy of the pixels in \p rect without the groove, which would be visible through translucent handles otherwise
+    void renderSliderHandle(QPainter *, const QRect &rect, const QColor &, const bool focus, bool sunken, const QImage &behind) const;
 
     //* dial groove
     void renderDialGroove(QPainter *, const QRect &, const QColor &, qreal first, qreal last) const;
@@ -409,6 +460,18 @@ public:
         return qMax(StyleConfigData::cornerRadius() - (0.5 * penWidth) + bias, 0.0);
     }
 
+    //* part of a widget that is used by renderFrame. The background is one pixel larger
+    QRect frameRect(const QRect &, const bool isWindow = false) const;
+
+    //* radius of the contents of a frame, which are one pixel smaller than its background
+    qreal frameContentsRadius() const;
+
+    //* additional margin that keeps rectangular contents inside of the rounded corners of a frame
+    int frameCornerMargin() const;
+
+    //* only paint next to the given edges of a child widget. Uses the actual pixels of the widget at fractional scale factors
+    void setClipAround(QPainter *, const QRect &, const Qt::Edges) const;
+
     //* frame radius with new pen width
     constexpr qreal frameRadiusForNewPenWidth(const qreal oldRadius, const int penWidth) const
     {
@@ -462,11 +525,37 @@ protected:
     void renderLineEditWipeLayer(QPainter *,
                                  const QRect &rect,
                                  const QRectF &frameRect,
+                                 const QColor &background,
                                  const QColor &outline,
                                  const qreal radius,
+                                 const qreal backgroundRadius,
                                  const qreal progress,
                                  const qreal layerOpacity,
                                  const int outlineGrow) const;
+
+    //* outline of a focused line edit, the \p background is going to be painted in \p frameRect
+    void renderLineEditOutline(QPainter *,
+                               const QRectF &,
+                               const qreal radius,
+                               const QColor &color,
+                               const QColor &background,
+                               const QRectF &frameRect,
+                               const qreal frameRadius) const;
+
+    //* pixmap from the cache, or the image that is returned by \p render
+    template<class Render>
+    QPixmap cachedPixmap(const QVector<int> &key, const Render &render) const;
+
+    //* box with rounded corners that can be blurred, without the part that is \p covered by a \p background
+    void renderBox(QPainter *,
+                   const QRectF &,
+                   const qreal radius,
+                   const QColor &color,
+                   const int blurRadius,
+                   const QColor &background,
+                   const QRectF &covered,
+                   const qreal coveredRadius,
+                   const Corners corners) const;
 
 private:
     //* configuration
@@ -490,6 +579,12 @@ private:
     QColor _inactiveTitleBarColor;
     QColor _inactiveTitleBarTextColor;
     //@}
+
+    //* pixmaps are only rendered once. The size is in KiB
+    mutable QCache<QVector<int>, QPixmap> _pixmaps{4096};
+
+    //* shapes of the highlight at the top of widgets
+    mutable QCache<QVector<int>, QPainterPath> _highlightPaths{256};
 
     mutable bool _cachedAutoValid = false;
     friend class ToolsAreaManager;

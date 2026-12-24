@@ -48,6 +48,7 @@
 #include <QGraphicsView>
 #include <QGraphicsWidget>
 #include <QGroupBox>
+#include <QHeaderView>
 #include <QItemDelegate>
 #include <QLabel>
 #include <QLineEdit>
@@ -57,6 +58,7 @@
 #include <QMdiSubWindow>
 #include <QMenu>
 #include <QMenuBar>
+#include <QPaintEngine>
 #include <QPainter>
 #include <QPointer>
 #include <QPushButton>
@@ -68,12 +70,15 @@
 #include <QSurfaceFormat>
 #include <QTableView>
 #include <QTextEdit>
+#include <QTimeLine>
 #include <QToolBar>
 #include <QToolBox>
 #include <QToolButton>
 #include <QTreeView>
 #include <QWidgetAction>
 #include <QWindow>
+#include <QtMath>
+#include <vector>
 #include <QQuickWidget>
 
 #if DARKLY_HAVE_QTQUICK
@@ -167,9 +172,15 @@ bool isProgressBarHorizontal(const QStyleOptionProgressBar *option)
     return option && (option->state & QStyle::State_Horizontal);
 }
 
+//* set on the windows that have been made translucent by the style
+static const char translucentWindow[] = "_darkly_translucent_window";
+
 //* list of possible valid toolbars to be translucent
 //* only one can be at time
 static QSet<const QWidget *> possibleTranslucentToolBars;
+
+//* set on the viewports for which the style has disabled autoFillBackground
+static const char viewportAutoFillDisabled[] = "_darkly_viewport_autofill_disabled";
 
 }
 
@@ -257,6 +268,69 @@ void Style::updateDolphinSelectionStyle()
 }
 
 //______________________________________________________________
+//* prepares windows for translucent colors, which look black if the native window has no alpha channel
+class TranslucentWindowFilter : public QObject {
+public:
+    explicit TranslucentWindowFilter(Style* style)
+    : QObject(style)
+    , m_style(style)
+    {
+        setObjectName(QStringLiteral("_darkly_translucent_window_filter"));
+        qApp->installEventFilter(this);
+    }
+
+protected:
+    bool eventFilter(QObject* object, QEvent* event) override {
+        if (event->type() == QEvent::PlatformSurface) {
+            if (static_cast<QPlatformSurfaceEvent*>(event)->surfaceEventType() == QPlatformSurfaceEvent::SurfaceCreated)
+                return addAlphaChannel(qobject_cast<QWindow*>(object));
+
+        } else if (object->isWidgetType() && (event->type() == QEvent::Show || event->type() == QEvent::PaletteChange)) {
+            // widgets are only polished once, but they can become a window or get other colors later
+            const auto widget = static_cast<QWidget*>(object);
+            if (widget->isWindow() && (event->type() == QEvent::Show || widget->isVisible()))
+                m_style->polishWindow(widget);
+
+        } else if (event->type() == QEvent::Show && object->isWindowType()) {
+            m_style->polishQuickWindow(static_cast<QWindow*>(object));
+        }
+
+        return false;
+    }
+
+private:
+    // The alpha channel can only be requested before the native window is created. This happens before the widget is polished, or
+    // even earlier if something asks for its winId, so that it is too late to set Qt::WA_TranslucentBackground in Style::polish.
+    // Create the window again instead, before anything else is able to use it
+    bool addAlphaChannel(QWindow* window) const {
+        if (!window || !window->isTopLevel() || window->isVisible() || !window->inherits("QWidgetWindow"))
+            return false;
+
+        QSurfaceFormat format = window->requestedFormat();
+        if (format.alphaBufferSize() > 0)
+            return false;
+
+        const QWidgetList widgets = QApplication::topLevelWidgets();
+        const auto widget = std::find_if(widgets.begin(), widgets.end(), [window](const QWidget* widget) {
+            return widget->windowHandle() == window;
+        });
+        if (widget == widgets.end() || !m_style->needsAlphaChannel(*widget))
+            return false;
+
+        format.setAlphaBufferSize(8);
+        window->setFormat(format);
+        window->destroy();
+        window->create();
+
+        // everything else has already received the event for the new window
+        return true;
+    }
+
+private:
+    Style* m_style;
+};
+
+//______________________________________________________________
 void Style::polish(QApplication *app)
 {
     const QString appName = app->applicationName();
@@ -267,9 +341,10 @@ void Style::polish(QApplication *app)
         _isLibreoffice = true;
     else if (appName == "dolphin")
         _isDolphin = true;
-    else if (appName == "konsole")
+    else if (appName == "konsole") {
         _isKonsole = true;
-    else if (appName == "kdevelop")
+        _isBarsOpaque = false;
+    } else if (appName == "kdevelop")
         _isKdevelop = true;
     else if (appName == "plasma" || appName.startsWith("plasma-") || appName == "plasmashell" // Plasma5
              || appName == "kded4") // this is for the infamous appmenu
@@ -277,17 +352,12 @@ void Style::polish(QApplication *app)
 
     updateDolphinSelectionStyle();
 
-    if (_isKonsole) {
-        _isBarsOpaque = false;
-    }
-
     if (StyleConfigData::opaqueApps().contains(appName, Qt::CaseInsensitive) || StyleConfigData::forceOpaque().contains(appName, Qt::CaseInsensitive))
         _isOpaque = true;
 
-    const qreal dpr = qApp->devicePixelRatio();
-    bool nonIntegerScale = (dpr > static_cast<qreal>(1) && static_cast<qreal>(qRound(dpr)) != dpr);
-    if (nonIntegerScale)
-        _isOpaque = true;
+    if (!findChild<QObject *>(QStringLiteral("_darkly_translucent_window_filter"), Qt::FindDirectChildrenOnly))
+        new TranslucentWindowFilter(this);
+
     if (_translucentWidgets.size() > 0)
         _translucentWidgets.clear();
 
@@ -295,6 +365,22 @@ void Style::polish(QApplication *app)
 
     // base class polishing
     ParentStyleClass::polish(app);
+}
+
+//______________________________________________________________
+void Style::polish(QPalette &palette)
+{
+    ParentStyleClass::polish(palette);
+    _helper->keepTranslucent(palette);
+}
+
+//______________________________________________________________
+void Style::unpolish(QApplication *app)
+{
+    // windows must not be changed anymore
+    delete findChild<QObject *>(QStringLiteral("_darkly_translucent_window_filter"), Qt::FindDirectChildrenOnly);
+
+    ParentStyleClass::unpolish(app);
 }
 
 //______________________________________________________________
@@ -317,64 +403,223 @@ private:
     QWidget* m_overlay;
 };
 
-class RoundedOuterOutlineOverlay : public QWidget {
+//______________________________________________________________
+//* paints message widgets with rounded corners, and without the outline that is painted by KMessageWidget
+class MessageWidgetBackground : public QObject {
 public:
-    RoundedOuterOutlineOverlay(
-        QWidget* parent,
-        bool isDolphin,
-        int radius = StyleConfigData::cornerRadius(),
-                               int thickness = StyleConfigData::cornerRadius() * 2)
-    : QWidget(parent)
+    MessageWidgetBackground(QWidget* widget, bool isDolphin)
+    : QObject(widget)
     , m_isDolphin(isDolphin)
-    , m_radius(radius)
-    , m_thickness(thickness)
     {
-        setAttribute(Qt::WA_TransparentForMouseEvents);
-        setAttribute(Qt::WA_TranslucentBackground);
-        setAttribute(Qt::WA_NoSystemBackground);
-        show();
+        widget->installEventFilter(this);
+        widget->update();
     }
 
 protected:
-    void paintEvent(QPaintEvent*) override {
-        if (!parentWidget()) return;
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if (event->type() != QEvent::Paint)
+            return QObject::eventFilter(watched, event);
 
-        QPainter painter(this);
+        const auto widget = static_cast<QWidget*>(watched);
+        QPainter painter(widget);
         painter.setRenderHint(QPainter::Antialiasing);
 
-        QPalette::ColorGroup group =
-        parentWidget()->isActiveWindow()
-        ? QPalette::Active
-        : QPalette::Inactive;
+        // fade in and out, same as KMessageWidget
+        const auto timeLine = widget->findChild<QTimeLine*>(QString(), Qt::FindDirectChildrenOnly);
+        if (timeLine && timeLine->state() == QTimeLine::Running)
+            painter.setOpacity(timeLine->currentValue() * timeLine->currentValue());
 
-        QColor outlineColor =
-        qApp->palette().color(group, QPalette::Window);
+        // same color as KMessageWidget, which ignores translucency
+        const QWidget* parent = widget->parentWidget();
+        QColor window = (parent ? parent->palette() : QApplication::palette()).color(QPalette::Window);
+        QColor color = widget->palette().color(QPalette::Window);
+        window.setAlpha(255);
+        color.setAlpha(255);
 
+        const int radius = StyleConfigData::cornerRadius();
         painter.setPen(Qt::NoPen);
-        painter.setBrush(outlineColor);
+        painter.setBrush(KColorUtils::mix(window, color, 0.2));
+        painter.drawRoundedRect(widget->rect().adjusted(1, 1, m_isDolphin ? -5 : -1, -2), radius, radius);
 
-        QPainterPath path;
-        path.addRect(rect());
-
-        QRectF innerRect = rect();
-        innerRect.adjust(1, 1, m_isDolphin ? -5 : -1, -2);
-
-        path.addRoundedRect(innerRect, m_radius, m_radius);
-        path.setFillRule(Qt::OddEvenFill);
-
-        if (outlineColor.alpha() < 255)
-        {
-        painter.setCompositionMode(QPainter::CompositionMode_Clear);
-        painter.drawPath(path);
-        }
-        painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
-        painter.drawPath(path);
+        // there is nothing else to paint
+        return true;
     }
 
 private:
     bool m_isDolphin;
-    int  m_radius;
-    int  m_thickness;
+};
+
+//______________________________________________________________
+//* paints Dolphin's selection mode bars with rounded corners. The bar, its contents, and the label at the top all fill their
+//* background, which would cover the corners, and paint translucent colors multiple times
+class SelectionBarBackground : public QObject {
+public:
+    explicit SelectionBarBackground(QWidget* bar)
+    : QObject(bar)
+    , m_bar(bar)
+    {
+        disableAutoFill(bar);
+        const auto children = bar->findChildren<QWidget*>();
+        for (QWidget* child : children)
+            disableAutoFill(child);
+    }
+
+    //* let the widgets paint their background again
+    void release() {
+        for (const QPointer<QWidget>& widget : std::as_const(m_widgets)) {
+            if (widget) {
+                widget->removeEventFilter(this);
+                widget->setAutoFillBackground(true);
+            }
+        }
+        m_widgets.clear();
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if (event->type() == QEvent::Paint && watched == m_bar) {
+            const int radius = StyleConfigData::cornerRadius();
+            QPainter painter(m_bar);
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(m_bar->palette().color(QPalette::Window));
+            painter.drawRoundedRect(m_bar->rect().adjusted(1, 1, -1, -2), radius, radius);
+        } else if (event->type() == QEvent::PaletteChange) {
+            // Dolphin enables it whenever the colors change
+            static_cast<QWidget*>(watched)->setAutoFillBackground(false);
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    void disableAutoFill(QWidget* widget) {
+        if (!widget->autoFillBackground())
+            return;
+
+        widget->setAutoFillBackground(false);
+        widget->installEventFilter(this);
+        m_widgets.append(widget);
+    }
+
+    QWidget* m_bar;
+    QList<QPointer<QWidget>> m_widgets;
+};
+
+//______________________________________________________________
+//* keeps the contents of Dolphin's view inside of its frame. They have no margin, and cover the frame completely
+class DolphinViewFilter : public QObject {
+public:
+    static DolphinViewFilter* find(QAbstractScrollArea* container) {
+        return static_cast<DolphinViewFilter*>(container->findChild<QObject*>(QStringLiteral("_darkly_dolphin_view_filter"), Qt::FindDirectChildrenOnly));
+    }
+
+    DolphinViewFilter(QAbstractScrollArea* container, const Style& style, const Helper& helper)
+    : QObject(container)
+    , m_container(container)
+    , m_viewport(container->viewport())
+    , m_style(style)
+    , m_helper(helper)
+    {
+        setObjectName(QStringLiteral("_darkly_dolphin_view_filter"));
+
+        // the viewport is a graphics view, which has its own one
+        if (const auto view = qobject_cast<QAbstractScrollArea*>(m_viewport))
+            m_viewport = view->viewport();
+        m_viewport->installEventFilter(this);
+    }
+
+protected:
+    bool eventFilter(QObject* object, QEvent* event) override {
+        if (event->type() != QEvent::Paint || m_active || object != m_viewport)
+            return false;
+
+        // the contents must not shine through the floating status bar
+        const QWidget* const statusBar = floatingStatusBar(static_cast<QPaintEvent*>(event)->region());
+        const bool hasFrame(m_style.hasRoundedFrame(m_container));
+        if (!hasFrame && !statusBar)
+            return false;
+
+        // The frame has just been painted below the viewport. Copy the parts that have to remain visible, which are the edges,
+        // and strips at the top and bottom that contain the rounded corners
+        const QRect rect(m_helper.frameRect(m_container->rect()).translated(-m_viewport->mapTo(m_container, QPoint())));
+        const int radius(qCeil(m_helper.frameContentsRadius()));
+        std::vector<std::pair<QRect, QImage>> pixels;
+        std::pair<QRect, QImage> statusBarPixels;
+        {
+            QPainter painter(m_viewport);
+            if (hasFrame) {
+                // the edges can be in the middle of a pixel, which belongs to both sides then
+                const QTransform transform(painter.deviceTransform());
+                const QRectF inner(transform.mapRect(QRectF(rect.adjusted(0, radius, 0, -radius))));
+                QRegion region(m_helper.deviceRect(&painter, m_viewport->rect()));
+                region -= QRect(QPoint(qCeil(inner.left()), qCeil(inner.top())), QPoint(qFloor(inner.right()) - 1, qFloor(inner.bottom()) - 1));
+                region &= transform.mapRect(QRectF(static_cast<QPaintEvent*>(event)->region().boundingRect())).toAlignedRect();
+
+                for (const QRect& source : region) {
+                    const QImage image(m_helper.copyPixels(&painter, source));
+                    if (!image.isNull())
+                        pixels.emplace_back(source, image);
+                }
+            }
+
+            if (statusBar) {
+                const QRect source(m_helper.deviceRect(&painter, viewportRect(statusBar)));
+                statusBarPixels = {source, m_helper.copyPixels(&painter, source)};
+            }
+        }
+
+        if (pixels.empty() && statusBarPixels.second.isNull())
+            return false;
+
+        // contents
+        m_active = true;
+        QCoreApplication::sendEvent(m_viewport, event);
+        m_active = false;
+
+        QPainter painter(m_viewport);
+        if (statusBar) {
+            m_helper.restorePixels(&painter,
+                                   statusBarPixels.first,
+                                   std::move(statusBarPixels.second),
+                                   m_helper.alignedRect(&painter, viewportRect(statusBar)),
+                                   StyleConfigData::cornerRadius(),
+                                   statusBar->palette().color(QPalette::Window));
+        }
+
+        // everything outside of the frame, antialiased. The pixels are replaced
+        const QTransform transform(painter.deviceTransform());
+        const qreal scale(transform.m11());
+        QPainterPath path;
+        path.addRect(transform.mapRect(QRectF(m_viewport->rect().united(rect).adjusted(-2, -2, 2, 2))));
+        path.addRoundedRect(transform.mapRect(QRectF(rect)), m_helper.frameContentsRadius() * scale, m_helper.frameContentsRadius() * scale);
+
+        painter.setTransform(transform.inverted(), true);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setCompositionMode(QPainter::CompositionMode_Source);
+        for (const auto& [target, image] : pixels) {
+            QBrush brush(image);
+            brush.setTransform(QTransform::fromTranslate(target.x(), target.y()));
+            painter.setClipRect(target);
+            painter.fillPath(path, brush);
+        }
+
+        return true;
+    }
+
+private:
+    //* the translucent status bar that covers a part of the given region
+    const QWidget* floatingStatusBar(const QRegion& region) const;
+
+    //* the status bar in coordinates of the viewport, both are inside of the same widget
+    QRect viewportRect(const QWidget* statusBar) const {
+        return statusBar->geometry().translated(-m_viewport->mapTo(statusBar->parentWidget(), QPoint()));
+    }
+
+    QAbstractScrollArea* m_container;
+    QWidget* m_viewport;
+    const Style& m_style;
+    const Helper& m_helper;
+    bool m_active = false;
 };
 
 //______________________________________________________________
@@ -406,8 +651,9 @@ class FloatingStatusBarShadow : public QWidget {
 public:
     static constexpr int Margin = 12;
 
-    FloatingStatusBarShadow(QWidget* parent, const Helper& helper)
-    : QWidget(parent)
+    FloatingStatusBarShadow(QWidget* bar, const Helper& helper)
+    : QWidget(bar->parentWidget())
+    , m_bar(bar)
     , m_helper(helper)
     {
         setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -415,11 +661,21 @@ public:
 
 protected:
     void paintEvent(QPaintEvent*) override {
+        if (!m_bar)
+            return;
+
         QPainter painter(this);
-        m_helper.renderBoxShadow(&painter, rect().adjusted(Margin, Margin, -Margin, -Margin), 0, 1, 5, StyleConfigData::cornerRadius());
+        m_helper.renderBoxShadow(&painter,
+                                 m_helper.alignedRect(&painter, rect().adjusted(Margin, Margin, -Margin, -Margin)),
+                                 0,
+                                 1,
+                                 5,
+                                 StyleConfigData::cornerRadius(),
+                                 m_bar->palette().color(QPalette::Window));
     }
 
 private:
+    QPointer<QWidget> m_bar;
     const Helper& m_helper;
 };
 
@@ -440,10 +696,31 @@ public:
     {
         setObjectName(QStringLiteral("_darkly_floating_statusbar"));
         bar->installEventFilter(this);
+        s_statusBars.append(this);
     }
 
     ~FloatingStatusBar() override {
-        delete m_shadow;
+        s_statusBars.removeOne(this);
+
+        // must not be deleted right away: Qt iterates over all widgets while the style gets changed, which is when this is called
+        if (m_shadow) {
+            m_shadow->hide();
+            m_shadow->deleteLater();
+        }
+    }
+
+    //* every view has its own one
+    static const QVector<const FloatingStatusBar*>& statusBars() {
+        return s_statusBars;
+    }
+
+    const QWidget* widget() const {
+        return m_bar;
+    }
+
+    //* true if it is shown as a box on top of the view
+    bool isFloating() const {
+        return m_bar->isVisible() && isCompact() && hasText();
     }
 
 protected:
@@ -454,7 +731,10 @@ protected:
                 break;
             if (hasText()) {
                 QPainter painter(m_bar);
-                m_helper.renderMenuFrame(&painter, m_bar->rect(), m_bar->palette().color(QPalette::Window), QColor(), true);
+                painter.setRenderHint(QPainter::Antialiasing);
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(m_bar->palette().color(QPalette::Window));
+                painter.drawRoundedRect(m_helper.alignedRect(&painter, m_bar->rect()), StyleConfigData::cornerRadius(), StyleConfigData::cornerRadius());
             }
             return true;
         case QEvent::Move:
@@ -493,14 +773,14 @@ private:
 
     void updateShadow() {
         QWidget* parent = m_bar->parentWidget();
-        if (!parent || !m_bar->isVisible() || !isCompact() || !hasText()) {
+        if (!parent || !isFloating()) {
             if (m_shadow)
                 m_shadow->hide();
             return;
         }
 
         if (!m_shadow)
-            m_shadow = new FloatingStatusBarShadow(parent, m_helper);
+            m_shadow = new FloatingStatusBarShadow(m_bar, m_helper);
 
         const int margin = FloatingStatusBarShadow::Margin;
         m_shadow->setGeometry(m_bar->geometry().adjusted(-margin, -margin, margin, margin));
@@ -512,7 +792,24 @@ private:
     const Helper& m_helper;
     QPointer<FloatingStatusBarShadow> m_shadow;
     bool m_adjusting = false;
+
+    static QVector<const FloatingStatusBar*> s_statusBars;
 };
+
+QVector<const FloatingStatusBar*> FloatingStatusBar::s_statusBars;
+
+//______________________________________________________________
+const QWidget* DolphinViewFilter::floatingStatusBar(const QRegion& region) const
+{
+    for (const auto statusBar : FloatingStatusBar::statusBars()) {
+        const auto widget = statusBar->widget();
+        if (widget->parentWidget() && widget->parentWidget()->isAncestorOf(m_viewport) && region.intersects(viewportRect(widget)) && statusBar->isFloating()
+            && widget->palette().color(QPalette::Window).alpha() < 255)
+            return widget;
+    }
+
+    return nullptr;
+}
 
 //______________________________________________________________
 void Style::polish(QWidget *widget)
@@ -571,10 +868,8 @@ void Style::polish(QWidget *widget)
 
                 if (!parent->property("_darklyRoundedOverlay").isValid())
                 {
-                    auto overlay = new RoundedOuterOutlineOverlay(parent, _isDolphin, StyleConfigData::cornerRadius(), StyleConfigData::cornerRadius() * 2);
-                    overlay->lower();
-                    parent->installEventFilter(new ParentResizeFilter(overlay));
-                    parent->setProperty("_darklyRoundedOverlay", QVariant::fromValue(static_cast<QObject*>(overlay)));
+                    auto background = new MessageWidgetBackground(parent, _isDolphin);
+                    parent->setProperty("_darklyRoundedOverlay", QVariant::fromValue(static_cast<QObject*>(background)));
                 }
                 break;
             }
@@ -583,9 +878,8 @@ void Style::polish(QWidget *widget)
     }
 
     if ((widget->inherits("SelectionMode::TopBar") || widget->inherits("SelectionMode::BottomBar")) && !widget->property("_darklyRoundedOverlay").isValid()) {
-        auto overlay = new RoundedOuterOutlineOverlay(widget, false, StyleConfigData::cornerRadius(), StyleConfigData::cornerRadius() * 2);
-        widget->installEventFilter(new ParentResizeFilter(overlay));
-        widget->setProperty("_darklyRoundedOverlay", QVariant::fromValue(static_cast<QObject*>(overlay)));
+        auto background = new SelectionBarBackground(widget);
+        widget->setProperty("_darklyRoundedOverlay", QVariant::fromValue(static_cast<QObject*>(background)));
     }
 
     if (widget->inherits("DolphinStatusBar") && !FloatingStatusBar::find(widget))
@@ -612,89 +906,9 @@ void Style::polish(QWidget *widget)
         }
     }
 
-    if (!_isKonsole){
-    if (StyleConfigData::toolBarOpacity() < 100 || StyleConfigData::menuBarOpacity() < 100 || StyleConfigData::tabBarOpacity() < 100
-        || StyleConfigData::dolphinSidebarOpacity() < 100) {
-        _isBarsOpaque = true;
-    }}
-
     // translucent (window) color scheme support
-    switch (widget->windowFlags() & Qt::WindowType_Mask) {
-    case Qt::Window:
-    case Qt::Dialog:
-    case Qt::Popup:
-    case Qt::ToolTip:
-    case Qt::Sheet: {
-        // QRegion wMask = widget->mask();
-        // if( !wMask.isEmpty() && wMask != QRegion(widget->rect() ) ) break;
-
-        if (_isOpaque)
-            break;
-        if (qobject_cast<QMenu *>(widget))
-            break;
-
-        else if (widget->inherits("QTipLabel") || qobject_cast<QLabel *>(widget) // a floating label, as in Filelight
-                 || widget->inherits("QComboBoxPrivateContainer") // at most, a menu
-                 /* like Vokoscreen's (old) QvkRegionChoise */
-                 || (widget->windowFlags().testFlag(Qt::WindowStaysOnTopHint) && widget->testAttribute(Qt::WA_NoSystemBackground)
-                     && ((widget->windowFlags() & Qt::WindowType_Mask) == Qt::ToolTip || (widget->windowState() & Qt::WindowFullScreen)))) {
-            break;
-        }
-
-        if (!_helper->shouldWindowHaveAlpha(widget->palette(), _isDolphin) || _isOpaque) {
-            // register blur is required even in konsole
-            if (!_isBarsOpaque) {
-                break;
-            }
-        }
-
-        /* take all precautions */
-        if (!_subApp && !_isLibreoffice && widget->isWindow() && /* widget->windowType() != Qt::Desktop && */ !widget->testAttribute(Qt::WA_PaintOnScreen)
-            && !widget->testAttribute(Qt::WA_X11NetWmWindowTypeDesktop) && !widget->inherits("KScreenSaver") && !widget->inherits("QSplashScreen")) {
-            // if( _isPlasma && !qobject_cast<QDialog*>(widget) ) break;
-            if (!_helper->compositingActive())
-                break; // TODO: remove alpha
-            if (widget->windowFlags().testFlag(Qt::FramelessWindowHint))
-                break;
-
-            // konsole handle blur and translucency for menubar/toolbar/tabbar
-            if (_isKonsole) {
-                _translucentWidgets.insert(widget);
-                if (widget->palette().color(widget->backgroundRole()).alpha() < 255 || _helper->titleBarColor(true).alphaF() * 100.0 < 100 || _isBarsOpaque) {
-                    // stop flickering on translucent background
-                    widget->setAttribute(Qt::WA_NoSystemBackground, false);
-                }
-
-                // paint the background in event filter
-                addEventFilter(widget);
-                break;
-            }
-
-            // make window translucent
-            if (!widget->testAttribute(Qt::WA_TranslucentBackground))
-                widget->setAttribute(Qt::WA_TranslucentBackground);
-
-            if (!widget->testAttribute(Qt::WA_StyledBackground))
-                widget->setAttribute(Qt::WA_StyledBackground);
-
-            // setting Qt::WA_TranslucentBackground enables Qt::WA_NoSystemBackground unset here to stop flickering during repaint events on resizing
-            if (StyleConfigData::dolphinViewOpacity() < 100 && widget->testAttribute(Qt::WA_NoSystemBackground))
-                widget->setAttribute(Qt::WA_NoSystemBackground, false);
-
-            _translucentWidgets.insert(widget);
-
-            // paint the background in event filter
-            addEventFilter(widget);
-
-            // blur
-            if (widget->palette().color(widget->backgroundRole()).alpha() < 255 || _helper->titleBarColor(true).alphaF() * 100.0 < 100
-                || (StyleConfigData::dolphinSidebarOpacity() < 100 && _isDolphin)
-                || (StyleConfigData::dolphinViewOpacity() < 100 && _isDolphin)) {
-                _blurHelper->registerWidget(widget, _isDolphin);
-            }
-        }
-    }
-    }
+    if (widget->isWindow())
+        polishWindow(widget);
 
     // hack Dolphin's view
     if ((_isDolphin && qobject_cast<QAbstractScrollArea *>(getParent(widget, 2))
@@ -852,6 +1066,173 @@ void Style::polish(QWidget *widget)
 }
 
 //______________________________________________________________
+bool Style::isTranslucentWindow(const QWidget *widget) const
+{
+    if (_isOpaque || _subApp || _isLibreoffice || !widget->isWindow())
+        return false;
+
+    // frameless windows paint their own background, and so do tooltips. Detached toolbars are frameless as well
+    if (widget->windowFlags().testFlag(Qt::FramelessWindowHint) && !(_isBarsOpaque && qobject_cast<const QToolBar *>(widget)))
+        return false;
+
+    switch (widget->windowType()) {
+    case Qt::Window:
+    case Qt::Dialog:
+    case Qt::Tool:
+    case Qt::Popup:
+    case Qt::Sheet:
+        break;
+    default:
+        return false;
+    }
+
+    // register blur is required even in konsole
+    if (!_helper->shouldWindowHaveAlpha(widget->palette(), _isDolphin) && !_isBarsOpaque)
+        return false;
+
+    if (qobject_cast<const QMenu *>(widget) || qobject_cast<const QLabel *>(widget) // a floating label, as in Filelight
+        || widget->inherits("QComboBoxPrivateContainer")) // at most, a menu
+        return false;
+
+    /* take all precautions */
+    if (widget->testAttribute(Qt::WA_PaintOnScreen) || widget->testAttribute(Qt::WA_X11NetWmWindowTypeDesktop) || widget->inherits("KScreenSaver")
+        || widget->inherits("QSplashScreen"))
+        return false;
+
+    // windows that paint everything on their own
+    /* like Vokoscreen's (old) QvkRegionChoise */
+    if (widget->testAttribute(Qt::WA_NoSystemBackground)
+        && (!widget->testAttribute(Qt::WA_TranslucentBackground)
+            || (widget->windowFlags().testFlag(Qt::WindowStaysOnTopHint) && (widget->windowState() & Qt::WindowFullScreen))))
+        return false;
+
+    // backgrounds that use something other than the window color, as in video players or with stylesheets
+    if (widget->autoFillBackground() && widget->backgroundRole() != QPalette::Window)
+        return false;
+
+    return widget->palette().brush(QPalette::Window).style() == Qt::SolidPattern && _helper->compositingActive();
+}
+
+//______________________________________________________________
+bool Style::needsAlphaChannel(const QWidget *widget) const
+{
+    // same widgets as in polish
+    if (qobject_cast<const QMenu *>(widget) || widget->inherits("QComboBoxPrivateContainer") || widget->inherits("QTipLabel"))
+        return _helper->compositingActive();
+
+    return isTranslucentWindow(widget);
+}
+
+//______________________________________________________________
+void Style::polishWindow(QWidget *widget)
+{
+    // the window might have been created before the style or its colors were changed, in which case it remains opaque
+    const auto window(widget->windowHandle());
+    const bool hasAlphaChannel(!window || !window->handle() || window->format().alphaBufferSize() > 0);
+
+    if (!hasAlphaChannel || !isTranslucentWindow(widget)) {
+        if (_translucentWidgets.remove(widget)) {
+            widget->setAttribute(Qt::WA_TranslucentBackground, false);
+            widget->setAttribute(Qt::WA_NoSystemBackground, false);
+            widget->setProperty(DarklyPrivate::translucentWindow, QVariant());
+            _blurHelper->unregisterWidget(widget);
+        }
+
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+        // paint opaque backgrounds in event filter. This is installed on the application with Qt6
+        if (widget->palette().color(QPalette::Window).alpha() < 255)
+            addEventFilter(widget);
+#endif
+        return;
+    }
+
+    // applications can use multiple instances of the style. Only one of them may paint the background
+    if (_translucentWidgets.contains(widget) || widget->property(DarklyPrivate::translucentWindow).toBool())
+        return;
+
+    // popups that are already translucent paint their own background
+    if (widget->windowType() == Qt::Popup && widget->testAttribute(Qt::WA_TranslucentBackground))
+        return;
+
+    widget->setProperty(DarklyPrivate::translucentWindow, true);
+    _translucentWidgets.insert(widget);
+    connect(widget, &QObject::destroyed, this, [this, widget]() {
+        _translucentWidgets.remove(widget);
+    });
+
+    // paint the background in event filter
+    addEventFilter(widget);
+
+    // konsole handle blur and translucency for menubar/toolbar/tabbar
+    if (_isKonsole && qobject_cast<QMainWindow *>(widget)) {
+        if (widget->palette().color(widget->backgroundRole()).alpha() < 255 || _helper->titleBarColor(true).alphaF() * 100.0 < 100 || _isBarsOpaque) {
+            // stop flickering on translucent background
+            widget->setAttribute(Qt::WA_NoSystemBackground, false);
+        }
+        return;
+    }
+
+    // make window translucent
+    widget->setAttribute(Qt::WA_TranslucentBackground);
+    widget->setAttribute(Qt::WA_StyledBackground);
+
+    // setting Qt::WA_TranslucentBackground enables Qt::WA_NoSystemBackground unset here to stop flickering during repaint events on resizing
+    if (StyleConfigData::dolphinViewOpacity() < 100)
+        widget->setAttribute(Qt::WA_NoSystemBackground, false);
+
+    // blur
+    _blurHelper->registerWidget(widget, _isDolphin);
+}
+
+//______________________________________________________________
+void Style::polishQuickWindow(QWindow *window) const
+{
+    // plasma has its own background and blur, and frameless windows might as well
+    if (_isPlasma || !window->isTopLevel() || window->flags().testFlag(Qt::FramelessWindowHint) || !window->inherits("QQuickWindow"))
+        return;
+
+    if ((window->type() == Qt::Window || window->type() == Qt::Dialog) && _helper->compositingActive())
+        _blurHelper->registerQuickWindow(window);
+}
+
+//______________________________________________________________
+void Style::renderWindowBackground(QWidget *widget, const QRegion &region) const
+{
+    const auto &palette(widget->palette());
+    const auto &brush(palette.brush(QPalette::Window));
+
+    if (_translucentWidgets.contains(widget) && widget->testAttribute(Qt::WA_TranslucentBackground)) {
+        // done by Qt
+        if (_isKonsole && qobject_cast<QMainWindow *>(widget))
+            return;
+
+        QPainter painter(widget);
+        painter.setClipRegion(region);
+        painter.fillRect(widget->rect(), brush.color());
+
+    } else if (brush.style() == Qt::SolidPattern && brush.color().alpha() < 255 && !widget->testAttribute(Qt::WA_NoSystemBackground)
+               && !widget->testAttribute(Qt::WA_OpaquePaintEvent)
+               && !(widget->testAttribute(Qt::WA_TranslucentBackground) && widget->windowHandle() && widget->windowHandle()->format().alphaBufferSize() > 0)) {
+        // Qt has painted the same as below, but it copies the color including alpha, which looks black
+        QColor background(brush.color());
+        background.setAlpha(255);
+
+        QPainter painter(widget);
+        painter.setClipRegion(region);
+        painter.fillRect(widget->rect(), background);
+
+        if (widget->autoFillBackground())
+            painter.fillRect(widget->rect(), palette.brush(widget->backgroundRole()));
+
+        if (widget->testAttribute(Qt::WA_StyledBackground)) {
+            QStyleOption option;
+            option.initFrom(widget);
+            widget->style()->drawPrimitive(PE_Widget, &option, &painter, widget);
+        }
+    }
+}
+
+//______________________________________________________________
 void Style::polishScrollArea(QAbstractScrollArea *scrollArea)
 {
     // check argument
@@ -871,6 +1252,9 @@ void Style::polishScrollArea(QAbstractScrollArea *scrollArea)
     if (scrollArea->inherits("KItemListContainer")) {
         _isDolphin = true;
         updateDolphinSelectionStyle();
+
+        if (scrollArea->viewport() && !DolphinViewFilter::find(scrollArea))
+            new DolphinViewFilter(scrollArea, *this, *_helper);
     }
 
     // Dolphin main view transparency
@@ -892,6 +1276,9 @@ void Style::polishScrollArea(QAbstractScrollArea *scrollArea)
     if (scrollArea->inherits("KDEPrivate::KPageListView") || scrollArea->inherits("KDEPrivate::KPageTreeView")) {
         scrollArea->setProperty(PropertyNames::sidePanelView, true);
     }
+
+    // make sure that the background is only painted once
+    updateViewportBackground(scrollArea);
 
     // for all side view panels, unbold font (design choice)
     if (scrollArea->property(PropertyNames::sidePanelView).toBool()) {
@@ -942,6 +1329,87 @@ void Style::polishScrollArea(QAbstractScrollArea *scrollArea)
 }
 
 //_______________________________________________________________
+bool Style::hasRoundedFrame(const QAbstractScrollArea *scrollArea) const
+{
+    // this must be kept consistent with drawFramePrimitive
+    if (scrollArea->frameShape() != QFrame::StyledPanel || scrollArea->frameShadow() == QFrame::Plain)
+        return false;
+
+    // side panels
+    if (!StyleConfigData::sidePanelDrawFrame() && scrollArea->property(PropertyNames::sidePanelView).toBool())
+        return false;
+
+    // translucent Dolphin view
+    if (_isDolphin && StyleConfigData::dolphinViewOpacity() < 100) {
+        const QWidget *parent(scrollArea->parentWidget());
+        if (parent && !qobject_cast<const QAbstractScrollArea *>(parent) && QString(parent->metaObject()->className()).startsWith("Dolphin"))
+            return false;
+    }
+
+    // frame might be rendered by the stylesheet
+    return !scrollArea->testAttribute(Qt::WA_StyleSheetTarget);
+}
+
+//_______________________________________________________________
+bool Style::framePaintsViewportBackground(const QAbstractScrollArea *scrollArea) const
+{
+    const QWidget *viewport(scrollArea->viewport());
+    if (!viewport || viewport->backgroundRole() != QPalette::Base || viewport->testAttribute(Qt::WA_StyleSheetTarget))
+        return false;
+
+    // scrollareas without frame can be embedded in the viewport of another one, for instance the columns of a QColumnView
+    auto framedArea(scrollArea);
+    if (scrollArea->frameShape() == QFrame::NoFrame) {
+        framedArea = qobject_cast<const QAbstractScrollArea *>(getParent(scrollArea, 2));
+        if (!(framedArea && framedArea->viewport() == scrollArea->parentWidget() && framedArea->viewport()->backgroundRole() == QPalette::Base))
+            return false;
+    }
+
+    if (!hasRoundedFrame(framedArea))
+        return false;
+
+    // the viewport may use its own color, in which case it must still be painted
+    for (const auto group : {QPalette::Active, QPalette::Inactive, QPalette::Disabled}) {
+        if (viewport->palette().brush(group, QPalette::Base) != framedArea->palette().brush(group, QPalette::Base))
+            return false;
+    }
+
+    return true;
+}
+
+//_______________________________________________________________
+void Style::updateViewportBackground(QAbstractScrollArea *scrollArea) const
+{
+    QWidget *viewport(scrollArea->viewport());
+    if (!viewport)
+        return;
+
+    const auto role(viewport->backgroundRole());
+    const auto isTranslucent = [viewport, role](QPalette::ColorGroup group) {
+        return viewport->palette().color(group, role).alpha() < 255;
+    };
+
+    // translucent backgrounds must not be painted twice, by the viewport and by either the frame or the header sections.
+    // Leave opaque ones alone. They hide what is below them, and Qt can scroll these viewports by moving their pixels
+    bool alreadyPainted(isTranslucent(QPalette::Active) || isTranslucent(QPalette::Inactive) || isTranslucent(QPalette::Disabled));
+    if (alreadyPainted) {
+        const auto header(qobject_cast<const QHeaderView *>(scrollArea));
+        alreadyPainted = header ? role == QPalette::Button && header->count() > 0 : framePaintsViewportBackground(scrollArea);
+    }
+
+    if (alreadyPainted) {
+        if (viewport->autoFillBackground()) {
+            viewport->setAutoFillBackground(false);
+            viewport->setProperty(DarklyPrivate::viewportAutoFillDisabled, true);
+        }
+
+    } else if (!viewport->autoFillBackground() && viewport->property(DarklyPrivate::viewportAutoFillDisabled).toBool()) {
+        viewport->setAutoFillBackground(true);
+        viewport->setProperty(DarklyPrivate::viewportAutoFillDisabled, QVariant());
+    }
+}
+
+//_______________________________________________________________
 void Style::unpolish(QWidget *widget)
 {
     // register widget to animations
@@ -957,6 +1425,28 @@ void Style::unpolish(QWidget *widget)
     if (widget->inherits("DolphinStatusBar"))
         delete FloatingStatusBar::find(widget);
 
+    // restore viewport
+    if (auto scrollArea = qobject_cast<QAbstractScrollArea *>(widget)) {
+        delete DolphinViewFilter::find(scrollArea);
+
+        QWidget *viewport(scrollArea->viewport());
+        if (viewport && viewport->property(DarklyPrivate::viewportAutoFillDisabled).toBool()) {
+            viewport->setAutoFillBackground(true);
+            viewport->setProperty(DarklyPrivate::viewportAutoFillDisabled, QVariant());
+        }
+    }
+
+    // restore message widgets and selection bars
+    if (auto background = widget->property("_darklyRoundedOverlay").value<QObject *>()) {
+        if (auto selectionBar = dynamic_cast<SelectionBarBackground *>(background))
+            selectionBar->release();
+
+        widget->removeEventFilter(background);
+        widget->setProperty("_darklyRoundedOverlay", QVariant());
+        background->deleteLater();
+        widget->update();
+    }
+
     // remove event filter
     if (qobject_cast<QAbstractScrollArea *>(widget) || qobject_cast<QDockWidget *>(widget) || qobject_cast<QMdiSubWindow *>(widget)
         || widget->inherits("QComboBoxPrivateContainer")) {
@@ -966,6 +1456,7 @@ void Style::unpolish(QWidget *widget)
     if (_translucentWidgets.contains(widget)) {
         widget->setAttribute(Qt::WA_NoSystemBackground, false);
         widget->setAttribute(Qt::WA_TranslucentBackground, false);
+        widget->setProperty(DarklyPrivate::translucentWindow, QVariant());
         _translucentWidgets.remove(widget);
         widget->removeEventFilter(this);
     }
@@ -1196,8 +1687,8 @@ int Style::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWi
 //______________________________________________________________
 int Style::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *returnData) const
 {
-    setSurfaceFormat(widget); /* FIXME Why here and nowhere else?
-                                 Perhaps because of its use in qapplication.cpp. */
+    setTranslucentBar(const_cast<QWidget *>(widget));
+
     switch (hint) {
     case SH_RubberBand_Mask: {
         if (auto mask = qstyleoption_cast<QStyleHintReturnMask *>(returnData)) {
@@ -1475,6 +1966,9 @@ void Style::drawPrimitive(PrimitiveElement element, const QStyleOption *option, 
     case PE_PanelTipLabel:
         fcn = &Style::drawPanelTipLabelPrimitive;
         break;
+    case PE_PanelItemViewRow:
+        fcn = &Style::drawPanelItemViewRowPrimitive;
+        break;
     case PE_PanelItemViewItem:
         fcn = &Style::drawPanelItemViewItemPrimitive;
         break;
@@ -1579,13 +2073,8 @@ bool Style::drawWidgetPrimitive(const QStyleOption *option, QPainter *painter, c
 
         auto rect = _toolsAreaManager->toolsAreaRect(*mw);
 
+        // no separator, there is nothing but the window decoration above
         if (rect.height() == 0) {
-            if (mw->property(PropertyNames::noSeparator).toBool() || mw->isFullScreen()) {
-                painter->restore();
-                return true;
-            }
-            painter->setPen(QPen(_helper->separatorColor(_toolsAreaManager->palette()), PenWidth::Frame * widget->devicePixelRatio()));
-            painter->drawLine(widget->rect().topLeft(), widget->rect().topRight());
             painter->restore();
             return true;
         }
@@ -1642,9 +2131,6 @@ bool Style::drawWidgetPrimitive(const QStyleOption *option, QPainter *painter, c
                 return true;
             }
         }
-
-        painter->setPen(QPen(_helper->separatorColor(_toolsAreaManager->palette()), PenWidth::Frame * widget->devicePixelRatio()));
-        painter->drawLine(widget->rect().topLeft(), widget->rect().topRight());
     } else if (widget && widget->inherits("KMultiTabBar")) {
         enum class Position {
             Left,
@@ -1874,6 +2360,19 @@ void Style::drawItemText(QPainter *painter,
 
 bool Style::eventFilter(QObject *object, QEvent *event)
 {
+    if (object->isWidgetType()) {
+        auto widget(static_cast<QWidget *>(object));
+        if (event->type() == QEvent::Paint) {
+            if (widget->isWindow())
+                renderWindowBackground(widget, static_cast<QPaintEvent *>(event)->region());
+
+        } else if ((event->type() == QEvent::PaletteChange || event->type() == QEvent::ParentChange || event->type() == QEvent::Show)
+                   && _translucentWidgets.contains(widget)) {
+            // colors can be different now, or the window can be embedded into another one
+            polishWindow(widget);
+        }
+    }
+
     if (auto dockWidget = qobject_cast<QDockWidget *>(object)) {
         return eventFilterDockWidget(dockWidget, event);
     } else if (auto subWindow = qobject_cast<QMdiSubWindow *>(object)) {
@@ -1905,62 +2404,11 @@ bool Style::eventFilter(QObject *object, QEvent *event)
             && StyleConfigData::opaqueInactiveWindows() && _translucentWidgets.contains(widget)) {
             widget->update();
         }
-        // paint background
-        if (widget && event->type() == QEvent::Paint) {
-            if (widget->isWindow() && !_isKonsole && widget->testAttribute(Qt::WA_StyledBackground) && widget->testAttribute(Qt::WA_TranslucentBackground)) {
-                switch (widget->windowFlags() & Qt::WindowType_Mask) {
-                case Qt::Window:
-                case Qt::Dialog:
-                // case Qt::Popup:
-                // case Qt::ToolTip:
-                case Qt::Sheet: {
-                    if (qobject_cast<QMenu *>(widget))
-                        break;
-                    if (!_translucentWidgets.contains(widget))
-                        break;
-                    QPainter p(widget);
-                    p.setClipRegion(static_cast<QPaintEvent *>(event)->region());
-                    p.fillRect(widget->rect(), QColor(widget->palette().color(QPalette::Window)));
-
-                    // separator between the window and decoration
-                    if (_helper->titleBarColor(true).alphaF() * 100.0 < 100 && !_isKonsole) {
-                        p.setBrush(Qt::NoBrush);
-                        p.setPen(QColor(0, 0, 0, 40));
-                        p.drawLine(widget->rect().topLeft(), widget->rect().topRight());
-                    }
-
-                    // shadow between toolbar and the rest of the window
-                    /*if( (widget->palette().color( QPalette::Window ).alpha()/255)*100  < _helper->titleBarColor( true ).alphaF()*100.0 )
-                    {
-                        if( DarklyPrivate::possibleTranslucentToolBars.size() == 1 )
-                        {
-                            QSet<const QWidget *>::const_iterator i = DarklyPrivate::possibleTranslucentToolBars.constBegin();
-                            const QToolBar *tb = qobject_cast<const QToolBar*>( *i );
-
-                            if( tb ){
-                                if( tb->orientation() == Qt::Horizontal) {
-                                    p.setPen( QColor( 0, 0, 0, 40 ) );
-                                    p.drawLine( widget->rect().topLeft() + QPoint( 0, tb->y() + tb->height() ), widget->rect().topRight() + QPoint( 0, tb->y() +
-                    tb->height() ) );
-                                }
-                            }
-                        }
-                    }*/
-                }
-                }
-            }
-        }
-
-        // update blur region if window is not completely transparent
-        if (widget && widget->inherits("QWidget")) {
-            // also catch if the alpha channel is set to 255
-            if (widget->palette().color(QPalette::Window).alpha() <= 255) {
-                if ((qobject_cast<QToolBar *>(widget) || qobject_cast<QMenuBar *>(widget)) || _isBarsOpaque || _helper->titleBarColor(true).alphaF() < 1.0) {
-                    if (event->type() == QEvent::Move || event->type() == QEvent::Show || event->type() == QEvent::Hide || event->type() == QEvent::Resize) {
-                        if (_translucentWidgets.contains(widget->window()) && !_isKonsole) {
-                            _blurHelper->forceUpdate(widget->window());
-                        }
-                    }
+        // update blur region if window is not completely transparent. Check the event first, since this is called for all of them
+        if (event->type() == QEvent::Move || event->type() == QEvent::Show || event->type() == QEvent::Hide || event->type() == QEvent::Resize) {
+            if ((qobject_cast<QToolBar *>(widget) || qobject_cast<QMenuBar *>(widget)) || _isBarsOpaque || _helper->titleBarColor(true).alphaF() < 1.0) {
+                if (_translucentWidgets.contains(widget->window()) && !_isKonsole) {
+                    _blurHelper->forceUpdate(widget->window());
                 }
             }
         }
@@ -2050,6 +2498,9 @@ bool Style::eventFilterScrollArea(QWidget *widget, QEvent *event)
         QWidget *viewport;
         if (!(scrollArea && (viewport = scrollArea->viewport())))
             break;
+
+        // palette or frame might have changed since the widget was polished
+        updateViewportBackground(scrollArea);
 
         // get scrollarea horizontal and vertical containers
         QWidget *child(nullptr);
@@ -2159,11 +2610,13 @@ bool Style::eventFilterScrollArea(QWidget *widget, QEvent *event)
             if (!(scrollBar && scrollBar->isVisible()))
                 continue;
 
+            // left and right margins can be larger than the frame width, see frameContentsRect
+            const QMargins margins(widget->contentsMargins());
             QPoint offset;
             if (scrollBar->orientation() == Qt::Horizontal)
                 offset = QPoint(0, frameWidth);
             else
-                offset = QPoint(QApplication::isLeftToRight() ? frameWidth : -frameWidth, 0);
+                offset = QPoint(QApplication::isLeftToRight() ? qMax(frameWidth, margins.right()) : -qMax(frameWidth, margins.left()), 0);
 
             // map position to scrollarea
             QPoint position(scrollBar->mapFrom(widget, mouseEvent->pos() - offset));
@@ -2275,8 +2728,9 @@ bool Style::eventFilterDockWidget(QDockWidget *dockWidget, QEvent *event)
 
                 painter.fillRect(rect, backgroundColor);
 
-                // top shadow
-                if (StyleConfigData::dolphinSidebarOpacity() < _helper->titleBarColor(true).alphaF() * 100.0 && StyleConfigData::widgetDrawShadow()) {
+                // top shadow, unless there is nothing but the window decoration above
+                if (StyleConfigData::dolphinSidebarOpacity() < _helper->titleBarColor(true).alphaF() * 100.0 && StyleConfigData::widgetDrawShadow()
+                    && dockWidget->y() > 0) {
                     painter.setBrush(Qt::NoBrush);
                     painter.setPen(QColor(0, 0, 0, darkTheme ? 80 : 40));
                     painter.drawLine(rect.topLeft(), rect.topRight());
@@ -2510,10 +2964,6 @@ void Style::loadConfiguration()
 
     updateDolphinSelectionStyle();
 
-    _isBarsOpaque = !_isKonsole
-        && (StyleConfigData::toolBarOpacity() < 100 || StyleConfigData::menuBarOpacity() < 100 || StyleConfigData::tabBarOpacity() < 100
-            || StyleConfigData::dolphinSidebarOpacity() < 100);
-
     // the tools area follows the window decoration's inactive titlebar colours
     _matchInactiveTitleBar = StyleConfigData::self()->sharedConfig()->group(QStringLiteral("Windeco")).readEntry("MatchInactiveTitleBar", false);
 
@@ -2525,6 +2975,11 @@ void Style::loadConfiguration()
 
     // load helper configuration
     _helper->loadConfig();
+
+    // translucent bars need translucent windows, which must be known before the first one is created. Konsole handles this on its own
+    _isBarsOpaque = !_isKonsole
+        && (StyleConfigData::toolBarOpacity() < 100 || StyleConfigData::menuBarOpacity() < 100 || StyleConfigData::tabBarOpacity() < 100
+            || StyleConfigData::dolphinSidebarOpacity() < 100);
 
     // update blurhelper
     _blurHelper->setTranslucentTitlebar(_helper->titleBarColor(true).alphaF() < 1.0 ? true : false);
@@ -2715,7 +3170,16 @@ QRect Style::frameContentsRect(const QStyleOption *option, const QWidget *widget
 
     } else {
         // base class implementation
-        return ParentStyleClass::subElementRect(SE_FrameContents, option, widget);
+        const auto rect(ParentStyleClass::subElementRect(SE_FrameContents, option, widget));
+
+        // skip widgets for which there is no margin on purpose
+        if (rect == option->rect || !(option->state & (State_Sunken | State_Raised)))
+            return rect;
+
+        // keep contents inside the frame, which does not cover the full rect, and the ones of scrollareas away from its rounded corners
+        const auto scrollArea(qobject_cast<const QAbstractScrollArea *>(widget));
+        const int margin(scrollArea && hasRoundedFrame(scrollArea) ? _helper->frameCornerMargin() : 0);
+        return rect & insideMargin(_helper->frameRect(option->rect, widget && widget->isWindow()), margin);
     }
 }
 
@@ -4244,13 +4708,6 @@ bool Style::drawFramePrimitive(const QStyleOption *option, QPainter *painter, co
             }
 
             painter->fillRect(rect, background);
-
-            if (_helper->titleBarColor(true).alpha() != palette.color(QPalette::Window).alpha()) {
-                painter->setRenderHint(QPainter::Antialiasing, false);
-                painter->setPen(QColor(0, 0, 0, 30));
-                painter->drawLine(rect.topLeft(), rect.topRight());
-                painter->setRenderHint(QPainter::Antialiasing);
-            }
         }
         _helper->renderSidePanelFrame(painter, rect, outline, side);
 
@@ -4265,10 +4722,74 @@ bool Style::drawFramePrimitive(const QStyleOption *option, QPainter *painter, co
         }*/
 
         const auto background(isTitleWidget ? palette.color(widget->backgroundRole()) : palette.color(QPalette::Base));
-        _helper->renderFrame(painter, rect, background, enabled);
+        _helper->renderFrame(painter, rect, background, enabled, widget && widget->isWindow());
+
+        if (const auto scrollArea = qobject_cast<const QAbstractScrollArea *>(widget))
+            renderHeaderMargins(painter, scrollArea);
     }
 
     return true;
+}
+
+//______________________________________________________________
+Qt::Edges Style::headerMargins(const QWidget *header) const
+{
+    const auto scrollArea(qobject_cast<const QAbstractScrollArea *>(header->parentWidget()));
+    if (!(scrollArea && hasRoundedFrame(scrollArea)))
+        return {};
+
+    const QRect contentsRect(scrollArea->contentsRect());
+    if (!_helper->frameRect(scrollArea->rect(), scrollArea->isWindow()).contains(contentsRect, true))
+        return {};
+
+    const QRect rect(header->geometry());
+    Qt::Edges edges;
+    edges.setFlag(Qt::LeftEdge, rect.left() <= contentsRect.left());
+    edges.setFlag(Qt::TopEdge, rect.top() <= contentsRect.top());
+    edges.setFlag(Qt::RightEdge, rect.right() >= contentsRect.right());
+    edges.setFlag(Qt::BottomEdge, rect.bottom() >= contentsRect.bottom());
+    return edges;
+}
+
+//______________________________________________________________
+void Style::renderHeaderMargins(QPainter *painter, const QAbstractScrollArea *scrollArea) const
+{
+    const QRect frameRect(_helper->frameRect(scrollArea->rect(), scrollArea->isWindow()));
+    const QObjectList &children(scrollArea->children());
+    for (const QObject *child : children) {
+        const auto header(qobject_cast<const QHeaderView *>(child));
+        if (!header && !child->inherits("QTableCornerButton"))
+            continue;
+
+        // the header has a margin like all other contents, but its background should reach the edge of the frame
+        const auto widget(static_cast<const QWidget *>(child));
+        const Qt::Edges edges(headerMargins(widget));
+        if (!edges || !widget->isVisible())
+            continue;
+
+        const QRect rect(widget->geometry());
+        const auto &palette(widget->palette());
+        painter->save();
+        _helper->setClipAround(painter, rect, edges);
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(palette.color(QPalette::Button));
+        painter->drawRoundedRect(frameRect, _helper->frameContentsRadius(), _helper->frameContentsRadius());
+
+        // same lines as in drawHeaderSectionControl
+        if (header && header->orientation() == Qt::Horizontal) {
+            _helper->renderOutlineLine(painter, QRectF(frameRect.left(), rect.bottom(), frameRect.width(), 1), palette, Qt::BottomEdge);
+
+        } else if (header) {
+            const bool reverseLayout(header->isRightToLeft());
+            _helper->renderOutlineLine(painter,
+                                       QRectF(reverseLayout ? rect.left() : rect.right(), rect.bottom() + 1, 1, frameRect.bottom() - rect.bottom()),
+                                       palette,
+                                       reverseLayout ? Qt::Edges() : Qt::Edges(Qt::RightEdge));
+        }
+
+        painter->restore();
+    }
 }
 
 //______________________________________________________________
@@ -4286,7 +4807,8 @@ bool Style::drawFrameLineEditPrimitive(const QStyleOption *option, QPainter *pai
 
     if (_isDolphin && !isControl && widget && widget->inherits("DolphinUrlNavigator") && StyleConfigData::disableDolphinUrlNavigatorBackground()) {
         // skip the navigator's background, outline, and shadow
-        if (StyleConfigData::toolBarOpacity() >= 100) {
+        // translucent colors are already painted by the window, and would show up as a rectangle
+        if (StyleConfigData::toolBarOpacity() >= 100 && palette.color(QPalette::Window).alpha() == 255) {
             painter->fillRect(rect, palette.color(QPalette::Window));
         }
 
@@ -4361,6 +4883,42 @@ bool Style::drawFrameLineEditPrimitive(const QStyleOption *option, QPainter *pai
     }
 
     return true;
+}
+
+//______________________________________________________________
+bool Style::drawPanelLineEditPrimitive(const QStyleOption *option, QPainter *painter, const QWidget *widget) const
+{
+    // #396 This may need removing after KDE Frameworks 6.33 is released
+    if (_isDolphin && widget && widget->inherits("DolphinUrlNavigator"))
+        return true;
+
+    // cast option and check
+    const auto frameOption(qstyleoption_cast<const QStyleOptionFrame *>(option));
+    if (!frameOption)
+        return false;
+
+    /*
+     * QCommonStyle fills an inner rectangle with QPalette::Base before rendering the frame.
+     * The frame already fills its background with the same color, so that with translucent colors
+     * the inner rectangle becomes visible. Only render the frame
+     */
+    if (frameOption->lineWidth > 0) {
+        proxy()->drawPrimitive(PE_FrameLineEdit, option, painter, widget);
+        return true;
+    }
+
+    /*
+     * same for the (frameless) editors embedded in comboboxes and spinboxes, for which the background
+     * is rendered by the parent, unless the editor has its own background color
+     */
+    const QWidget *parent(widget ? widget->parentWidget() : nullptr);
+    if ((qobject_cast<const QComboBox *>(parent) || qobject_cast<const QAbstractSpinBox *>(parent)) && qobject_cast<const QLineEdit *>(widget)
+        && !parent->testAttribute(Qt::WA_StyleSheetTarget) && option->palette.brush(QPalette::Base) == parent->palette().brush(QPalette::Base)) {
+        return true;
+    }
+
+    // use parent style for all other frameless editors
+    return false;
 }
 
 //___________________________________________________________________________________
@@ -4820,6 +5378,10 @@ bool Style::drawPanelScrollAreaCornerPrimitive(const QStyleOption *option, QPain
     // make sure background role matches viewport
     const QAbstractScrollArea *scrollArea;
     if ((scrollArea = qobject_cast<const QAbstractScrollArea *>(widget)) && scrollArea->viewport()) {
+        // background is already rendered by the frame
+        if (hasRoundedFrame(scrollArea))
+            return true;
+
         // need to adjust clipRect in order not to render outside of frame
         const int frameWidth(pixelMetric(PM_DefaultFrameWidth, nullptr, scrollArea));
         painter->setClipRect(insideMargin(scrollArea->rect(), frameWidth));
@@ -4880,6 +5442,28 @@ bool Style::drawPanelTipLabelPrimitive(const QStyleOption *option, QPainter *pai
 }
 
 //___________________________________________________________________________________
+bool Style::drawPanelItemViewRowPrimitive(const QStyleOption *option, QPainter *painter, const QWidget *widget) const
+{
+    // only selected cells of table views need special rendering
+    const auto viewItemOption = qstyleoption_cast<const QStyleOptionViewItem *>(option);
+    if (!(viewItemOption && viewItemOption->showDecorationSelected && (option->state & State_Selected) && qobject_cast<const QTableView *>(widget)))
+        return false;
+
+    // render (alternate) background
+    QStyleOptionViewItem copy(*viewItemOption);
+    copy.state &= ~State_Selected;
+    ParentStyleClass::drawPrimitive(PE_PanelItemViewRow, &copy, painter, widget);
+
+    // parent style fills the full rect, which sticks out of the rounded selection rendered by drawPanelItemViewItemPrimitive
+    QPalette::ColorGroup colorGroup(QPalette::Disabled);
+    if (widget->isEnabled())
+        colorGroup = (option->state & State_Active) ? QPalette::Active : QPalette::Inactive;
+    _helper->renderSelection(painter, option->rect, option->palette.color(colorGroup, QPalette::Highlight), AllCorners);
+
+    return true;
+}
+
+//___________________________________________________________________________________
 bool Style::drawPanelItemViewItemPrimitive(const QStyleOption *option, QPainter *painter, const QWidget *widget) const
 {
     // cast option and check
@@ -4901,7 +5485,10 @@ bool Style::drawPanelItemViewItemPrimitive(const QStyleOption *option, QPainter 
     const bool enabled(state & State_Enabled);
     const bool active(state & State_Active);
 
-    const bool hasCustomBackground = viewItemOption->backgroundBrush.style() != Qt::NoBrush && !(state & State_Selected);
+    // do not render translucent backgrounds twice, if the color is the same as that of the view. This is the case for calendars
+    const auto &customBrush(viewItemOption->backgroundBrush);
+    const bool hasViewBackground(abstractItemView && !customBrush.isOpaque() && customBrush == abstractItemView->palette().brush(QPalette::Base));
+    const bool hasCustomBackground = customBrush.style() != Qt::NoBrush && !hasViewBackground && !(state & State_Selected);
     const bool hasSolidBackground = !hasCustomBackground || viewItemOption->backgroundBrush.style() == Qt::SolidPattern;
     const bool hasAlternateBackground(viewItemOption->features & QStyleOptionViewItem::Alternate);
 
@@ -4919,9 +5506,16 @@ bool Style::drawPanelItemViewItemPrimitive(const QStyleOption *option, QPainter 
 
     // render alternate background
     if (hasAlternateBackground) {
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(palette.brush(colorGroup, QPalette::AlternateBase));
-        painter->drawRect(rect);
+        // views have already rendered it for the full row, using PE_PanelItemViewRow. Do not render translucent colors twice.
+        // KCategorizedView is the exception
+        const auto &brush(palette.brush(colorGroup, QPalette::AlternateBase));
+        const bool renderedByView((qobject_cast<const QTreeView *>(widget) || qobject_cast<const QTableView *>(widget) || qobject_cast<const QListView *>(widget))
+                                  && !widget->inherits("KCategorizedView"));
+        if (brush.isOpaque() || !renderedByView) {
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(brush);
+            painter->drawRect(rect);
+        }
     }
 
     // stop here if no highlight is needed
@@ -5692,8 +6286,11 @@ bool Style::drawComboBoxLabelControl(const QStyleOption *option, QPainter *paint
     const auto comboBoxOption(qstyleoption_cast<const QStyleOptionComboBox *>(option));
     if (!comboBoxOption)
         return false;
-    if (comboBoxOption->editable)
-        return false;
+
+    // text is rendered by the editor
+    const bool editable(comboBoxOption->editable);
+    if (editable && comboBoxOption->currentIcon.isNull())
+        return true;
 
     // need to alter palette for focused buttons
     const State &state(option->state);
@@ -5719,7 +6316,7 @@ bool Style::drawComboBoxLabelControl(const QStyleOption *option, QPainter *paint
     painter->setPen(QPen(option->palette.color(textRole), 1));
 
     // translate painter for pressed down comboboxes
-    if (sunken && !flat) {
+    if (sunken && !flat && !editable) {
         painter->translate(1, 1);
     }
 
@@ -5732,6 +6329,8 @@ bool Style::drawComboBoxLabelControl(const QStyleOption *option, QPainter *paint
 
             if (!enabled)
                 mode = QIcon::Disabled;
+            else if (editable)
+                mode = QIcon::Normal;
             else if (!flat && hasFocus)
                 mode = QIcon::Selected;
             else if (mouseOver && flat)
@@ -5744,8 +6343,8 @@ bool Style::drawComboBoxLabelControl(const QStyleOption *option, QPainter *paint
             auto iconRect(editRect);
             iconRect.setWidth(cb->iconSize.width() + 4);
             iconRect = alignedRect(cb->direction, Qt::AlignLeft | Qt::AlignVCenter, iconRect.size(), editRect);
-            if (cb->editable)
-                painter->fillRect(iconRect, option->palette.brush(QPalette::Base));
+
+            // no need to fill iconRect for editable comboboxes, since background is already rendered with the frame
             proxy()->drawItemPixmap(painter, iconRect, Qt::AlignCenter, pixmap);
 
             if (cb->direction == Qt::RightToLeft)
@@ -6296,21 +6895,23 @@ bool Style::drawToolBarBackgroundControl(const QStyleOption *option, QPainter *p
 
         bool darkTheme(_helper->isDarkTheme(palette));
 
-        // top shadow
         painter->setBrush(Qt::NoBrush);
         painter->setPen(QColor(0, 0, 0, darkTheme ? 80 : 40));
-        painter->drawLine(rect.topLeft(), rect.topRight());
-
         painter->drawLine(rect.topRight(), rect.bottomRight());
 
-        painter->setPen(QColor(0, 0, 0, darkTheme ? 28 : 16));
-        painter->drawLine(rect.topLeft() + QPoint(0, 1), rect.topRight() + QPoint(0, 1));
+        // top shadow, unless there is nothing but the window decoration above
+        if (widget->y() > 0) {
+            painter->drawLine(rect.topLeft(), rect.topRight());
 
-        painter->setPen(QColor(0, 0, 0, darkTheme ? 6 : 3));
-        painter->drawLine(rect.topLeft() + QPoint(0, 2), rect.topRight() + QPoint(0, 2));
+            painter->setPen(QColor(0, 0, 0, darkTheme ? 28 : 16));
+            painter->drawLine(rect.topLeft() + QPoint(0, 1), rect.topRight() + QPoint(0, 1));
 
-        painter->setPen(QColor(0, 0, 0, darkTheme ? 2 : 1));
-        painter->drawLine(rect.topLeft() + QPoint(0, 3), rect.topRight() + QPoint(0, 3));
+            painter->setPen(QColor(0, 0, 0, darkTheme ? 6 : 3));
+            painter->drawLine(rect.topLeft() + QPoint(0, 2), rect.topRight() + QPoint(0, 2));
+
+            painter->setPen(QColor(0, 0, 0, darkTheme ? 2 : 1));
+            painter->drawLine(rect.topLeft() + QPoint(0, 3), rect.topRight() + QPoint(0, 3));
+        }
 
         return true;
     }
@@ -6917,14 +7518,21 @@ bool Style::drawHeaderSectionControl(const QStyleOption *option, QPainter *paint
         color = normal;
 
     // make the top left corner of the first header rounded so that it doest poke out of the view
-    if (isFirst && horizontal) {
-        const int radius = StyleConfigData::cornerRadius();
+    // this is not needed for header views, which have a margin
+    if (isFirst && horizontal && !qobject_cast<const QHeaderView *>(widget)) {
+        // use a single path, because overlapping shapes are visible with translucent colors
+        const QRectF headerRect(rect);
+        const qreal diameter = StyleConfigData::cornerRadius() + 2;
+        QPainterPath path(headerRect.bottomLeft());
+        path.arcTo(QRectF(headerRect.topLeft(), QSizeF(diameter, diameter)), 180, -90);
+        path.lineTo(headerRect.topRight());
+        path.lineTo(headerRect.bottomRight());
+        path.closeSubpath();
+
         painter->setRenderHint(QPainter::Antialiasing, true);
         painter->setBrush(color);
         painter->setPen(Qt::NoPen);
-        painter->drawRoundedRect(QRect(rect.topLeft().x(), rect.topLeft().y(), radius + 2, radius + 2), radius + 1, radius + 1);
-        painter->drawRect(rect.topLeft().x(), rect.topLeft().y() + radius, rect.width(), rect.height() - radius);
-        painter->drawRect(rect.topLeft().x() + radius, rect.topLeft().y(), rect.width() - radius, rect.height());
+        painter->drawPath(path);
         painter->setRenderHint(QPainter::Antialiasing, false);
     } else {
         painter->setRenderHint(QPainter::Antialiasing, false);
@@ -6944,7 +7552,10 @@ bool Style::drawHeaderSectionControl(const QStyleOption *option, QPainter *paint
     } else if (horizontal) {
         _helper->renderOutlineLine(painter, bottomLine, palette, Qt::BottomEdge);
 
-        if (headerOption->section != 0 || isFirst)
+        // there is nothing to separate next to the edge of the frame, see renderHeaderMargins
+        const bool isLast(widget && (reverseLayout ? rect.left() <= 0 : rect.right() >= widget->width() - 1)
+                          && (headerMargins(widget) & (reverseLayout ? Qt::LeftEdge : Qt::RightEdge)));
+        if ((headerOption->section != 0 || isFirst) && !isLast)
             _helper->renderOutlineLine(painter, sideLine, palette, sideAnchor, Qt::BottomEdge);
 
     } else {
@@ -7512,19 +8123,34 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
 
                 // no shadow for translucent tab
                 if (!(color.alphaF() < 1))
-                    _helper->renderBoxShadow(painter, rect /*.adjusted(0,0,0,4)*/, 0, 1, 4, StyleConfigData::cornerRadius());
+                    _helper->renderBoxShadow(painter,
+                                             rect /*.adjusted(0,0,0,4)*/,
+                                             0,
+                                             1,
+                                             4,
+                                             StyleConfigData::cornerRadius(),
+                                             color,
+                                             rect,
+                                             _helper->frameRadius(PenWidth::NoPen, -1),
+                                             corners);
                 _helper->renderTabBarTab(painter, rect, color, corners);
             } else {
                 // render dark background and shadow
+                const QRect tabRect(_isLibreoffice ? rect.adjusted(0, 0, 0, -2) : rect);
+                const QColor tabColor(_isLibreoffice ? palette.color(QPalette::Highlight) : color);
                 _helper->renderTabBarTab(painter, _isLibreoffice ? backgroundRect.adjusted(0, 0, 0, -2) : backgroundRect, backgroundColor, backgroundCorners);
                 _helper->renderBoxShadow(painter,
                                          _isLibreoffice ? shadowRect.adjusted(0, 0, 0, -2) : shadowRect,
                                          0,
                                          1,
                                          shadowSize,
-                                         StyleConfigData::cornerRadius());
+                                         StyleConfigData::cornerRadius(),
+                                         tabColor,
+                                         tabRect,
+                                         _helper->frameRadius(PenWidth::NoPen, -1),
+                                         corners);
 
-                _helper->renderTabBarTab(painter, _isLibreoffice ? rect.adjusted(0, 0, 0, -2) : rect, _isLibreoffice ? palette.color(QPalette::Highlight) : color, corners);
+                _helper->renderTabBarTab(painter, tabRect, tabColor, corners);
             }
 
             if (StyleConfigData::fullOutline() && _helper->isDarkTheme(palette) && !(unifiedTabAndHeader && color.alphaF() < 1))
@@ -7562,7 +8188,7 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
             if (StyleConfigData::documentModeTabs())
             backgroundRect.adjust(5, 6, -5, -6);
             else backgroundRect.adjust(4, 4, -4, -4);
-            _helper->renderBoxShadow(painter, backgroundRect, 0, 1, 6, StyleConfigData::cornerRadius());
+            _helper->renderBoxShadow(painter, backgroundRect, 0, 1, 6, StyleConfigData::cornerRadius(), color);
             painter->setBrush(color);
             painter->drawRoundedRect(backgroundRect, StyleConfigData::cornerRadius(), StyleConfigData::cornerRadius());
 
@@ -8126,6 +8752,13 @@ bool Style::drawSliderComplexControl(const QStyleOptionComplex *option, QPainter
     // direction
     const bool horizontal(sliderOption->orientation == Qt::Horizontal);
 
+    // tickmarks and groove must not be visible through a translucent handle
+    const auto handleRect(subControlRect(CC_Slider, sliderOption, SC_SliderHandle, widget));
+    const auto handleColor((hasFocus || mouseOver) ? palette.color(QPalette::Highlight).lighter(105) : palette.color(QPalette::Button).lighter(110));
+    QImage behindHandle;
+    if (sliderOption->subControls & SC_SliderHandle && handleColor.alpha() < 255)
+        behindHandle = _helper->copyPixels(painter, _helper->deviceRect(painter, handleRect));
+
     // tickmarks
     if (sliderOption->subControls & SC_SliderTickmarks) {
         const bool upsideDown(sliderOption->upsideDown);
@@ -8203,9 +8836,6 @@ bool Style::drawSliderComplexControl(const QStyleOptionComplex *option, QPainter
         else {
             const bool upsideDown(sliderOption->upsideDown);
 
-            // handle rect
-            auto handleRect(subControlRect(CC_Slider, sliderOption, SC_SliderHandle, widget));
-
             // highlight color
             const auto &highlight = palette.color(QPalette::Highlight);
 
@@ -8232,9 +8862,6 @@ bool Style::drawSliderComplexControl(const QStyleOptionComplex *option, QPainter
 
     // handle
     if (sliderOption->subControls & SC_SliderHandle) {
-        // get rect and center
-        auto handleRect(subControlRect(CC_Slider, sliderOption, SC_SliderHandle, widget));
-
         // handle state
         const bool handleActive(sliderOption->activeSubControls & SC_SliderHandle);
         const bool sunken(state & (State_On | State_Sunken));
@@ -8245,11 +8872,8 @@ bool Style::drawSliderComplexControl(const QStyleOptionComplex *option, QPainter
         // const AnimationMode mode( _animations->widgetStateEngine().buttonAnimationMode( widget ) );
         // const qreal opacity( _animations->widgetStateEngine().buttonOpacity( widget ) );
 
-        // define colors
-        const auto &background = (hasFocus || mouseOver) ? palette.color(QPalette::Highlight).lighter(105) : palette.color(QPalette::Button).lighter(110);
-
         // render
-        _helper->renderSliderHandle(painter, handleRect, background, (hasFocus || mouseOver), sunken);
+        _helper->renderSliderHandle(painter, handleRect, handleColor, (hasFocus || mouseOver), sunken, behindHandle);
     }
 
     return true;
@@ -8271,6 +8895,14 @@ bool Style::drawDialComplexControl(const QStyleOptionComplex *option, QPainter *
 
     // do not render tickmarks
     if (sliderOption->subControls & SC_DialTickmarks) { }
+
+    // the groove must not be visible through a translucent handle
+    auto handleRect(subControlRect(CC_Dial, sliderOption, SC_DialHandle, widget));
+    handleRect = centerRect(handleRect, Metrics::Slider_ControlThickness, Metrics::Slider_ControlThickness);
+    const auto &handleColor = palette.color(QPalette::Button);
+    QImage behindHandle;
+    if (sliderOption->subControls & SC_DialHandle && handleColor.alpha() < 255)
+        behindHandle = _helper->copyPixels(painter, _helper->deviceRect(painter, handleRect));
 
     // groove
     if (sliderOption->subControls & SC_DialGroove) {
@@ -8301,10 +8933,6 @@ bool Style::drawDialComplexControl(const QStyleOptionComplex *option, QPainter *
 
     // handle
     if (sliderOption->subControls & SC_DialHandle) {
-        // get handle rect
-        auto handleRect(subControlRect(CC_Dial, sliderOption, SC_DialHandle, widget));
-        handleRect = centerRect(handleRect, Metrics::Slider_ControlThickness, Metrics::Slider_ControlThickness);
-
         // handle state
         const bool handleActive(mouseOver && handleRect.contains(_animations->dialEngine().position(widget)));
         const bool sunken(state & (State_On | State_Sunken));
@@ -8316,11 +8944,8 @@ bool Style::drawDialComplexControl(const QStyleOptionComplex *option, QPainter *
         // const auto mode( _animations->dialEngine().buttonAnimationMode( widget ) );
         // const qreal opacity( _animations->dialEngine().buttonOpacity( widget ) );
 
-        // define colors
-        const auto &background = palette.color(QPalette::Button);
-
         // render
-        _helper->renderSliderHandle(painter, handleRect, background, (hasFocus || mouseOver), sunken);
+        _helper->renderSliderHandle(painter, handleRect, handleColor, (hasFocus || mouseOver), sunken, behindHandle);
     }
 
     return true;
@@ -9026,112 +9651,19 @@ bool Style::hasAlteredBackground(const QWidget *widget) const
 }
 
 //____________________________________________________________________
-// Taken from Kvantum
-/*
-    To make Qt windows translucent, we should set the surface format of
-    their native handles BEFORE they're created but Qt5 windows are
-    often polished AFTER they're created, so that setting the attribute
-    "WA_TranslucentBackground" in "Style::polish()" would have no effect.
-
-    Early creation of native handles could have unpredictable side effects,
-    especially for menus. However, it seems that setting of the attribute
-    "WA_TranslucentBackground" in an early stage -- before the widget is
-    created -- sets the alpha buffer size to 8 safely and automatically.
-*/
-void Style::setSurfaceFormat(QWidget *widget) const
+void Style::setTranslucentBar(QWidget *widget) const
 {
-    // Looking up widget->palette() below can re-enter styleHint(SH_Widget_ShareActivation).
-    // Guard against re-entrancy instead of skipping SH_Widget_ShareActivation, because it is
-    // often the only styleHint queried on top-level windows before WA_WState_Created is set.
-    static thread_local bool inSetSurfaceFormat = false;
-    if (inSetSurfaceFormat)
-        return;
-    QScopedValueRollback<bool> guard(inSetSurfaceFormat, true);
-
-    if (!widget || !_helper->compositingActive() || _subApp || _isLibreoffice || _isKonsole)
+    // windows are handled in polishWindow
+    if (!_isBarsOpaque || _isOpaque || _subApp || _isLibreoffice || _isKonsole || !widget || widget->isWindow() || !_helper->compositingActive())
         return;
 
     if (widget->testAttribute(Qt::WA_WState_Created) || widget->testAttribute(Qt::WA_TranslucentBackground) || widget->testAttribute(Qt::WA_NoSystemBackground)
-        || widget->autoFillBackground() // video players like kaffeine
-        || _translucentWidgets.contains(widget))
+        || widget->autoFillBackground()) // video players like kaffeine
         return;
 
-    if (widget->inherits("QTipLabel"))
-        return;
-
-    else if (qobject_cast<QMenu *>(widget)) {
-        QWindow *window = widget->windowHandle();
-        if (window) {
-            QSurfaceFormat format = window->format();
-            format.setAlphaBufferSize(8);
-            window->setFormat(format);
-        }
-    }
-
-    else {
-        // this stops flickering on transparent toolbar, menubar, tabbar
-        if (_isBarsOpaque && !_isOpaque) {
-            widget->setAttribute(Qt::WA_TranslucentBackground);
-            widget->setAttribute(Qt::WA_NoSystemBackground, false);
-        }
-
-        if (_isPlasma || _isOpaque || !widget->isWindow() || !_helper->shouldWindowHaveAlpha(widget->palette(), _isDolphin)) {
-            return;
-        }
-
-        switch (widget->windowFlags() & Qt::WindowType_Mask) {
-        case Qt::Window:
-        case Qt::Dialog:
-        case Qt::Popup:
-        case Qt::Sheet:
-            break;
-        default:
-            return;
-        }
-        if (widget->windowHandle() // too late
-            || widget->windowFlags().testFlag(Qt::FramelessWindowHint) || widget->windowFlags().testFlag(Qt::X11BypassWindowManagerHint)
-            || qobject_cast<QFrame *>(widget) // a floating frame, as in Filelight
-            || /* widget->windowType() == Qt::Desktop || */ widget->testAttribute(Qt::WA_PaintOnScreen) || widget->testAttribute(Qt::WA_X11NetWmWindowTypeDesktop)
-            || widget->inherits("KScreenSaver") || widget->inherits("QSplashScreen"))
-            return;
-
-        QWidget *p = widget->parentWidget();
-        if (p
-            && (/*!p->testAttribute(Qt::WA_WState_Created) // FIXME: too soon?
-              ||*/
-                qobject_cast<QMdiSubWindow *>(p))) // as in linguist
-        {
-            return;
-        }
-
-        if (QMainWindow *mw = qobject_cast<QMainWindow *>(widget)) {
-            /* it's possible that a main window is inside another one
-                (like FormPreviewView in linguist), in which case,
-                translucency could cause weird effects */
-            if (p)
-                return;
-            /* stylesheets with background can cause total transparency */
-            QString ss = mw->styleSheet();
-            if (!ss.isEmpty() && ss.contains("background"))
-                return;
-            if (QWidget *cw = mw->centralWidget()) {
-                if (cw->autoFillBackground())
-                    return;
-                ss = cw->styleSheet();
-                if (!ss.isEmpty() && ss.contains("background"))
-                    return; // as in smplayer
-            }
-        }
-    }
-
-    if (!_helper->compositingActive())
-        return;
-
+    // this stops flickering on transparent toolbar, menubar, tabbar
     widget->setAttribute(Qt::WA_TranslucentBackground);
-
-    /* distinguish forced translucency from hard-coded translucency */
-    // forcedTranslucency_.insert(widget);
-    // connect(widget, &QObject::destroyed, this, &Style::noTranslucency); // needed?
+    widget->setAttribute(Qt::WA_NoSystemBackground, false);
 }
 
 //____________________________________________________________________
@@ -9161,13 +9693,13 @@ bool Style::isStylableToolbar(const QWidget *w, bool allowInvisible) const // sh
         if (tb->orientation() == Qt::Vertical) {
             if (tb->y() == 0) {
                 if (DarklyPrivate::possibleTranslucentToolBars.size() == 0) {
-                    DarklyPrivate::possibleTranslucentToolBars.insert(w);
+                    addTranslucentToolBar(w);
                     return true;
                 } else if (DarklyPrivate::possibleTranslucentToolBars.contains(w) && DarklyPrivate::possibleTranslucentToolBars.size() == 1)
                     return true;
 
                 else {
-                    DarklyPrivate::possibleTranslucentToolBars.insert(w);
+                    addTranslucentToolBar(w);
                     return false;
                 }
             }
@@ -9177,12 +9709,12 @@ bool Style::isStylableToolbar(const QWidget *w, bool allowInvisible) const // sh
         {
             if (mb->isVisible()) {
                 if (mb->y() + mb->height() == tb->y()) {
-                    DarklyPrivate::possibleTranslucentToolBars.insert(w);
+                    addTranslucentToolBar(w);
                     return true;
                 }
             } else if (tb->y() == 0 && (allowInvisible || tb->isVisible())) // FIXME: Why can KtoolBar be invisible here?
             {
-                DarklyPrivate::possibleTranslucentToolBars.insert(w);
+                addTranslucentToolBar(w);
                 return true;
             } else
                 return false;
@@ -9192,18 +9724,31 @@ bool Style::isStylableToolbar(const QWidget *w, bool allowInvisible) const // sh
         // possible lone toolbar at the bottom
         else {
             if (DarklyPrivate::possibleTranslucentToolBars.size() == 0) {
-                DarklyPrivate::possibleTranslucentToolBars.insert(w);
+                addTranslucentToolBar(w);
                 return true;
             } else if (DarklyPrivate::possibleTranslucentToolBars.contains(w) && DarklyPrivate::possibleTranslucentToolBars.size() == 1)
                 return true;
 
             else {
-                DarklyPrivate::possibleTranslucentToolBars.insert(w);
+                addTranslucentToolBar(w);
                 return false;
             }
         }
     }
     return false;
+}
+
+//____________________________________________________________________
+void Style::addTranslucentToolBar(const QWidget *toolBar) const
+{
+    if (DarklyPrivate::possibleTranslucentToolBars.contains(toolBar))
+        return;
+
+    // toolbars are used later, and must not be deleted by then
+    DarklyPrivate::possibleTranslucentToolBars.insert(toolBar);
+    connect(toolBar, &QObject::destroyed, this, [toolBar]() {
+        DarklyPrivate::possibleTranslucentToolBars.remove(toolBar);
+    });
 }
 
 //____________________________________________________________________
