@@ -751,7 +751,7 @@ void Decoration::updateTitleBar()
 //________________________________________________________________
 void Decoration::updateAnimationState()
 {
-    if (m_internalSettings->animationsEnabled()) {
+    if (m_animation->duration() > 0 && m_internalSettings->animationsEnabled()) {
         auto c = window();
         m_animation->setDirection(c->isActive() ? QAbstractAnimation::Forward : QAbstractAnimation::Backward);
         if (m_animation->state() != QAbstractAnimation::Running)
