@@ -6108,8 +6108,11 @@ bool Style::drawToolButtonLabelControl(const QStyleOption *option, QPainter *pai
         hasFocus = enabled && !mouseOver && (option->state & (State_HasFocus | State_Sunken));
 
     const bool hasArrow(toolButtonOption->features & QStyleOptionToolButton::Arrow);
-    const bool hasIcon(!(hasArrow || toolButtonOption->icon.isNull()));
-    const bool hasText(!toolButtonOption->text.isEmpty());
+
+    // don't fall back to what the button style hides: QtQuick buttons can have their own content on top, like Kirigami.ListItemDragHandle
+    // only widgets keep the icon if there is no text, otherwise actions without text would be blank in text-only toolbars
+    const bool hasIcon(!(hasArrow || toolButtonOption->icon.isNull()) && (widget || toolButtonOption->toolButtonStyle != Qt::ToolButtonTextOnly));
+    const bool hasText(!toolButtonOption->text.isEmpty() && toolButtonOption->toolButtonStyle != Qt::ToolButtonIconOnly);
 
     // contents
     auto contentsRect(rect);
