@@ -461,6 +461,17 @@ bool Decoration::init()
     QObject *preview = property("visualParent").value<QObject *>();
     if (preview && preview->property("drawBackground").toBool()) {
         m_preview = preview;
+
+        // Its colour is the one of an active window, until it is given another
+        const auto setContentColor = [this] {
+            if (m_preview) {
+                const QPalette::ColorGroup group = window()->isActive() ? QPalette::Active : QPalette::Inactive;
+                m_preview->setProperty("windowColor", window()->palette().color(group, QPalette::Window));
+            }
+        };
+        connect(c, &KDecoration3::DecoratedWindow::activeChanged, this, setContentColor);
+        connect(c, &KDecoration3::DecoratedWindow::paletteChanged, this, setContentColor);
+        setContentColor();
     }
 
     reconfigure();
