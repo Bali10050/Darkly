@@ -14,6 +14,7 @@
 #include <QStandardPaths>
 
 #include "darklystyleconfigdata.h"
+#include "darklywindowalpha.h"
 
 // Mock widget that inherits from QAbstractScrollArea and pretends to be KItemListContainer
 class MockKItemListContainer : public QAbstractScrollArea
@@ -54,6 +55,7 @@ private Q_SLOTS:
     void testBlurEnabledWhenOpacityLessThan100();
     void testBlurRegionIncludesKItemListContainer();
     void testBlurIndependentOfSidebarOpacity();
+    void testWindowAlphaChannelKWinQpaFallback();
 };
 
 void BlurHelperTest::initTestCase()
@@ -187,6 +189,32 @@ void BlurHelperTest::testBlurIndependentOfSidebarOpacity()
 
     QVERIFY(!shouldBlurView);
     QVERIFY(!shouldBlurSidebar);
+}
+
+void BlurHelperTest::testWindowAlphaChannelKWinQpaFallback()
+{
+    const QString kwinQpa = QStringLiteral("wayland-org.kde.kwin.qpa");
+    const QString waylandQpa = QStringLiteral("wayland");
+    const QString xcbQpa = QStringLiteral("xcb");
+
+    // Standard platforms rely strictly on reported format().alphaBufferSize() > 0
+    QVERIFY(Darkly::surfaceFormatHasAlpha(8, 8, waylandQpa));
+    QVERIFY(!Darkly::surfaceFormatHasAlpha(-1, 8, waylandQpa));
+    QVERIFY(!Darkly::surfaceFormatHasAlpha(0, 8, xcbQpa));
+    QVERIFY(Darkly::surfaceFormatHasAlpha(8, -1, xcbQpa));
+
+    // KWin's internal QPA leaves QPlatformWindow::m_format uninitialized (-1)
+    // even though its backing store / swapchain always uses ARGB8888.
+    QVERIFY(Darkly::surfaceFormatHasAlpha(-1, 8, kwinQpa));
+    QVERIFY(Darkly::surfaceFormatHasAlpha(-1, -1, kwinQpa));
+    QVERIFY(!Darkly::surfaceFormatHasAlpha(-1, 0, kwinQpa));
+
+    // If a future KWin reports an explicit alphaBufferSize, honor it directly.
+    QVERIFY(Darkly::surfaceFormatHasAlpha(8, -1, kwinQpa));
+    QVERIFY(!Darkly::surfaceFormatHasAlpha(0, 8, kwinQpa));
+
+    // Null QWindow safety check
+    QVERIFY(!Darkly::windowHasAlphaChannel(nullptr));
 }
 
 QTEST_MAIN(BlurHelperTest)

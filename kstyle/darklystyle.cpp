@@ -18,6 +18,7 @@
  *************************************************************************/
 
 #include "darklystyle.h"
+#include "darklywindowalpha.h"
 
 #include "darkly.h"
 #include "darklyanimations.h"
@@ -1128,7 +1129,7 @@ void Style::polishWindow(QWidget *widget)
 {
     // the window might have been created before the style or its colors were changed, in which case it remains opaque
     const auto window(widget->windowHandle());
-    const bool hasAlphaChannel(!window || !window->handle() || window->format().alphaBufferSize() > 0);
+    const bool hasAlphaChannel(!window || !window->handle() || windowHasAlphaChannel(window));
 
     if (!hasAlphaChannel || !isTranslucentWindow(widget)) {
         if (_translucentWidgets.remove(widget)) {
@@ -1212,7 +1213,7 @@ void Style::renderWindowBackground(QWidget *widget, const QRegion &region) const
 
     } else if (brush.style() == Qt::SolidPattern && brush.color().alpha() < 255 && !widget->testAttribute(Qt::WA_NoSystemBackground)
                && !widget->testAttribute(Qt::WA_OpaquePaintEvent)
-               && !(widget->testAttribute(Qt::WA_TranslucentBackground) && widget->windowHandle() && widget->windowHandle()->format().alphaBufferSize() > 0)) {
+               && !(widget->testAttribute(Qt::WA_TranslucentBackground) && windowHasAlphaChannel(widget->windowHandle()))) {
         // Qt has painted the same as below, but it copies the color including alpha, which looks black
         QColor background(brush.color());
         background.setAlpha(255);

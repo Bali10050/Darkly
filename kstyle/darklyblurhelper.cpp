@@ -31,6 +31,7 @@
 #include "darklyblurhelper.h"
 #include "darklypropertynames.h"
 #include "darklystyleconfigdata.h"
+#include "darklywindowalpha.h"
 
 #include <KWindowEffects>
 
@@ -435,7 +436,7 @@ void BlurHelper::update(QWidget *widget) const
     widget->winId(); // force creation of the window handle
 
     // opaque windows would hide it
-    if (widget->windowHandle()->format().alphaBufferSize() <= 0)
+    if (!windowHasAlphaChannel(widget->windowHandle()))
         return;
 
     KWindowEffects::enableBlurBehind(widget->windowHandle(), true, region);
