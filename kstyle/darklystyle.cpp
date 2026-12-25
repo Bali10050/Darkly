@@ -5596,9 +5596,15 @@ bool Style::drawIndicatorCheckBoxPrimitive(const QStyleOption *option, QPainter 
     // animation state
     _animations->widgetStateEngine().updateState(widget, AnimationHover, mouseOver);
     _animations->widgetStateEngine().updateState(widget, AnimationPressed, checkBoxState != CheckOff);
-    if (_animations->widgetStateEngine().isAnimated(widget, AnimationPressed))
-        checkBoxState = CheckAnimated;
     const qreal animation(_animations->widgetStateEngine().opacity(widget, AnimationPressed));
+
+    // Only needed for checking, everything disappears together when unchecking. This looks finished after half of the time,
+    // so checking has to be faster than the duration of the animation as well. It is halfway between the two
+    const qreal progress(checkBoxState == CheckOff ? AnimationData::OpacityInvalid
+                                                   : 1.45 * _animations->widgetStateEngine().progress(widget, AnimationPressed));
+    const bool finished(StyleConfigData::useNewCheckBox() && progress >= 1);
+    if (_animations->widgetStateEngine().isAnimated(widget, AnimationPressed) && !finished)
+        checkBoxState = CheckAnimated;
 
     // colors
     // const AnimationMode mode( _animations->widgetStateEngine().isAnimated( widget, AnimationHover ) ? AnimationHover:AnimationNone );
@@ -5606,7 +5612,7 @@ bool Style::drawIndicatorCheckBoxPrimitive(const QStyleOption *option, QPainter 
 
     // render
     //_helper->renderCheckBoxBackground( painter, rect, background, sunken );   // needed??
-    _helper->renderCheckBox(painter, rect, palette, false, sunken, mouseOver, checkBoxState, animation);
+    _helper->renderCheckBox(painter, rect, palette, false, sunken, mouseOver, checkBoxState, animation, progress);
     return true;
 }
 

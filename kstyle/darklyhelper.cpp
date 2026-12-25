@@ -27,6 +27,7 @@
 #include <KWindowSystem>
 
 #include <QApplication>
+#include <QEasingCurve>
 #include <QPaintEngine>
 #include <QPainter>
 #include <QtMath>
@@ -1706,7 +1707,8 @@ void Helper::renderCheckBox(QPainter *painter,
                             bool sunken,
                             const bool mouseOver,
                             CheckBoxState state,
-                            qreal animation) const
+                            qreal animation,
+                            const qreal progress) const
 {
     // setup painter
     painter->setRenderHint(QPainter::Antialiasing, true);
@@ -1812,7 +1814,27 @@ void Helper::renderCheckBox(QPainter *painter,
         painter->drawEllipse(11 + x, 7 + y, 2, 2);
 
     } else if (state == CheckAnimated) {
-        if (animation == 0) {
+        const bool newCheckBox(StyleConfigData::useNewCheckBox());
+
+        // when unchecking, the mark is only a dot at the end, fade it
+        qreal markLength(animation);
+        qreal markOpacity(qMin(1.0, 12 * markLength - 0.4));
+        if (newCheckBox && progress >= 0) {
+            // the line is drawn faster and faster, the first half of it takes 2/3 of the time
+            markLength = progress * (1 + 3 * progress) / 4;
+            markOpacity = qMin(1.0, 8 * progress);
+
+            // The background starts slowly as well, and it looks half done when half of the line is drawn. Perceptually, this is
+            // around 46% of the way between the two colors. The same curve in CSS is cubic-bezier(0.8, 0.2, 0.8, 0.95)
+            static const QEasingCurve backgroundCurve = []() {
+                QEasingCurve curve(QEasingCurve::BezierSpline);
+                curve.addCubicBezierSegment(QPointF(0.8, 0.2), QPointF(0.8, 0.95), QPointF(1, 1));
+                return curve;
+            }();
+            animation = backgroundCurve.valueForProgress(progress);
+        }
+
+        if (animation == 0 && !newCheckBox) {
             // small shadow
             if (StyleConfigData::sunkenEffect()){
                 renderBoxShadow(painter, frameRect, 0, 1, 2, radius, background);
@@ -1822,7 +1844,7 @@ void Helper::renderCheckBox(QPainter *painter,
             painter->setBrush(mouseOver ? background.lighter(115) : background);
             painter->drawRoundedRect(frameRect, radius, radius);
 
-        } else if ((animation > 0 && animation < 1) || animation == -1) {
+        } else if (newCheckBox || (animation > 0 && animation < 1) || animation == -1) {
             if (animation == -1)
                 animation = 1.0;
             if (StyleConfigData::sunkenEffect()){
@@ -1854,19 +1876,29 @@ void Helper::renderCheckBox(QPainter *painter,
 
             if (StyleConfigData::useNewCheckBox())
             {
-            QPainterPath checkShadow;
-            checkShadow.moveTo(5 + x, 9.5 + y);
-            checkShadow.lineTo(5 + 2 * animation + x, 9.5 + 2.5 * animation + y);
-            checkShadow.lineTo(7 + 5 * animation + x, 12 - 4 * animation * 1.5 + y);
-            painter->drawPath(checkShadow);
+            if (markOpacity > 0) {
+                // the mark is a single line that goes down, and then up. Draw the first part of it
+                const QLineF down(5 + x, 8.5 + y, 7 + x, 11 + y);
+                const QLineF up(7 + x, 11 + y, 12 + x, 5 + y);
+                const qreal downLength(down.length());
+                const qreal upLength(up.length());
+                const qreal drawn(markLength * (downLength + upLength));
 
-            QPainterPath check;
-            pen.setColor(alphaColor(color, 1.0 * animation));
-            painter->setPen(pen);
-            check.moveTo(5 + x, 8.5 + y);
-            check.lineTo(5 + 2 * animation + x, 8.5 + 2.5 * animation + y);
-            check.lineTo(7 + 5 * animation + x, 11 - 4 * animation * 1.5 + y);
-            painter->drawPath(check);
+                QPainterPath check(down.p1());
+                check.lineTo(down.pointAt(qMin(1.0, drawn / downLength)));
+                if (drawn > downLength)
+                    check.lineTo(up.pointAt(qMin(1.0, (drawn - downLength) / upLength)));
+
+                // the shadow is the same line, one pixel below
+                pen.setJoinStyle(Qt::RoundJoin);
+                pen.setColor(QColor(0, 0, 0, 100 * markOpacity));
+                painter->setPen(pen);
+                painter->drawPath(check.translated(0, 1));
+
+                pen.setColor(alphaColor(color, markOpacity));
+                painter->setPen(pen);
+                painter->drawPath(check);
+            }
             }
             else
             {
@@ -1926,13 +1958,16 @@ void Helper::renderRadioButton(QPainter *painter,
         frameRect.translate(-1, -1);
     }
 
+    // the shadows, outlines and hover colors are the same as in renderCheckBox
+    const int radius(frameRect.width() / 2);
+    const int outlineOff(mouseOver && !sunken ? 0 : 4);
+    const int outlineOn(darkTheme ? 0 : 4);
+
     // mark
     if (state == RadioOn) {
-        // strong shadows don't look good with light themes
-        if (darkTheme)
-            renderEllipseShadow(painter, frameRect, mouseOver ? background.darker(110) : background.darker(200), 4, 8, 5, 0, 1, true, 15, background, frameRect);
-        else
-            renderEllipseShadow(painter, frameRect, mouseOver ? background.darker(110) : background.darker(200), 4, 4, 6, 0, 1, true, 8, background, frameRect);
+        renderBoxShadow(painter, frameRect, 0, 1, 4, radius, background);
+        if (outlineOn > 0)
+            renderOutline(painter, frameRect, radius, outlineOn);
 
         painter->setBrush(mouseOver ? background.lighter(110) : background);
         painter->drawEllipse(frameRect);
@@ -1946,72 +1981,56 @@ void Helper::renderRadioButton(QPainter *painter,
         painter->drawEllipse(markerRect);
 
     } else if (state == RadioOff) {
-        if (mouseOver)
-            renderEllipseShadow(painter, frameRect, QColor(0, 0, 0), 5, 1, 4, 0, 1, true, 15, background, frameRect);
-        else
-            renderEllipseShadow(painter, frameRect, QColor(0, 0, 0), 2, 12, 3, 0, 1, true, 15, background, frameRect);
-        painter->setBrush(mouseOver ? background.lighter(115) : background);
+        renderBoxShadow(painter, frameRect, 0, 1, 2, radius, background);
+        if (outlineOff > 0)
+            renderOutline(painter, frameRect, radius, outlineOff);
+
+        painter->setBrush(mouseOver ? background.lighter(110) : background);
         painter->drawEllipse(frameRect);
 
     } else if (state == RadioAnimated) {
-        if (animation > 0 /*&& animation < 1*/) {
-            // make it more elastic
-            if (animation > 1)
-                animation *= 1.1;
+        // the easing curve goes past 1 before it settles, make it more elastic
+        if (animation > 1)
+            animation = 1 + 2.1 * (animation - 1);
 
-            if (StyleConfigData::sunkenEffect()){
-            frameRect.translate(-1 * animation, -1 * animation);
-            }
-            // radioOff shadow fade
-            if (mouseOver)
-                renderEllipseShadow(painter,
-                                    frameRect.adjusted(1, 1, 1, 1),
-                                    alphaColor(QColor(0, 0, 0), 1 - animation),
-                                    5,
-                                    1,
-                                    4,
-                                    0,
-                                    1,
-                                    true,
-                                    15 * (1 - animation),
-                                    background,
-                                    frameRect);
-            else
-                renderEllipseShadow(painter,
-                                    frameRect.adjusted(1, 1, 1, 1),
-                                    alphaColor(QColor(0, 0, 0), 1 - animation),
-                                    2,
-                                    12,
-                                    3,
-                                    0,
-                                    1,
-                                    true,
-                                    15 * (1 - animation),
-                                    background,
-                                    frameRect);
+        // only the size and the position can overshoot, there are no colors above 1
+        const qreal progress(qBound(0.0, animation, 1.0));
+        const qreal opacity(painter->opacity());
+        const QColor highlight(palette.color(QPalette::Highlight));
+        const bool visible(progress > 0.02); // unchecking spends most of the time close to 0
 
-            // strong shadows don't look good with light themes
-            QColor shadowColor(mouseOver ? alphaColor(background.darker(110), qMin(animation, 1.0)) : alphaColor(background.darker(200), qMin(animation, 1.0)));
-            if (darkTheme)
-                renderEllipseShadow(painter, frameRect, shadowColor, 4, 8, 5, 0, 1, true, 15 * animation, background, frameRect);
-            else
-                renderEllipseShadow(painter, frameRect, shadowColor, 4, 4, 6, 0, 1, true, 8 * animation, background, frameRect);
+        // radioOff shadow fade
+        if (progress < 1) {
+            painter->setOpacity(opacity * (1 - progress));
+            renderBoxShadow(painter, frameRect, 0, 1, 2, radius, background);
+        }
 
-            painter->setBrush(palette.color(QPalette::Button));
-            painter->drawEllipse(frameRect);
+        if (StyleConfigData::sunkenEffect())
+            frameRect.translate(-animation, -animation);
 
-            painter->setBrush(
-                alphaColor((mouseOver ? palette.color(QPalette::Highlight).lighter(110) : palette.color(QPalette::Highlight)), qMin(animation, 1.0)));
-            painter->drawEllipse(frameRect);
+        // radioOn shadow fade
+        if (visible) {
+            painter->setOpacity(opacity * progress);
+            renderBoxShadow(painter, frameRect, 0, 1, 4, radius, progress < 1 ? background : highlight);
+        }
+        painter->setOpacity(opacity);
 
-            painter->setPen(Qt::NoPen);
+        const int outline(qRound((1 - progress) * outlineOff + progress * outlineOn));
+        if (outline > 0)
+            renderOutline(painter, frameRect, radius, outline);
 
+        // a single ellipse in the resulting color is faster than two translucent ones
+        painter->setBrush(KColorUtils::mix(mouseOver ? background.lighter(110) : background, mouseOver ? highlight.lighter(110) : highlight, progress));
+        painter->drawEllipse(frameRect);
+
+        if (visible) {
             // inner ellipse
-            QRectF markerRect(frameRect.adjusted(4, 4, -4, -4));
-            markerRect.adjust((markerRect.width() / 2) * (1 - animation),
-                              (markerRect.height() / 2) * (1 - animation),
-                              -(markerRect.width() / 2) * (1 - animation),
-                              -(markerRect.height() / 2) * (1 - animation));
+            const QPointF markerRadius(animation * (frameRect.width() / 2 - 4), animation * (frameRect.height() / 2 - 4));
+            const QRectF markerRect(frameRect.center() - markerRadius, frameRect.center() + markerRadius);
+
+            // same as the outline of RadioOn, but faster
+            painter->setBrush(QColor(0, 0, 0, qRound(35 * progress)));
+            painter->drawEllipse(markerRect.adjusted(-1, -1, 1, 1));
 
             painter->setBrush(color);
             painter->drawEllipse(markerRect);

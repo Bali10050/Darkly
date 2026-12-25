@@ -60,6 +60,16 @@ public:
         return isAnimated(object, mode) ? data(object, mode).data()->opacity() : AnimationData::OpacityInvalid;
     }
 
+    //* elapsed part of the animation, it does not depend on the easing curve
+    qreal progress(const QObject *object, AnimationMode mode)
+    {
+        if (!isAnimated(object, mode))
+            return AnimationData::OpacityInvalid;
+
+        const auto animation = data(object, mode).data()->animation().data();
+        return qreal(animation->currentTime()) / animation->duration();
+    }
+
     //* animation mode
     /** precedence on focus */
     AnimationMode frameAnimationMode(const QObject *object)

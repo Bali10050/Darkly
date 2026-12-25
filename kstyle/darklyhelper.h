@@ -347,7 +347,8 @@ public:
                         bool sunken,
                         const bool mouseOver,
                         CheckBoxState state,
-                        qreal animation = AnimationData::OpacityInvalid) const;
+                        qreal animation = AnimationData::OpacityInvalid,
+                        const qreal progress = AnimationData::OpacityInvalid) const;
 
     //* radio button
     void renderRadioButton(QPainter *,
