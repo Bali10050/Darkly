@@ -112,7 +112,7 @@ namespace KWin
     //
     // KWin also turns down an effect that was built with another version before
     // it looks at any of this. Darkly's decoration gets around that, see
-    // offerRoundedContent() there.
+    // EffectLoader there.
     // -------------------------------------------------------------------------
     class RunningKWin
     {

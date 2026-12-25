@@ -27,6 +27,7 @@
 #include "darklysettingsprovider.h"
 
 #include "darklybutton.h"
+#include "darklyeffectloader.h"
 
 #include "darklyboxshadowrenderer.h"
 
@@ -38,20 +39,13 @@
 #include <KColorUtils>
 #include <KConfigGroup>
 #include <KPluginFactory>
-#include <KPluginMetaData>
 #include <KSharedConfig>
 
-#include <QCoreApplication>
-#include <QDBusConnection>
-#include <QDebug>
-#include <QLibrary>
 #include <QPainter>
 #include <QPainterPath>
-#include <QPluginLoader>
 #include <QTextStream>
 #include <QTimer>
 #include <QVariantAnimation>
-#include <QVersionNumber>
 
 #if DARKLY_HAVE_X11
 #include <QX11Info>
@@ -62,75 +56,7 @@
 #include <cmath>
 #include <vector>
 
-// KCoreAddons has this for the code that it generates for static plugins, and no header
-// that declares it
-extern void kRegisterStaticPluginFunction(const QString &pluginId, const QString &directory, QStaticPlugin plugin);
-
-namespace
-{
-// The content below a floating title bar is rounded by a KWin effect, roundedcontent. KWin
-// loads an effect only if it was built with the very version that is running: one built
-// with 6.8.4 is turned down by master, which is 6.8.80, and the other way round. That
-// effect works with both, see RunningKWin there, and a decoration is loaded whatever it
-// was built with. So if KWin is going to turn the effect down for its version, it is
-// offered from here as a static plugin, the kind that KWin does not check the version of,
-// as it has those built in. All else stays with KWin: it loads the effect along with the
-// others, if it is enabled in the settings, and asks it whether it can work there.
-//
-// KWin loads the decoration before the effects, so that is in time.
-void offerRoundedContent()
-{
-    // not in System Settings, where the decoration is loaded for its preview, and not in
-    // KWin for X11, which has effects of its own
-    if (!QCoreApplication::instance() || !QCoreApplication::instance()->inherits("KWin::ApplicationWayland")) {
-        return;
-    }
-    // KWin was restarted as it kept crashing, and from 6.9 on it leaves out every effect
-    // that is not its own then. It takes a static one for its own.
-    if (qEnvironmentVariableIntValue("KWIN_RESTART_COUNT") >= 2) {
-        return;
-    }
-
-    const QString directory = QStringLiteral("kwin/effects/plugins");
-    // the plugin's id, which is the base name of its file, see kwineffect/CMakeLists.txt
-    const QString name = QStringLiteral("floatingTitlebar");
-    const QList<KPluginMetaData> found = KPluginMetaData::findPlugins(directory, [&name](const KPluginMetaData &data) {
-        return data.pluginId() == name;
-    });
-    if (found.isEmpty() || found.first().isStaticPlugin()) {
-        return; // it is not installed, or was offered already
-    }
-    const KPluginMetaData &effect = found.first();
-
-    // What it was built with is at the end of the name of its interface. Only another
-    // 6.8 will do for one built with 6.8, up to the version that master has until 6.9.
-    const QString interface = QStringLiteral("org.kde.kwin.EffectPluginFactory");
-    const QString iid = QPluginLoader(effect.fileName()).metaData().value(QLatin1String("IID")).toString();
-    const QVersionNumber built = QVersionNumber::fromString(QStringView(iid).mid(interface.size()));
-    const QVersionNumber running = QVersionNumber::fromString(QCoreApplication::applicationVersion());
-    if (!iid.startsWith(interface) || built == running || built.majorVersion() != running.majorVersion() || built.minorVersion() != running.minorVersion()) {
-        return; // KWin loads it by itself, or is right not to
-    }
-
-    QLibrary library(effect.fileName());
-    const auto instance = reinterpret_cast<QtPluginInstanceFunction>(library.resolve("qt_plugin_instance"));
-    const auto metaData = reinterpret_cast<QtPluginMetaDataFunction>(library.resolve("qt_plugin_query_metadata_v2"));
-    if (!instance || !metaData) {
-        qWarning() << "Darkly: cannot load" << effect.fileName() << library.errorString();
-        return;
-    }
-    kRegisterStaticPluginFunction(name, directory, QStaticPlugin(instance, metaData));
-
-    // The effects are there already if the decoration was changed to this one while
-    // KWin runs. Then nothing else would load it before the next login.
-    QObject *effects = QDBusConnection::sessionBus().objectRegisteredAt(QStringLiteral("/Effects"));
-    if (effects && KSharedConfig::openConfig(QStringLiteral("kwinrc"))->group(QStringLiteral("Plugins")).readEntry(name + QLatin1String("Enabled"), effect.isEnabledByDefault())) {
-        QMetaObject::invokeMethod(effects, "loadEffect", Qt::QueuedConnection, Q_ARG(QString, name));
-    }
-}
-}
-
-K_PLUGIN_FACTORY_WITH_JSON(DarklyDecoFactory, "darkly.json", registerPlugin<Darkly::Decoration>(); registerPlugin<Darkly::Button>(); offerRoundedContent();)
+K_PLUGIN_FACTORY_WITH_JSON(DarklyDecoFactory, "darkly.json", registerPlugin<Darkly::Decoration>(); registerPlugin<Darkly::Button>(); Darkly::EffectLoader::start();)
 
 namespace
 {
@@ -323,11 +249,12 @@ struct ShadowKey {
     bool shaped = false; // cut to a floating title bar, see shadowMask()
     QMarginsF borders;
     qreal titleHeight = 0;
+    bool preview = false;
 
     bool operator==(const ShadowKey &other) const
     {
         return size == other.size && strength == other.strength && color == other.color && radius == other.radius && shaped == other.shaped
-            && borders == other.borders && titleHeight == other.titleHeight;
+            && borders == other.borders && titleHeight == other.titleHeight && preview == other.preview;
     }
 };
 
@@ -495,6 +422,9 @@ bool Decoration::init()
     //    stands for, empty if it is not round. A region is made of whole logical pixels,
     //    so the curve itself, antialiased, is cut by the effect.
     //
+    // After an update a new effect works with the decoration from before until the next login,
+    // see EffectLoader. So it has to get along without a property that is new.
+    //
     // One goes the other way:
     //
     //  - darklyBordersBlurred: the effect blurs what is behind the borders of this window,
@@ -525,6 +455,13 @@ bool Decoration::init()
     };
     connect(this, &KDecoration3::Decoration::damaged, this, tellEffect);
     connect(this, &KDecoration3::Decoration::blurRegionChanged, this, tellEffect);
+
+    // In System Settings a preview shows the decoration, and says so. After the decoration it
+    // paints a plain rectangle in place of the content, if it is not told to leave that out.
+    QObject *preview = property("visualParent").value<QObject *>();
+    if (preview && preview->property("drawBackground").toBool()) {
+        m_preview = preview;
+    }
 
     reconfigure();
     updateTitleBar();
@@ -901,6 +838,11 @@ void Decoration::reconfigure()
     createShadow();
 
     updateBlur();
+
+    // With a floating title bar the content of a preview is painted here, see paint()
+    if (m_preview) {
+        m_preview->setProperty("drawBackground", !m_internalSettings->floatingTitlebar());
+    }
 }
 
 //________________________________________________________________
@@ -952,7 +894,8 @@ if (m_internalSettings->floatingTitlebar()){
     }
 #endif
 #if KDECORATION_VERSION >= KDECORATION_VERSION_CHECK(6, 6, 0)
-    setBorderRadius(KDecoration3::BorderRadius(topLeftRadius, topRightRadius, bottomRightRadius, bottomLeftRadius));
+    // (from 6.9 on a preview is cut to it too, but with hard edges, and it is round already)
+    setBorderRadius(m_preview ? KDecoration3::BorderRadius() : KDecoration3::BorderRadius(topLeftRadius, topRightRadius, bottomRightRadius, bottomLeftRadius));
 #endif
 
     if (looksMaximized || !outlinesEnabled()) {
@@ -1254,6 +1197,11 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
 
     calculateWindowAndTitleBarShapes();
 
+    // The KWin effect that rounds the content is not there in a preview. So the content is
+    // painted here, the way that the effect has it look.
+    const bool paintsContent = m_preview && m_internalSettings->floatingTitlebar() && !c->isShaded();
+    const QRectF content(QPointF(borderLeft(), borderTop()), c->size());
+
     // paint background
     if (!c->isShaded()) {
         painter->fillRect(rect(), Qt::transparent);
@@ -1270,11 +1218,34 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
             painter->setClipRect(frameRect, Qt::IntersectClip);
         }
 
+        // and the content, as what is behind the window shows where its corners are cut
+        if (paintsContent && !maximized) {
+            QPainterPath borders;
+            borders.addRect(rect().adjusted(-1, -1, 1, 1));
+            borders.addRect(content);
+            painter->setClipPath(borders, Qt::IntersectClip);
+        }
+
         if (s->isAlphaChannelSupported() && !maximized)
             painter->drawRoundedRect(rect(), m_scaledCornerRadius, m_scaledCornerRadius);
         else
             painter->drawRect(rect());
 
+        painter->restore();
+    }
+
+    if (paintsContent) {
+        const qreal radius = property("darklyContentRadius").toReal();
+        QPainterPath shape;
+        shape.addRoundedRect(content, radius, radius);
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->fillPath(shape, m_preview->property("windowColor").value<QColor>());
+        const QColor line = property("darklyContentLine").value<QColor>();
+        if (line.isValid()) {
+            painter->fillPath(shape.subtracted(shape.translated(0, -1)), line);
+            painter->fillPath(shape.subtracted(shape.translated(0, 1)), property("darklyContentTopLine").value<QColor>());
+        }
         painter->restore();
     }
 
@@ -1308,6 +1279,9 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
 
     painter->save();
     painter->setPen(Qt::NoPen);
+    if (m_internalSettings->floatingTitlebar()) {
+        painter->setRenderHint(QPainter::Antialiasing); // KWin has that on, a preview has not
+    }
 
     // render a linear gradient on title area
     if (c->isActive() && m_internalSettings->drawBackgroundGradient()) {
@@ -1517,6 +1491,7 @@ void Decoration::createShadow()
         key.borders = borders();
         key.titleHeight = floatingTitleBar(this, m_internalSettings).height();
     }
+    key.preview = m_preview;
 
     for (auto it = g_shadows.begin(); it != g_shadows.end(); ++it) {
         if (it->first == key) {
@@ -1589,6 +1564,15 @@ void Decoration::createShadow()
     painter.setBrush(Qt::black);
     painter.setCompositionMode(QPainter::CompositionMode_DestinationOut);
     painter.drawPath(shadowMask(QRectF(innerRect.topLeft(), QSizeF(innerRect.size())), key));
+
+    // A preview takes what is between the corners from one pixel too far in, at the right and
+    // at the bottom. That left a bright line along the window.
+    if (key.preview) {
+        const QPoint middle = outerRect.center();
+        painter.setCompositionMode(QPainter::CompositionMode_Source);
+        painter.drawImage(middle, shadowTexture.copy(middle.x() + 1, middle.y(), outerRect.right() - middle.x(), 1));
+        painter.drawImage(middle, shadowTexture.copy(middle.x(), middle.y() + 1, 1, outerRect.bottom() - middle.y()));
+    }
 
     painter.end();
 
