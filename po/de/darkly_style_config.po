@@ -47,8 +47,8 @@ msgstr "Tabs der Tab-Leiste zentrieren"
 msgid "Color:"
 msgstr "Farbe:"
 
-msgid "Context Menu:"
-msgstr "Kontextmenü:"
+msgid "&Context Menu:"
+msgstr "Kontextmenü(&C):"
 
 msgid "Corner Radius:"
 msgstr "Eckenradius:"
@@ -152,8 +152,8 @@ msgstr "Mittel"
 msgid "Menu item height"
 msgstr "Höhe der Menüpunkte"
 
-msgid "Menubar:"
-msgstr "Menüleiste:"
+msgid "&Menubar:"
+msgstr "Menüleiste(&M):"
 
 msgid "No Buttons"
 msgstr "Keine Schaltflächen"
@@ -197,8 +197,8 @@ msgstr "Registerkartengröße:"
 msgid "Tabbar background"
 msgstr "Hintergrund der Tab-Leiste"
 
-msgid "Tabbar:"
-msgstr "Tab-Leiste:"
+msgid "T&abbar:"
+msgstr "Tab-Leiste(&A):"
 
 msgid "Tabs"
 msgstr "Registerkarten"
@@ -233,8 +233,8 @@ msgstr "Nur Titelleiste"
 msgid "Titlebar, menubar and toolbars"
 msgstr "Titelleiste, Menüleiste und Symbolleisten"
 
-msgid "Toolbar:"
-msgstr "Symbolleiste:"
+msgid "&Toolbar:"
+msgstr "Symbolleiste(&T):"
 
 
 msgid "Transparency"
@@ -313,3 +313,18 @@ msgstr "Groß"
 msgctxt "@item:inlistbox Shadow size:"
 msgid "Very Large"
 msgstr "Sehr groß"
+
+msgid "Inactive terminal tint color:"
+msgstr "Farbton für inaktive Terminals:"
+
+msgid "%"
+msgstr "%"
+
+msgid "This changes the alternative rows opacity (Detailed view) in Dolphin"
+msgstr "Ändert die Deckkraft alternierender Zeilen in Dolphin (Detailansicht)"
+
+msgid "Dolphin"
+msgstr "Dolphin"
+
+msgid "A&lt Rows:"
+msgstr "Alternierende Zeilen(&L):"

@@ -47,8 +47,8 @@ msgstr "탭 모음 탭을 가운데에 배치"
 msgid "Color:"
 msgstr "색상："
 
-msgid "Context Menu:"
-msgstr "컨텍스트 메뉴："
+msgid "&Context Menu:"
+msgstr "컨텍스트 메뉴(&C)："
 
 msgid "Corner Radius:"
 msgstr "모서리 반경："
@@ -152,8 +152,8 @@ msgstr "중간"
 msgid "Menu item height"
 msgstr "메뉴 항목 높이"
 
-msgid "Menubar:"
-msgstr "메뉴 모음："
+msgid "&Menubar:"
+msgstr "메뉴 모음(&M)："
 
 msgid "No Buttons"
 msgstr "버튼 없음"
@@ -197,8 +197,8 @@ msgstr "탭 크기："
 msgid "Tabbar background"
 msgstr "탭 모음 배경"
 
-msgid "Tabbar:"
-msgstr "탭 모음："
+msgid "T&abbar:"
+msgstr "탭 모음(&A)："
 
 msgid "Tabs"
 msgstr "탭"
@@ -233,8 +233,8 @@ msgstr "제목 표시줄만"
 msgid "Titlebar, menubar and toolbars"
 msgstr "제목 표시줄, 메뉴 모음, 도구 모음"
 
-msgid "Toolbar:"
-msgstr "도구 모음："
+msgid "&Toolbar:"
+msgstr "도구 모음(&T)："
 
 
 msgid "Transparency"
@@ -313,3 +313,18 @@ msgstr "크게"
 msgctxt "@item:inlistbox Shadow size:"
 msgid "Very Large"
 msgstr "매우 크게"
+
+msgid "Inactive terminal tint color:"
+msgstr "비활성 터미널의 틴트 색상："
+
+msgid "%"
+msgstr "%"
+
+msgid "This changes the alternative rows opacity (Detailed view) in Dolphin"
+msgstr "Dolphin의 교대 행 불투명도를 변경합니다(자세히 보기)"
+
+msgid "Dolphin"
+msgstr "Dolphin"
+
+msgid "A&lt Rows:"
+msgstr "교대 행(&L)："
