@@ -16,12 +16,14 @@ on:
 env:
   ASSETS: $GITHUB_WORKSPACE/.github/assets/gentoo
   OVERLAY: /var/db/repos/darkly
-  PROFILE: default/linux/amd64/23.0/desktop/plasma
+  # The official binhost builds the KDE stack for the systemd Plasma profile: on OpenRC, kwin, kwin-x11, polkit,
+  # pipewire and xdg-desktop-portal have no matching USE variant and get compiled (~70 min)
+  PROFILE: default/linux/amd64/23.0/desktop/plasma/systemd
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
-    container: gentoo/stage3:latest
+    container: gentoo/stage3:systemd
     steps:
       - name: Checkout local
         uses: actions/checkout@v6.0.2
@@ -43,7 +45,7 @@ jobs:
           FEATURES="${FEATURES} getbinpkg binpkg-request-signature -ipc-sandbox -mount-sandbox -network-sandbox -pid-sandbox"
           BINPKG_FORMAT="gpkg"
           BINPKG_COMPRESS="zstd"
-          EMERGE_DEFAULT_OPTS="--quiet-build --binpkg-respect-use=y"
+          EMERGE_DEFAULT_OPTS="--quiet-build --binpkg-respect-use=y --jobs=4 --load-average=4"
           ACCEPT_LICENSE="*"
           EOF
           getuto
