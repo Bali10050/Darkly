@@ -153,11 +153,11 @@
        inkscape:collect="always"
        id="linearGradient16">
       <stop
-         style="stop-color:#108935;stop-opacity:1"
+         style="stop-color:#ffffff;stop-opacity:0.15"
          offset="0"
          id="stop15" />
       <stop
-         style="stop-color:#0b5e22;stop-opacity:1"
+         style="stop-color:#000000;stop-opacity:0.18"
          offset="1"
          id="stop16" />
     </linearGradient>
@@ -165,11 +165,11 @@
        inkscape:collect="always"
        id="linearGradient2">
       <stop
-         style="stop-color:#e27400;stop-opacity:1"
+         style="stop-color:#ffffff;stop-opacity:0.15"
          offset="0"
          id="stop1" />
       <stop
-         style="stop-color:#a05403;stop-opacity:1"
+         style="stop-color:#000000;stop-opacity:0.18"
          offset="1"
          id="stop2" />
     </linearGradient>
@@ -285,7 +285,8 @@
          transform="rotate(-90)" />
     </g>
     <rect
-       style="fill:#c26400;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
+       class="ColorScheme-NeutralText"
+       style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
        id="attention-center"
        width="15"
        height="15"
@@ -302,7 +303,8 @@
          x="435"
          y="473" />
       <path
-         style="fill:#c26400;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         class="ColorScheme-NeutralText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          id="path986"
          sodipodi:type="arc"
          sodipodi:cx="435"
@@ -330,7 +332,8 @@
          x="413"
          y="473" />
       <path
-         style="fill:#c26400;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         class="ColorScheme-NeutralText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          id="path994"
          sodipodi:type="arc"
          sodipodi:cx="-420"
@@ -344,7 +347,7 @@
          transform="scale(-1)" />
       <path
          id="path996"
-         style="fill:#e27400;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
     </g>
     <g
@@ -358,7 +361,8 @@
          x="413"
          y="495" />
       <path
-         style="fill:#c26400;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         class="ColorScheme-NeutralText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          id="path1002"
          sodipodi:type="arc"
          sodipodi:cx="-420"
@@ -386,7 +390,8 @@
          x="435"
          y="495" />
       <path
-         style="fill:#c26400;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         class="ColorScheme-NeutralText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          id="path1010"
          sodipodi:type="arc"
          sodipodi:cx="435"
@@ -399,14 +404,15 @@
          d="m 440,495 a 5,5 0 0 1 -5,5 v -5 z" />
       <path
          id="path1012"
-         style="fill:#a05403;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          d="m 435.00001,500 v -1 a 4,4 0 0 0 4,-4 h 1 a 5,5 0 0 1 -5,5 z" />
     </g>
     <g
        id="attention-right"
        transform="translate(0,35)">
       <rect
-         style="fill:#c26400;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
+         class="ColorScheme-NeutralText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
          id="rect1016"
          width="15"
          height="5"
@@ -414,7 +420,7 @@
          y="-440"
          transform="rotate(90)" />
       <rect
-         style="fill:#a05403;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
+         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.499998;stroke-linecap:round"
          id="rect1018"
          width="15"
          height="1"
@@ -434,7 +440,8 @@
        id="attention-left"
        transform="translate(0,35)">
       <rect
-         style="fill:#c26400;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
+         class="ColorScheme-NeutralText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
          id="rect1024"
          width="15"
          height="5"
@@ -442,7 +449,7 @@
          y="415"
          transform="rotate(-90)" />
       <rect
-         style="fill:#e27400;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
+         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.499998;stroke-linecap:round"
          id="rect1026"
          width="15"
          height="1"
@@ -462,7 +469,8 @@
        id="attention-top"
        transform="rotate(90,410,505)">
       <rect
-         style="fill:#c26400;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
+         class="ColorScheme-NeutralText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
          id="rect1032"
          width="15"
          height="5"
@@ -470,7 +478,7 @@
          y="415"
          transform="rotate(-90)" />
       <rect
-         style="fill:#e27400;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
+         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.499998;stroke-linecap:round"
          id="rect1034"
          width="15"
          height="1"
@@ -490,7 +498,8 @@
        id="attention-bottom"
        transform="rotate(90,410,505)">
       <rect
-         style="fill:#c26400;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
+         class="ColorScheme-NeutralText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
          id="rect1040"
          width="15"
          height="5"
@@ -498,7 +507,7 @@
          y="-440"
          transform="rotate(90)" />
       <rect
-         style="fill:#a05403;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
+         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.499998;stroke-linecap:round"
          id="rect1042"
          width="15"
          height="1"
@@ -515,7 +524,8 @@
          transform="rotate(90)" />
     </g>
     <rect
-       style="fill:#0d722e;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
+       class="ColorScheme-PositiveText"
+       style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
        id="progress-center"
        width="15"
        height="15"
@@ -532,7 +542,8 @@
          x="435"
          y="473" />
       <path
-         style="fill:#0d722e;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         class="ColorScheme-PositiveText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          id="path3682"
          sodipodi:type="arc"
          sodipodi:cx="435"
@@ -560,7 +571,8 @@
          x="413"
          y="473" />
       <path
-         style="fill:#0d722e;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         class="ColorScheme-PositiveText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          id="path3690"
          sodipodi:type="arc"
          sodipodi:cx="-420"
@@ -574,7 +586,7 @@
          transform="scale(-1)" />
       <path
          id="path3692"
-         style="fill:#108935;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
     </g>
     <g
@@ -588,7 +600,8 @@
          x="413"
          y="495" />
       <path
-         style="fill:#0d722e;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         class="ColorScheme-PositiveText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          id="path3698"
          sodipodi:type="arc"
          sodipodi:cx="-420"
@@ -616,7 +629,8 @@
          x="435"
          y="495" />
       <path
-         style="fill:#0d722e;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         class="ColorScheme-PositiveText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          id="path3706"
          sodipodi:type="arc"
          sodipodi:cx="435"
@@ -629,14 +643,15 @@
          d="m 440,495 a 5,5 0 0 1 -5,5 v -5 z" />
       <path
          id="path3708"
-         style="fill:#0b5e22;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
+         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.500001;stroke-linecap:round"
          d="m 435.00001,500 v -1 a 4,4 0 0 0 4,-4 h 1 a 5,5 0 0 1 -5,5 z" />
     </g>
     <g
        id="progress-right"
        transform="translate(40,35)">
       <rect
-         style="fill:#0d722e;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
+         class="ColorScheme-PositiveText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
          id="rect3712"
          width="15"
          height="5"
@@ -644,7 +659,7 @@
          y="-440"
          transform="rotate(90)" />
       <rect
-         style="fill:#0b5e22;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
+         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.499998;stroke-linecap:round"
          id="rect3714"
          width="15"
          height="1"
@@ -664,7 +679,8 @@
        id="progress-left"
        transform="translate(40,35)">
       <rect
-         style="fill:#0d722e;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
+         class="ColorScheme-PositiveText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
          id="rect3720"
          width="15"
          height="5"
@@ -672,7 +688,7 @@
          y="415"
          transform="rotate(-90)" />
       <rect
-         style="fill:#108935;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
+         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.499998;stroke-linecap:round"
          id="rect3722"
          width="15"
          height="1"
@@ -692,7 +708,8 @@
        id="progress-top"
        transform="rotate(90,430,525)">
       <rect
-         style="fill:#0d722e;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
+         class="ColorScheme-PositiveText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
          id="rect3728"
          width="15"
          height="5"
@@ -700,7 +717,7 @@
          y="415"
          transform="rotate(-90)" />
       <rect
-         style="fill:#108935;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
+         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.499998;stroke-linecap:round"
          id="rect3730"
          width="15"
          height="1"
@@ -720,7 +737,8 @@
        id="progress-bottom"
        transform="rotate(90,430,525)">
       <rect
-         style="fill:#0d722e;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
+         class="ColorScheme-PositiveText"
+         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
          id="rect3736"
          width="15"
          height="5"
@@ -728,7 +746,7 @@
          y="-440"
          transform="rotate(90)" />
       <rect
-         style="fill:#0b5e22;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
+         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.499998;stroke-linecap:round"
          id="rect3738"
          width="15"
          height="1"
