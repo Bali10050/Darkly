@@ -5406,7 +5406,7 @@ bool Style::drawPanelMenuPrimitive(const QStyleOption *option, QPainter *painter
         return true;
 
     const auto &palette(option->palette);
-    const auto outline(_helper->isDarkTheme(palette) ? QColor(255, 255, 255, 30) : QColor());
+    const auto outline(_helper->isDarkTheme(palette) ? _helper->textTintColor(palette, 30) : QColor());
     const bool hasAlpha(_helper->hasAlphaChannel(widget));
     // auto background( _helper->frameBackgroundColor( palette ) );
     auto background(palette.color(QPalette::Base));
@@ -8086,7 +8086,7 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
     // render
     if (StyleConfigData::tabBarAltStyle()) {
         const int hightlightHeight = selected ? 4 : 2;
-        const QColor hightlightColor(selected ? _helper->focusColor(palette) : _helper->isDarkTheme(palette) ? QColor(255, 255, 255, 30) : QColor(0, 0, 0, 30));
+        const QColor hightlightColor(selected ? _helper->focusColor(palette) : _helper->textTintColor(palette, 30));
 
         const int offset = selected ? 0 : 1;
         const int radius = isFirst || isLast || selected ? hightlightHeight / 2 : 0;
@@ -8164,7 +8164,7 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
             }
 
             if (StyleConfigData::fullOutline() && _helper->isDarkTheme(palette) && !(unifiedTabAndHeader && color.alphaF() < 1))
-                _helper->topHighlight(painter, rect, corners, _helper->frameRadius(PenWidth::NoPen, -1));
+                _helper->topHighlight(painter, rect, corners, _helper->frameRadius(PenWidth::NoPen, -1), palette);
 
             // highlight
             if (StyleConfigData::tabDrawHighlight()) {
@@ -8205,13 +8205,13 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
             // Don't lighten the highlight color
             if (!StyleConfigData::tabUseHighlightColor()) {
                 if (StyleConfigData::documentModeTabs())
-                    painter->setBrush(QColor(255, 255, 255, 30));
+                    painter->setBrush(_helper->shineColor(palette));
 
                 painter->drawRoundedRect(backgroundRect, StyleConfigData::cornerRadius(), StyleConfigData::cornerRadius());
             }
 
             if (StyleConfigData::fullOutline() && _helper->isDarkTheme(palette))
-                _helper->topHighlight(painter, backgroundRect, StyleConfigData::cornerRadius());
+                _helper->topHighlight(painter, backgroundRect, StyleConfigData::cornerRadius(), palette);
         }
 
         painter->setClipRegion(oldRegion);
@@ -8883,7 +8883,7 @@ bool Style::drawSliderComplexControl(const QStyleOptionComplex *option, QPainter
         // const qreal opacity( _animations->widgetStateEngine().buttonOpacity( widget ) );
 
         // render
-        _helper->renderSliderHandle(painter, handleRect, handleColor, (hasFocus || mouseOver), sunken, behindHandle);
+        _helper->renderSliderHandle(painter, handleRect, handleColor, palette, (hasFocus || mouseOver), sunken, behindHandle);
     }
 
     return true;
@@ -8955,7 +8955,7 @@ bool Style::drawDialComplexControl(const QStyleOptionComplex *option, QPainter *
         // const qreal opacity( _animations->dialEngine().buttonOpacity( widget ) );
 
         // render
-        _helper->renderSliderHandle(painter, handleRect, handleColor, (hasFocus || mouseOver), sunken, behindHandle);
+        _helper->renderSliderHandle(painter, handleRect, handleColor, palette, (hasFocus || mouseOver), sunken, behindHandle);
     }
 
     return true;
