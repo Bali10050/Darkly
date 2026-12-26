@@ -1310,8 +1310,10 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
 
     // top highlight
     if (hasTopHighlight(this, m_internalSettings)) {
+        QColor highlight(fontColor());
+        highlight.setAlpha(30);
         if (maximized || !s->isAlphaChannelSupported()) {
-            painter->setPen(TopHighlight);
+            painter->setPen(highlight);
             painter->drawLine(m_titleRect.topLeft(), m_titleRect.topRight() - QPointF(1, 0));
 
         } else if (!c->isShaded()) {
@@ -1326,7 +1328,7 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
             QPainter p(&pix);
             p.setRenderHint(QPainter::Antialiasing);
             p.setPen(Qt::NoPen);
-            p.setBrush(TopHighlight);
+            p.setBrush(highlight);
             p.drawRoundedRect(copy, m_scaledCornerRadius, m_scaledCornerRadius);
 
             p.setBrush(Qt::black);
