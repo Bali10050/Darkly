@@ -57,7 +57,8 @@
      id="layer1"
      transform="translate(-51.999989,-5)">
     <rect
-       style="fill:#666666;fill-opacity:1;stroke-width:0.999997;stroke-linecap:round;stroke-linejoin:round"
+       class="ColorScheme-ButtonBackground"
+       style="fill:currentColor;fill-opacity:1;stroke-width:0.999997;stroke-linecap:round;stroke-linejoin:round"
        id="groove-center"
        width="3"
        height="3"
@@ -173,7 +174,8 @@
          transform="scale(1,-1)" />
     </g>
     <rect
-       style="opacity:1;fill:#666666;fill-opacity:1;stroke-width:0.999997;stroke-linecap:round;stroke-linejoin:round"
+       class="ColorScheme-Highlight"
+       style="opacity:1;fill:currentColor;fill-opacity:1;stroke-width:0.999997;stroke-linecap:round;stroke-linejoin:round"
        id="groove-highlight-center"
        width="3"
        height="3"

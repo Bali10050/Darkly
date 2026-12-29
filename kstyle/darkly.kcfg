@@ -349,6 +349,11 @@
       <default>100</default>
     </entry>
 
+    <!-- translucent Dolphin: no dark divider lines between the panels and around the view -->
+    <entry name="DolphinHideDividers" type="Bool">
+      <default>false</default>
+    </entry>
+
     <!-- paint the translucent areas above fully opaque while their window is inactive -->
     <entry name="OpaqueInactiveWindows" type="Bool">
       <default>false</default>

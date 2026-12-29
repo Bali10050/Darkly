@@ -4025,6 +4025,7 @@ void main()
             known.gapFill = PlainFill();
             known.seamFill = PlainFill();
             known.contentLines = ContentLines();
+            known.seesContent = false;
             m_cornerBlur.forget(known.blur, known.watch, known.window);
         }
 

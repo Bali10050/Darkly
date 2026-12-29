@@ -187,6 +187,12 @@ public:
     //* separator color
     QColor separatorColor(const QPalette &) const;
 
+    //* window text color with the given alpha
+    QColor textTintColor(const QPalette &, int alpha) const;
+
+    //* top highlight color, text tint on dark themes and white on light themes
+    QColor shineColor(const QPalette &) const;
+
     //* merge active and inactive palettes based on ratio, for smooth enable state change transition
     QPalette disabledPalette(const QPalette &, qreal ratio) const;
 
@@ -294,8 +300,8 @@ public:
                              const QRectF &covered) const;
 
     //* top outline highlight in dark themes
-    void topHighlight(QPainter *, const QRectF &, const qreal radius, const QColor &color = QColor(255, 255, 255, 30)) const;
-    void topHighlight(QPainter *, const QRectF &, Corners, const qreal radius, const QColor &color = QColor(255, 255, 255, 30)) const;
+    void topHighlight(QPainter *, const QRectF &, const qreal radius, const QPalette &) const;
+    void topHighlight(QPainter *, const QRectF &, Corners, const qreal radius, const QPalette &) const;
     void renderOutlineLine(QPainter *, const QRectF &, const QPalette &, Qt::Edges anchoredEdges = Qt::Edges(), Qt::Edges trimmedEdges = Qt::Edges()) const;
 
     //* button frame
@@ -365,7 +371,7 @@ public:
 
     //* slider handle
     //* \p behind is a copy of the pixels in \p rect without the groove, which would be visible through translucent handles otherwise
-    void renderSliderHandle(QPainter *, const QRect &rect, const QColor &, const bool focus, bool sunken, const QImage &behind) const;
+    void renderSliderHandle(QPainter *, const QRect &rect, const QColor &, const QPalette &, const bool focus, bool sunken, const QImage &behind) const;
 
     //* dial groove
     void renderDialGroove(QPainter *, const QRect &, const QColor &, qreal first, qreal last) const;

@@ -345,7 +345,7 @@ QColor Helper::sliderOutlineColor(const QPalette &palette, bool mouseOver, bool 
     }
 
     if (hasFocus || mouseOver)
-        outline = QColor(255, 255, 255, 30);
+        outline = shineColor(palette);
     else
         outline = QColor();
     return outline;
@@ -404,7 +404,21 @@ QColor Helper::checkBoxIndicatorColor(const QPalette &palette, bool mouseOver, b
 //______________________________________________________________________________
 QColor Helper::separatorColor(const QPalette &palette) const
 {
-    return isDarkTheme(palette) ? QColor(255, 255, 255, 16) : QColor(0, 0, 0, 16);
+    return textTintColor(palette, 16);
+}
+
+//______________________________________________________________________________
+QColor Helper::textTintColor(const QPalette &palette, int alpha) const
+{
+    QColor color(palette.color(QPalette::WindowText));
+    color.setAlpha(alpha);
+    return color;
+}
+
+//______________________________________________________________________________
+QColor Helper::shineColor(const QPalette &palette) const
+{
+    return isDarkTheme(palette) ? textTintColor(palette, 30) : QColor(255, 255, 255, 30);
 }
 
 //______________________________________________________________________________
@@ -673,9 +687,9 @@ void Helper::renderEllipseShadow(QPainter *painter,
 }
 
 //______________________________________________________________________________
-void Helper::topHighlight(QPainter *painter, const QRectF &rect, const qreal radius, const QColor &color) const
+void Helper::topHighlight(QPainter *painter, const QRectF &rect, const qreal radius, const QPalette &palette) const
 {
-    topHighlight(painter, rect, AllCorners, radius, color);
+    topHighlight(painter, rect, AllCorners, radius, palette);
 }
 
 namespace
@@ -1121,7 +1135,7 @@ void Helper::setClipAround(QPainter *painter, const QRect &rect, const Qt::Edges
 }
 
 //______________________________________________________________________________
-void Helper::topHighlight(QPainter *painter, const QRectF &rect, Corners corners, const qreal radius, const QColor &color) const
+void Helper::topHighlight(QPainter *painter, const QRectF &rect, Corners corners, const qreal radius, const QPalette &palette) const
 {
     if (StyleConfigData::noOutline())
         return;
@@ -1160,7 +1174,7 @@ void Helper::topHighlight(QPainter *painter, const QRectF &rect, Corners corners
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, true);
     painter->setPen(Qt::NoPen);
-    painter->setBrush(grid.adjusted(color));
+    painter->setBrush(grid.adjusted(shineColor(palette)));
     painter->drawPath((QTransform::fromTranslate(outerRect.x(), outerRect.y()) * grid.toLogical).map(*_highlightPaths.object(key)));
     painter->restore();
 }
@@ -1172,7 +1186,7 @@ void Helper::renderOutlineLine(QPainter *painter, const QRectF &rect, const QPal
         return;
 
     const DevicePixelGrid grid(painter);
-    const QColor color = grid.adjusted(isDarkTheme(palette) ? QColor(255, 255, 255, 30) : QColor(0, 0, 0, 30));
+    const QColor color = grid.adjusted(textTintColor(palette, 30));
 
     // snap to device pixels. dimensions of one logical pixel become exactly `thickness` device pixels,
     // growing inward from the anchored edge so that the line stays within its own item
@@ -1265,7 +1279,7 @@ void Helper::renderButtonFrame(QPainter *painter,
     painter->drawRoundedRect(frameRect, radius, radius);
 
     if (isDarkTheme(palette) && enabled)
-        topHighlight(painter, frameRect, radius);
+        topHighlight(painter, frameRect, radius, palette);
 
     // pressed animation
     if (mode == AnimationPressed) {
@@ -1521,7 +1535,7 @@ void Helper::renderLineEditFade(QPainter *painter,
     if (enabled && focus < 1 && StyleConfigData::fullOutline() && isDarkTheme(palette)) {
         painter->save();
         painter->setOpacity(painter->opacity() * (1 - focus));
-        topHighlight(painter, frameRect, radius);
+        topHighlight(painter, frameRect, radius, palette);
         painter->restore();
     }
 }
@@ -1657,7 +1671,7 @@ void Helper::renderLineEditWipe(QPainter *painter,
         if (animated)
             painter->setOpacity(painter->opacity() * (1 - opacity));
 
-        topHighlight(painter, frameRect, backgroundRadius);
+        topHighlight(painter, frameRect, backgroundRadius, palette);
         painter->restore();
     }
 }
@@ -1921,7 +1935,7 @@ void Helper::renderCheckBox(QPainter *painter,
     }
 
     if (darkTheme)
-        topHighlight(painter, frameRect, radius);
+        topHighlight(painter, frameRect, radius, palette);
 }
 
 //______________________________________________________________________________
@@ -2037,7 +2051,7 @@ void Helper::renderRadioButton(QPainter *painter,
         }
     }
     if (darkTheme)
-        topHighlight(painter, frameRect, frameRect.width() / 2);
+        topHighlight(painter, frameRect, frameRect.width() / 2, palette);
 }
 
 //______________________________________________________________________________
@@ -2128,7 +2142,7 @@ void Helper::renderDialContents(QPainter *painter, const QRect &rect, const QCol
 }
 
 //______________________________________________________________________________
-void Helper::renderSliderHandle(QPainter *painter, const QRect &rect, const QColor &color, const bool focus, bool sunken, const QImage &behind) const
+void Helper::renderSliderHandle(QPainter *painter, const QRect &rect, const QColor &color, const QPalette &palette, const bool focus, bool sunken, const QImage &behind) const
 {
     // setup painter
     painter->setRenderHint(QPainter::Antialiasing, true);
@@ -2168,7 +2182,7 @@ void Helper::renderSliderHandle(QPainter *painter, const QRect &rect, const QCol
     // render
     painter->drawEllipse(frameRect);
 
-    topHighlight(painter, frameRect, frameRect.width() / 2);
+    topHighlight(painter, frameRect, frameRect.width() / 2, palette);
 }
 
 //______________________________________________________________________________
