@@ -1,6 +1,6 @@
 # Kubuntu
 # Requires a custom docker container
-# The Dockerfile is inside .github/assets/docker/kubuntu
+# The Dockerfiles are inside .github/assets/docker/kubuntu
 # Build Darkly from release tag and publish .deb package
 
 on:
@@ -12,48 +12,65 @@ on:
       version:
         required: true
         type: string
-env:
-  KUBUNTU_RELEASE: "26.04"
+      containers:
+        required: true
+        type: string
 jobs:
   build:
     runs-on: ubuntu-24.04
-    container: deltacopy/kubuntu:26.04
+    strategy:
+      max-parallel: 2
+      matrix:
+        image: ${{ fromJson(inputs.containers) }}
     defaults:
       run:
         shell: bash
+    container: ${{ matrix.image }}
     steps:
+      - name: Run update
+        run: apt update -y && apt dist-upgrade -y
+      - name: Export OS version-id
+        run: |
+          source /etc/os-release
+          echo "VERSION_ID=$VERSION_ID" >> "$GITHUB_ENV"
+      - name: Install build dependencies
+        run: |
+          apt install -y -qq git zstd cmake build-essential libkf5config-dev libkdecorations3-dev \
+              libqt5x11extras5-dev qtdeclarative5-dev extra-cmake-modules \
+              libkf5guiaddons-dev libkf5configwidgets-dev libkf5windowsystem-dev kirigami2-dev \
+              libkf5coreaddons-dev libkf5iconthemes-dev gettext qt3d5-dev libkf5kcmutils-dev \
+              qt6-base-dev libkf6coreaddons-dev libkf6colorscheme-dev \
+              libkf6config-dev libkf6guiaddons-dev libkf6i18n-dev libkf6iconthemes-dev \
+              libkf6windowsystem-dev libkf6kcmutils-dev libkirigami-dev libkf6style-dev \
+              kwin-dev libdrm-dev libvulkan-dev libwayland-dev
       - uses: actions/cache/restore@v5.0.5
+        id: cache
         with:
           key: ${{ runner.os }}-v${{ inputs.version }}-${{ hashFiles(inputs.cache-file-path) }}
           path: ${{ inputs.cache-file-path }}
           fail-on-cache-miss: true
-      - name: Install build dependencies
-        run: |
-          apt update -y
-          apt dist-upgrade -y
-          apt install -y -qq cmake build-essential libkf5config-dev libkdecorations3-dev \
-                    libqt5x11extras5-dev qtdeclarative5-dev extra-cmake-modules \
-                    libkf5guiaddons-dev libkf5configwidgets-dev libkf5windowsystem-dev kirigami2-dev \
-                    libkf5coreaddons-dev libkf5iconthemes-dev gettext qt3d5-dev libkf5kcmutils-dev \
-                    qt6-base-dev libkf6coreaddons-dev libkf6colorscheme-dev \
-                    libkf6config-dev libkf6guiaddons-dev libkf6i18n-dev libkf6iconthemes-dev \
-                    libkf6windowsystem-dev libkf6kcmutils-dev libkirigami-dev libkf6style-dev \
-                    kwin-dev libdrm-dev libvulkan-dev libwayland-dev
       - name: Extract release tarball
         run: tar xvf ${{ inputs.cache-file-path }}
       - name: Build Darkly
         run: |
-          cmake_opts=(
-            -B Darkly-${{ inputs.version }}/build
-            -S Darkly-${{inputs.version}}
-            -DBUILD_DEBS=ON
-          )
-          # The floating titlebar effect only compiles with KWin 6.7 or newer
-          kwin_version=$(dpkg-query -W -f='${source:Upstream-Version}' kwin-dev)
-          if dpkg --compare-versions "$kwin_version" lt 6.7; then
-            echo "KWin $kwin_version is too old, building without the KWin effect"
-            cmake_opts+=(-DWITH_KWIN_EFFECT=OFF)
-          fi
+          # 26.10 - The floating titlebar effect only compiles with KWin 6.7 or newer
+          case ${{ env.VERSION_ID }} in
+            26.10)
+              cmake_opts=(
+              -B Darkly-${{ inputs.version }}/build
+              -S Darkly-${{ inputs.version }}
+              -DBUILD_DEBS=ON
+              )
+            ;;
+            26.04)
+              cmake_opts=(
+              -B Darkly-${{ inputs.version }}/build
+              -S Darkly-${{ inputs.version }}
+              -DBUILD_DEBS=ON
+              -DWITH_KWIN_EFFECT=OFF
+              )
+            ;;
+          esac
           echo "${cmake_opts[@]}"
           cmake "${cmake_opts[@]}" && cmake --build Darkly-${{ inputs.version }}/build -j$(nproc) && echo "Build completed!" || echo "Build failed!" || exit 1
       - name: Build DEB
@@ -61,7 +78,7 @@ jobs:
         run: |
           cd Darkly-${{ inputs.version }}/build; cpack -G DEB -V -DCPACK_THREADS=$(nproc)
           artifact=$GITHUB_WORKSPACE/Darkly-${{ inputs.version }}/packages/darkly-${{ inputs.version }}_amd64.deb
-          publish_filename="darkly-${{ inputs.version }}_kubuntu-${{ env.KUBUNTU_RELEASE }}_amd64.deb"
+          publish_filename="darkly-${{ inputs.version }}_kubuntu-${{ env.VERSION_ID }}_amd64.deb"
           echo "Moving file to $GITHUB_WORKSPACE/$publish_filename"
           mv $artifact $GITHUB_WORKSPACE/$publish_filename
           echo "ARTIFACT=$publish_filename" >> "$GITHUB_ENV"

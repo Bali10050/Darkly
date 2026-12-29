@@ -94,14 +94,44 @@ public:
     //* application polishing
     void polish(QApplication *) override;
 
+    //* palette polishing
+    void polish(QPalette &) override;
+
     //* widget polishing
     void polish(QWidget *) override;
+
+    //* application unpolishing
+    void unpolish(QApplication *) override;
 
     //* widget unpolishing
     void unpolish(QWidget *) override;
 
+    //* true if a window should be translucent, because its colors are
+    bool isTranslucentWindow(const QWidget *) const;
+
+    //* true if the native window has to be created with an alpha channel
+    bool needsAlphaChannel(const QWidget *) const;
+
+    //* make a window translucent if needed, and blur what is behind
+    void polishWindow(QWidget *);
+
+    //* blur what is behind translucent QML windows
+    void polishQuickWindow(QWindow *) const;
+
+    //* background of windows. This is opaque for windows that do not support translucent colors
+    void renderWindowBackground(QWidget *, const QRegion &) const;
+
     //* polish scrollarea
     void polishScrollArea(QAbstractScrollArea *);
+
+    //* true if a frame with rounded corners is rendered for the given scrollarea
+    bool hasRoundedFrame(const QAbstractScrollArea *) const;
+
+    //* true if the frame of a scrollarea already paints the background of its viewport
+    bool framePaintsViewportBackground(const QAbstractScrollArea *) const;
+
+    //* make sure that the background of a scrollarea is only painted once
+    void updateViewportBackground(QAbstractScrollArea *) const;
 
     //* pixel metrics
     int pixelMetric(PixelMetric, const QStyleOption * = nullptr, const QWidget * = nullptr) const override;
@@ -250,18 +280,13 @@ private:
     }
 
     bool drawFramePrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
+
+    //* edges at which the background of a header has to be extended to the frame of its view, because of the margin in between
+    Qt::Edges headerMargins(const QWidget *header) const;
+    void renderHeaderMargins(QPainter *, const QAbstractScrollArea *) const;
+
     bool drawFrameLineEditPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
-    bool drawPanelLineEditPrimitive(const QStyleOption *, QPainter *, const QWidget *widget) const
-    {
-    if (!_isDolphin || !widget)
-    return false;
-
-    // #396 This may need removing after KDE Frameworks 6.33 is released
-    if (_isDolphin && widget->inherits("DolphinUrlNavigator"))
-    return true;
-
-    return false;
-    }
+    bool drawPanelLineEditPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawFrameFocusRectPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawFrameMenuPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawFrameGroupBoxPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
@@ -298,6 +323,7 @@ private:
     bool drawPanelScrollAreaCornerPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawPanelMenuPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawPanelTipLabelPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
+    bool drawPanelItemViewRowPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawPanelItemViewItemPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawIndicatorCheckBoxPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawIndicatorRadioButtonPrimitive(const QStyleOption *, QPainter *, const QWidget *) const;
@@ -524,15 +550,14 @@ private:
     //* return true if passed widget is a menu title (KMenu::addTitle)
     bool hasAlteredBackground(const QWidget *) const;
 
-    //* A solution for Qt5's problem with translucent windows
-    void setSurfaceFormat(QWidget *w) const;
-    void setSurfaceFormat(const QWidget *w) const
-    {
-        setSurfaceFormat(const_cast<QWidget *>(w));
-    }
+    //* prepare widgets for translucent bars
+    void setTranslucentBar(QWidget *) const;
 
     //* Is this a toolbar that should be styled?
     bool isStylableToolbar(const QWidget *w, bool allowInvisible = false) const;
+
+    //* Remember a toolbar that is possibly translucent
+    void addTranslucentToolBar(const QWidget *) const;
 
     //* Compute the textRect and the pixmapRect from the opt rect
     void tabLayout(const QStyleOptionTab *opt, const QWidget *widget, QRect *textRect, QRect *iconRect) const;

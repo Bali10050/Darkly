@@ -7,6 +7,7 @@ CMAKE_OPTS=(
     -B $BUILD_DIR
     -S $SRC_DIR
     -DBUILD_TESTING=OFF
+    -DCMAKE_BUILD_TYPE=Release # nothing is optimized without it
     -Wno-dev
     -DKDE_INSTALL_USE_QT_SYS_PATHS=ON
 )

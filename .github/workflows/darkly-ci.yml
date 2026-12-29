@@ -70,6 +70,7 @@ jobs:
     with:
       cache-file-path: ${{ needs.release-ci.outputs.ASSET }}
       version: ${{ needs.release-ci.outputs.VERSION }}
+      containers: "['deltacopy/kubuntu:stonking','deltacopy/kubuntu:raccoon']"
 
   openSUSE-Tumbleweed:
     needs: release-ci

@@ -47,8 +47,8 @@ msgstr "タブバーのタブを中央に配置"
 msgid "Color:"
 msgstr "色："
 
-msgid "Context Menu:"
-msgstr "コンテキストメニュー："
+msgid "&Context Menu:"
+msgstr "コンテキストメニュー(&C)："
 
 msgid "Corner Radius:"
 msgstr "角の半径："
@@ -152,8 +152,8 @@ msgstr "中"
 msgid "Menu item height"
 msgstr "メニュー項目の高さ"
 
-msgid "Menubar:"
-msgstr "メニューバー："
+msgid "&Menubar:"
+msgstr "メニューバー(&M)："
 
 msgid "No Buttons"
 msgstr "ボタンなし"
@@ -197,8 +197,8 @@ msgstr "タブのサイズ："
 msgid "Tabbar background"
 msgstr "タブバーの背景"
 
-msgid "Tabbar:"
-msgstr "タブバー："
+msgid "T&abbar:"
+msgstr "タブバー(&A)："
 
 msgid "Tabs"
 msgstr "タブ"
@@ -233,8 +233,8 @@ msgstr "タイトルバーのみ"
 msgid "Titlebar, menubar and toolbars"
 msgstr "タイトルバー、メニューバー、ツールバー"
 
-msgid "Toolbar:"
-msgstr "ツールバー："
+msgid "&Toolbar:"
+msgstr "ツールバー(&T)："
 
 
 msgid "Transparency"
@@ -313,3 +313,18 @@ msgstr "大"
 msgctxt "@item:inlistbox Shadow size:"
 msgid "Very Large"
 msgstr "非常に大"
+
+msgid "Inactive terminal tint color:"
+msgstr "非アクティブなターミナルのティント色："
+
+msgid "%"
+msgstr "%"
+
+msgid "This changes the alternative rows opacity (Detailed view) in Dolphin"
+msgstr "Dolphin の交互の行の不透明度を変更します（詳細ビュー）"
+
+msgid "Dolphin"
+msgstr "Dolphin"
+
+msgid "A&lt Rows:"
+msgstr "交互の行(&L)："

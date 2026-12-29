@@ -37,6 +37,7 @@
 #include <QHash>
 #include <QObject>
 #include <QSet>
+#include <QWindow>
 
 namespace Darkly
 {
@@ -53,6 +54,9 @@ public:
 
     //! register widget
     void unregisterWidget(QWidget *);
+
+    //! register QML window. These paint their own background, which can be translucent
+    void registerQuickWindow(QWindow *);
 
     //! event filter
     bool eventFilter(QObject *, QEvent *) override;
@@ -86,6 +90,10 @@ protected:
 
     //! update blur regions for given widget
     void update(QWidget *) const;
+
+protected Q_SLOTS:
+    //! update blur after the color of a QML window has changed
+    void updateQuickWindow();
 
 private:
     bool _isDolphin = false;

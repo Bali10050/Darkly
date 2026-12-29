@@ -47,8 +47,8 @@ msgstr "Centrer les onglets de la barre d’onglets"
 msgid "Color:"
 msgstr "Couleur :"
 
-msgid "Context Menu:"
-msgstr "Menu contextuel :"
+msgid "&Context Menu:"
+msgstr "Menu contextuel(&C) :"
 
 msgid "Corner Radius:"
 msgstr "Rayon des coins :"
@@ -152,8 +152,8 @@ msgstr "Moyenne"
 msgid "Menu item height"
 msgstr "Hauteur des éléments de menu"
 
-msgid "Menubar:"
-msgstr "Barre de menus :"
+msgid "&Menubar:"
+msgstr "Barre de menus(&M) :"
 
 msgid "No Buttons"
 msgstr "Aucun bouton"
@@ -197,8 +197,8 @@ msgstr "Taille des onglets :"
 msgid "Tabbar background"
 msgstr "Fond de la barre d’onglets"
 
-msgid "Tabbar:"
-msgstr "Barre d’onglets :"
+msgid "T&abbar:"
+msgstr "Barre d’onglets(&A) :"
 
 msgid "Tabs"
 msgstr "Onglets"
@@ -233,8 +233,8 @@ msgstr "Barre de titre uniquement"
 msgid "Titlebar, menubar and toolbars"
 msgstr "Barre de titre, barre de menus et barres d’outils"
 
-msgid "Toolbar:"
-msgstr "Barre d’outils :"
+msgid "&Toolbar:"
+msgstr "Barre d’outils(&T) :"
 
 
 msgid "Transparency"
@@ -313,3 +313,18 @@ msgstr "Grande"
 msgctxt "@item:inlistbox Shadow size:"
 msgid "Very Large"
 msgstr "Très grande"
+
+msgid "Inactive terminal tint color:"
+msgstr "Teinte du terminal inactif :"
+
+msgid "%"
+msgstr "%"
+
+msgid "This changes the alternative rows opacity (Detailed view) in Dolphin"
+msgstr "Modifie l’opacité des lignes alternées dans Dolphin (vue détaillée)"
+
+msgid "Dolphin"
+msgstr "Dolphin"
+
+msgid "A&lt Rows:"
+msgstr "Lignes alternées(&L) :"

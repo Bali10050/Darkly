@@ -31,6 +31,7 @@
 #include "darklyblurhelper.h"
 #include "darklypropertynames.h"
 #include "darklystyleconfigdata.h"
+#include "darklywindowalpha.h"
 
 #include <KWindowEffects>
 
@@ -114,6 +115,27 @@ void BlurHelper::unregisterWidget(QWidget *widget)
 {
     // remove event filter
     widget->removeEventFilter(this);
+}
+
+//___________________________________________________________
+void BlurHelper::registerQuickWindow(QWindow *window)
+{
+    // use properties of QQuickWindow, since the style can be built without Qt Quick
+    const int alpha = window->property("color").value<QColor>().alpha();
+    const bool isTranslucent = alpha > 0 && alpha < 255;
+    if (isTranslucent != window->property("_darkly_quick_window_blur").toBool()) {
+        KWindowEffects::enableBlurBehind(window, isTranslucent);
+        window->setProperty("_darkly_quick_window_blur", isTranslucent);
+    }
+
+    connect(window, SIGNAL(colorChanged(QColor)), this, SLOT(updateQuickWindow()), Qt::UniqueConnection);
+}
+
+//___________________________________________________________
+void BlurHelper::updateQuickWindow()
+{
+    if (auto window = qobject_cast<QWindow *>(sender()))
+        registerQuickWindow(window);
 }
 
 //___________________________________________________________
@@ -412,6 +434,11 @@ void BlurHelper::update(QWidget *widget) const
         return;
 
     widget->winId(); // force creation of the window handle
+
+    // opaque windows would hide it
+    if (!windowHasAlphaChannel(widget->windowHandle()))
+        return;
+
     KWindowEffects::enableBlurBehind(widget->windowHandle(), true, region);
 
     // force update

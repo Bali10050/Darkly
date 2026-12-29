@@ -47,8 +47,8 @@ msgstr "标签页居中显示"
 msgid "Color:"
 msgstr "颜色："
 
-msgid "Context Menu:"
-msgstr "上下文菜单："
+msgid "&Context Menu:"
+msgstr "上下文菜单(&C)："
 
 msgid "Corner Radius:"
 msgstr "圆角半径："
@@ -152,8 +152,8 @@ msgstr "中"
 msgid "Menu item height"
 msgstr "菜单项高度"
 
-msgid "Menubar:"
-msgstr "菜单栏："
+msgid "&Menubar:"
+msgstr "菜单栏(&M)："
 
 msgid "No Buttons"
 msgstr "无按钮"
@@ -197,8 +197,8 @@ msgstr "标签页大小："
 msgid "Tabbar background"
 msgstr "标签栏背景"
 
-msgid "Tabbar:"
-msgstr "标签栏："
+msgid "T&abbar:"
+msgstr "标签栏(&A)："
 
 msgid "Tabs"
 msgstr "标签页"
@@ -233,8 +233,8 @@ msgstr "仅标题栏"
 msgid "Titlebar, menubar and toolbars"
 msgstr "标题栏、菜单栏和工具栏"
 
-msgid "Toolbar:"
-msgstr "工具栏："
+msgid "&Toolbar:"
+msgstr "工具栏(&T)："
 
 
 msgid "Transparency"
@@ -313,3 +313,18 @@ msgstr "大"
 msgctxt "@item:inlistbox Shadow size:"
 msgid "Very Large"
 msgstr "非常大"
+
+msgid "Inactive terminal tint color:"
+msgstr "非活动终端的色调："
+
+msgid "%"
+msgstr "%"
+
+msgid "This changes the alternative rows opacity (Detailed view) in Dolphin"
+msgstr "更改 Dolphin 中交替行的不透明度（详细视图）"
+
+msgid "Dolphin"
+msgstr "Dolphin"
+
+msgid "A&lt Rows:"
+msgstr "交替行(&L)："

@@ -12,6 +12,7 @@ include_directories(${CMAKE_BINARY_DIR}/libdarklycommon)
 set(darklydecoration_SRCS
     darklybutton.cpp
     darklydecoration.cpp
+    darklyeffectloader.cpp
     darklyexceptionlist.cpp
     darklysettingsprovider.cpp
 )

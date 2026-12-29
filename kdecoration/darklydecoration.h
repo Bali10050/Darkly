@@ -29,6 +29,7 @@
 
 #include <QPainterPath>
 #include <QPalette>
+#include <QPointer>
 #include <QVariant>
 
 class QVariantAnimation;
@@ -171,6 +172,8 @@ private:
     //*frame corner radius, scaled according to DPI
     qreal m_scaledCornerRadius = 3;
 
+    //* what shows this decoration as a preview, none if it is that of a window
+    QPointer<QObject> m_preview;
 };
 
 bool Decoration::hasBorders() const

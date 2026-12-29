@@ -47,8 +47,8 @@ msgstr "將分頁列的索引標籤置中"
 msgid "Color:"
 msgstr "顏色："
 
-msgid "Context Menu:"
-msgstr "內容功能表："
+msgid "&Context Menu:"
+msgstr "內容功能表(&C)："
 
 msgid "Corner Radius:"
 msgstr "圓角半徑："
@@ -152,8 +152,8 @@ msgstr "中"
 msgid "Menu item height"
 msgstr "功能表項目高度"
 
-msgid "Menubar:"
-msgstr "功能表列："
+msgid "&Menubar:"
+msgstr "功能表列(&M)："
 
 msgid "No Buttons"
 msgstr "無按鈕"
@@ -197,8 +197,8 @@ msgstr "索引標籤大小："
 msgid "Tabbar background"
 msgstr "分頁列背景"
 
-msgid "Tabbar:"
-msgstr "分頁列："
+msgid "T&abbar:"
+msgstr "分頁列(&A)："
 
 msgid "Tabs"
 msgstr "索引標籤"
@@ -233,8 +233,8 @@ msgstr "僅標題列"
 msgid "Titlebar, menubar and toolbars"
 msgstr "標題列、功能表列和工具列"
 
-msgid "Toolbar:"
-msgstr "工具列："
+msgid "&Toolbar:"
+msgstr "工具列(&T)："
 
 
 msgid "Transparency"
@@ -313,3 +313,18 @@ msgstr "大"
 msgctxt "@item:inlistbox Shadow size:"
 msgid "Very Large"
 msgstr "非常大"
+
+msgid "Inactive terminal tint color:"
+msgstr "非作用中終端機的色調："
+
+msgid "%"
+msgstr "%"
+
+msgid "This changes the alternative rows opacity (Detailed view) in Dolphin"
+msgstr "變更 Dolphin 中交替列的不透明度（詳細檢視）"
+
+msgid "Dolphin"
+msgstr "Dolphin"
+
+msgid "A&lt Rows:"
+msgstr "交替列(&L)："
