@@ -31,6 +31,8 @@
 // IN THE SOFTWARE.
 //////////////////////////////////////////////////////////////////////////////
 
+#include <QTabBar>
+#include <QTabWidget>
 #include "darkly.h"
 #include "darklyhelper.h"
 
@@ -41,6 +43,26 @@
 
 namespace Darkly
 {
+
+//* the strip between Dolphin's tab bar and its file view, in tab widget coordinates
+inline QRect dolphinTabGap(const QTabWidget *tabWidget)
+{
+    const QTabBar *bar = tabWidget->tabBar();
+    const QWidget *page = tabWidget->currentWidget();
+    if (!bar->isVisible() || !page)
+        return QRect();
+
+    const int barEnd = bar->geometry().bottom() + 1;
+    const auto children = page->findChildren<QWidget *>();
+    for (const QWidget *child : children) {
+        if (child->inherits("KItemListContainer") && child->isVisibleTo(tabWidget)) {
+            const int height = child->mapTo(tabWidget, QPoint(0, 0)).y() - barEnd;
+            // anything taller is not a divider strip
+            return (height > 0 && height <= 8) ? QRect(0, barEnd, tabWidget->width(), height) : QRect();
+        }
+    }
+    return QRect();
+}
 class BlurHelper : public QObject
 {
     Q_OBJECT

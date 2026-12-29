@@ -1211,6 +1211,47 @@ void Style::renderWindowBackground(QWidget *widget, const QRegion &region) const
         painter.setClipRegion(region);
         painter.fillRect(widget->rect(), brush.color());
 
+        // the strip between Dolphin's tab bar and file view would show as a solid dark line
+        if (StyleConfigData::dolphinHideDividers() && _isDolphin && StyleConfigData::tabBarOpacity() < 100) {
+            const auto tabWidgets(widget->findChildren<QTabWidget *>());
+            for (const QTabWidget *tabWidget : tabWidgets) {
+                if (!(tabWidget->inherits("DolphinTabWidget") && tabWidget->isVisible()))
+                    continue;
+
+                QRect gap(dolphinTabGap(tabWidget));
+                if (gap.isEmpty())
+                    continue;
+
+                gap.translate(tabWidget->mapTo(widget, QPoint(0, 0)));
+                _helper->renderTransparentArea(&painter, gap);
+
+                QColor color(brush.color());
+                color.setAlphaF(effectiveOpacity(StyleConfigData::tabBarOpacity(), widget) / 100.0);
+                painter.fillRect(gap, color);
+            }
+        }
+
+        // Dolphin's tab bar is 1px narrower than its tab widget: paint that column like the tab bar
+        if (StyleConfigData::dolphinHideDividers() && _isDolphin && StyleConfigData::tabBarOpacity() < 100) {
+            const auto tabWidgets(widget->findChildren<QTabWidget *>());
+            for (const QTabWidget *tabWidget : tabWidgets) {
+                if (!(tabWidget->inherits("DolphinTabWidget") && tabWidget->isVisible() && tabWidget->tabBar()->isVisible()))
+                    continue;
+
+                const QRect bar(tabWidget->tabBar()->geometry());
+                QRect strip(bar.right() + 1, bar.top(), tabWidget->width() - bar.right() - 1, bar.height());
+                if (strip.isEmpty())
+                    continue;
+
+                strip.translate(tabWidget->mapTo(widget, QPoint(0, 0)));
+                _helper->renderTransparentArea(&painter, strip);
+
+                QColor color(brush.color());
+                color.setAlphaF(effectiveOpacity(StyleConfigData::tabBarOpacity(), widget) / 100.0);
+                painter.fillRect(strip, color);
+            }
+        }
+
     } else if (brush.style() == Qt::SolidPattern && brush.color().alpha() < 255 && !widget->testAttribute(Qt::WA_NoSystemBackground)
                && !widget->testAttribute(Qt::WA_OpaquePaintEvent)
                && !(widget->testAttribute(Qt::WA_TranslucentBackground) && windowHasAlphaChannel(widget->windowHandle()))) {
@@ -1519,8 +1560,8 @@ int Style::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWi
                     && !qobject_cast<QAbstractScrollArea *>(pw)
                     // only Dolphin's view
                     && QString(pw->metaObject()->className()).startsWith("Dolphin")) {
-                    // for the top and bottom separators
-                    return 1;
+                    // for the top and bottom separators, unless the dividers are hidden
+                    return StyleConfigData::dolphinHideDividers() ? 0 : 1;
                 }
             }
         }
@@ -1947,6 +1988,19 @@ QStyle::SubControl Style::hitTestComplexControl(ComplexControl control, const QS
 //______________________________________________________________
 void Style::drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
 {
+    // translucent Dolphin: paint the 1px dividers between the panels like the sidebar,
+    // otherwise the solid window color shows through as a dark line
+    if (element == PE_IndicatorDockWidgetResizeHandle && StyleConfigData::dolphinHideDividers() && _isDolphin && widget
+        && StyleConfigData::dolphinSidebarOpacity() < 100 && _translucentWidgets.contains(widget->window())) {
+        painter->save();
+        _helper->renderTransparentArea(painter, option->rect);
+        QColor color(option->palette.color(QPalette::Window));
+        color.setAlphaF(effectiveOpacity(StyleConfigData::dolphinSidebarOpacity(), widget) / 100.0);
+        painter->fillRect(option->rect, color);
+        painter->restore();
+        return;
+    }
+
     StylePrimitive fcn;
     switch (element) {
     case PE_PanelButtonCommand:
@@ -2731,7 +2785,7 @@ bool Style::eventFilterDockWidget(QDockWidget *dockWidget, QEvent *event)
 
                 // top shadow, unless there is nothing but the window decoration above
                 if (StyleConfigData::dolphinSidebarOpacity() < _helper->titleBarColor(true).alphaF() * 100.0 && StyleConfigData::widgetDrawShadow()
-                    && dockWidget->y() > 0) {
+                    && dockWidget->y() > 0 && !StyleConfigData::dolphinHideDividers()) {
                     painter.setBrush(Qt::NoBrush);
                     painter.setPen(QColor(0, 0, 0, darkTheme ? 80 : 40));
                     painter.drawLine(rect.topLeft(), rect.topRight());
@@ -2747,7 +2801,9 @@ bool Style::eventFilterDockWidget(QDockWidget *dockWidget, QEvent *event)
                 }
 
                 // side shadow
-                if (StyleConfigData::dolphinSidebarOpacity() < (palette.color(QPalette::Window).alpha() / 255) * 100) {
+                // the side shadow is a dark line too, so hiding the dividers also turns it off
+                if (!StyleConfigData::dolphinHideDividers()
+                    && StyleConfigData::dolphinSidebarOpacity() < (palette.color(QPalette::Window).alpha() / 255) * 100) {
                     /*painter.setBrush( Qt::NoBrush );
                     QLinearGradient gradient( rect.topLeft(), rect.bottomLeft() );
                     gradient.setColorAt( 0, QColor(0,0,0,0) );
@@ -7417,6 +7473,10 @@ bool Style::drawShapedFrameControl(const QStyleOption *option, QPainter *painter
 
     case QFrame::HLine:
     case QFrame::VLine: {
+        // separator lines inside Dolphin's side panels, such as the one under the name in the information panel
+        if (StyleConfigData::dolphinHideDividers() && _isDolphin && widget && hasParent(widget, "DolphinDockWidget"))
+            return true;
+
         const auto &rect(option->rect);
         const auto color(_helper->separatorColor(option->palette));
         const bool isVertical(frameOpt->frameShape == QFrame::VLine);
