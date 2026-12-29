@@ -290,6 +290,10 @@ QRegion BlurHelper::blurRegion(QWidget *widget) const
                     widget->findChildren<QWidget *>(QRegularExpression("^(places|terminal|info|folders)Dock$"), Qt::FindDirectChildrenOnly);
                 for (auto sb : sidebars) {
                     if (sb && sb->isVisible()) {
+                        // hidden dividers are translucent, so the 1px strip beside each panel needs blur too
+                        if (StyleConfigData::dolphinHideDividers())
+                            region += QRegion(sb->geometry().adjusted(-1, 0, 1, 0)).subtracted(QRegion(sb->geometry()));
+
                         if (sb->x() == 0)
                             region += roundedRegion(QRect(sb->pos(), sb->rect().size()), StyleConfigData::cornerRadius(), false, false, true, false);
                         else if (sb->x() + sb->width() == widget->width())
@@ -361,6 +365,9 @@ QRegion BlurHelper::blurTabWidgetRegion(QWidget *widget) const
                 // the width of the tabbar is always -1 smaller than the tabwidget width so increment it
                 QSize tbSize(tw->tabBar()->rect().size());
                 tbSize.rwidth() += 1;
+                // the strip below the tab bar is translucent with the dividers hidden, so blur it too
+                if (StyleConfigData::dolphinHideDividers())
+                    tbSize.rheight() += dolphinTabGap(tw).height();
                 region += roundedRegion(QRect(tw->pos(), tbSize), StyleConfigData::cornerRadius(), false, false, false, false);
             }
         }

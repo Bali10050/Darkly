@@ -121,6 +121,7 @@ StyleConfig::StyleConfig(QWidget *parent)
     connect(_altRowOpacitySpinBox, SIGNAL(valueChanged(int)), _altRowOpacity, SLOT(setValue(int)));
 
     connect(_opaqueInactiveWindows, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
+    connect(_dolphinHideDividers, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
 
     connect(_kTextEditDrawFrame, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
 
@@ -185,6 +186,7 @@ void StyleConfig::save()
     StyleConfigData::setTabBarOpacity(_tabBarOpacity->value());
     StyleConfigData::setDolphinAltRowOpacity(_altRowOpacity->value());
     StyleConfigData::setOpaqueInactiveWindows(_opaqueInactiveWindows->isChecked());
+    StyleConfigData::setDolphinHideDividers(_dolphinHideDividers->isChecked());
     StyleConfigData::setKTextEditDrawFrame(_kTextEditDrawFrame->isChecked());
     StyleConfigData::setWidgetDrawShadow(_widgetDrawShadow->isChecked());
     StyleConfigData::setWidgetToolBarShadow(_widgetToolBarShadow->isChecked());
@@ -302,6 +304,8 @@ void StyleConfig::updateChanged()
         modified = true;
         _altRowOpacitySpinBox->setValue(_altRowOpacity->value());
     } else if (_opaqueInactiveWindows->isChecked() != StyleConfigData::opaqueInactiveWindows()) {
+        modified = true;
+    } else if (_dolphinHideDividers->isChecked() != StyleConfigData::dolphinHideDividers()) {
         modified = true;
     } else if (_kTextEditDrawFrame->isChecked() != StyleConfigData::kTextEditDrawFrame())
         modified = true;
@@ -432,6 +436,7 @@ void StyleConfig::load()
     _altRowOpacity->setValue(StyleConfigData::dolphinAltRowOpacity());
     _altRowOpacitySpinBox->setValue(StyleConfigData::dolphinAltRowOpacity());
     _opaqueInactiveWindows->setChecked(StyleConfigData::opaqueInactiveWindows());
+    _dolphinHideDividers->setChecked(StyleConfigData::dolphinHideDividers());
     _buttonHeight->setValue(StyleConfigData::buttonHeight());
     _buttonWidth->setValue(StyleConfigData::buttonWidth());
     _kTextEditDrawFrame->setChecked(StyleConfigData::kTextEditDrawFrame());
