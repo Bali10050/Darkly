@@ -79,12 +79,12 @@ jobs:
       cache-file-path: ${{ needs.release-ci.outputs.ASSET }}
       version: ${{ needs.release-ci.outputs.VERSION }}
 
-  KDE-Neon:
-    needs: release-ci
-    uses: ./.github/workflows/neon.yml
-    with:
-      cache-file-path: ${{ needs.release-ci.outputs.ASSET }}
-      version: ${{ needs.release-ci.outputs.VERSION }}
+  # KDE-Neon:
+  #   needs: release-ci
+  #   uses: ./.github/workflows/neon.yml
+  #   with:
+  #     cache-file-path: ${{ needs.release-ci.outputs.ASSET }}
+  #     version: ${{ needs.release-ci.outputs.VERSION }}
 
   Fedora:
     needs: release-ci
@@ -120,7 +120,7 @@ jobs:
         "archlinux",
         "fedora",
         "opensuse-tumbleweed",
-        "kde-neon",
+        # "kde-neon",
         "debian",
         "flatpak",
         "kubuntu",
