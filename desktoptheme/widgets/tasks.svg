@@ -1,1605 +1,380 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Created with Inkscape (http://www.inkscape.org/) -->
-
-<svg
-   sodipodi:docname="tasks.svg"
-   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
-   id="svg17788"
-   version="1.1"
-   viewBox="0 0 149 64.000003"
-   height="64"
-   width="149"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:xlink="http://www.w3.org/1999/xlink"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg">
-  <sodipodi:namedview
-     id="namedview17790"
-     pagecolor="#d1d1d1"
-     bordercolor="#6b6b6b"
-     borderopacity="1"
-     inkscape:showpageshadow="0"
-     inkscape:pageopacity="0"
-     inkscape:pagecheckerboard="1"
-     inkscape:deskcolor="#d1d1d1"
-     inkscape:document-units="px"
-     showgrid="true"
-     shape-rendering="crispEdges"
-     inkscape:zoom="4.0026783"
-     inkscape:cx="37.100158"
-     inkscape:cy="97.934424"
-     inkscape:current-layer="layer1"
-     inkscape:window-width="2560"
-     inkscape:window-height="1362"
-     inkscape:window-x="0"
-     inkscape:window-y="0"
-     inkscape:window-maximized="1">
-    <inkscape:grid
-       type="xygrid"
-       id="grid3128"
-       originx="-413"
-       originy="-473.00002"
-       spacingy="1"
-       spacingx="1"
-       units="px"
-       visible="true" />
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:xlink="http://www.w3.org/1999/xlink" sodipodi:docname="tasks.svg" inkscape:version="1.4.3 (0d15f75042, 2025-12-25)" id="svg17788" version="1.1" viewBox="0 0 149 64.000003" height="64" width="149">
+  <sodipodi:namedview id="namedview17790" pagecolor="#d1d1d1" bordercolor="#6b6b6b" borderopacity="1" inkscape:showpageshadow="0" inkscape:pageopacity="0" inkscape:pagecheckerboard="1" inkscape:deskcolor="#d1d1d1" inkscape:document-units="px" showgrid="true" shape-rendering="crispEdges" inkscape:zoom="4.0026783" inkscape:cx="37.100158" inkscape:cy="97.934424" inkscape:current-layer="layer1" inkscape:window-width="2560" inkscape:window-height="1362" inkscape:window-x="0" inkscape:window-y="0" inkscape:window-maximized="1">
+    <inkscape:grid type="xygrid" id="grid3128" originx="-413" originy="-473.00002" spacingy="1" spacingx="1" units="px" visible="true" />
   </sodipodi:namedview>
-  <defs
-     id="defs1">
-    <linearGradient
-       id="linearGradient10"
-       inkscape:collect="always">
-      <stop
-         style="stop-color:#ffffff;stop-opacity:1;"
-         offset="0.25000006"
-         id="stop10" />
-      <stop
-         style="stop-color:#ffffff;stop-opacity:0;"
-         offset="1"
-         id="stop11" />
+  <defs id="defs1">
+    <linearGradient id="linearGradient10" inkscape:collect="always">
+      <stop style="stop-color:#ffffff;stop-opacity:1;" offset="0.25000006" id="stop10" />
+      <stop style="stop-color:#ffffff;stop-opacity:0;" offset="1" id="stop11" />
     </linearGradient>
-    <linearGradient
-       id="linearGradient1"
-       inkscape:collect="always">
-      <stop
-         style="stop-color:#ffffff;stop-opacity:1;"
-         offset="0.25"
-         id="stop7" />
-      <stop
-         style="stop-color:#ffffff;stop-opacity:0;"
-         offset="1"
-         id="stop8" />
+    <linearGradient id="linearGradient1" inkscape:collect="always">
+      <stop style="stop-color:#ffffff;stop-opacity:1;" offset="0.25" id="stop7" />
+      <stop style="stop-color:#ffffff;stop-opacity:0;" offset="1" id="stop8" />
     </linearGradient>
-    <style
-       id="current-color-scheme"
-       type="text/css" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient1"
-       id="linearGradient8"
-       x1="417.5"
-       y1="475"
-       x2="417.5"
-       y2="480"
-       gradientUnits="userSpaceOnUse" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient10"
-       id="linearGradient11"
-       x1="417.5"
-       y1="480"
-       x2="417.5"
-       y2="475"
-       gradientUnits="userSpaceOnUse" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient1"
-       id="linearGradient3"
-       gradientUnits="userSpaceOnUse"
-       x1="417.5"
-       y1="475"
-       x2="417.5"
-       y2="480" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient10"
-       id="linearGradient4"
-       gradientUnits="userSpaceOnUse"
-       x1="417.5"
-       y1="480"
-       x2="417.5"
-       y2="475" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient1"
-       id="linearGradient5"
-       gradientUnits="userSpaceOnUse"
-       x1="417.5"
-       y1="475"
-       x2="417.5"
-       y2="480" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient10"
-       id="linearGradient6"
-       gradientUnits="userSpaceOnUse"
-       x1="417.5"
-       y1="480"
-       x2="417.5"
-       y2="475" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient1"
-       id="linearGradient7"
-       gradientUnits="userSpaceOnUse"
-       x1="417.5"
-       y1="475"
-       x2="417.5"
-       y2="480" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient10"
-       id="linearGradient9"
-       gradientUnits="userSpaceOnUse"
-       x1="417.5"
-       y1="480"
-       x2="417.5"
-       y2="475" />
+    <style id="current-color-scheme" type="text/css" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient1" id="linearGradient8" x1="417.5" y1="475" x2="417.5" y2="480" gradientUnits="userSpaceOnUse" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient10" id="linearGradient11" x1="417.5" y1="480" x2="417.5" y2="475" gradientUnits="userSpaceOnUse" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient1" id="linearGradient3" gradientUnits="userSpaceOnUse" x1="417.5" y1="475" x2="417.5" y2="480" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient10" id="linearGradient4" gradientUnits="userSpaceOnUse" x1="417.5" y1="480" x2="417.5" y2="475" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient1" id="linearGradient5" gradientUnits="userSpaceOnUse" x1="417.5" y1="475" x2="417.5" y2="480" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient10" id="linearGradient6" gradientUnits="userSpaceOnUse" x1="417.5" y1="480" x2="417.5" y2="475" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient1" id="linearGradient7" gradientUnits="userSpaceOnUse" x1="417.5" y1="475" x2="417.5" y2="480" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient10" id="linearGradient9" gradientUnits="userSpaceOnUse" x1="417.5" y1="480" x2="417.5" y2="475" />
   </defs>
-  <defs
-     id="defs17785">
-    <linearGradient
-       inkscape:collect="always"
-       id="linearGradient16">
-      <stop
-         style="stop-color:#ffffff;stop-opacity:0.15"
-         offset="0"
-         id="stop15" />
-      <stop
-         style="stop-color:#000000;stop-opacity:0.18"
-         offset="1"
-         id="stop16" />
+  <defs id="defs17785">
+    <linearGradient inkscape:collect="always" id="linearGradient16">
+      <stop style="stop-color:#ffffff;stop-opacity:0.15" offset="0" id="stop15" />
+      <stop style="stop-color:#000000;stop-opacity:0.18" offset="1" id="stop16" />
     </linearGradient>
-    <linearGradient
-       inkscape:collect="always"
-       id="linearGradient2">
-      <stop
-         style="stop-color:#ffffff;stop-opacity:0.15"
-         offset="0"
-         id="stop1" />
-      <stop
-         style="stop-color:#000000;stop-opacity:0.18"
-         offset="1"
-         id="stop2" />
+    <linearGradient inkscape:collect="always" id="linearGradient2">
+      <stop style="stop-color:#ffffff;stop-opacity:0.15" offset="0" id="stop1" />
+      <stop style="stop-color:#000000;stop-opacity:0.18" offset="1" id="stop2" />
     </linearGradient>
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient2"
-       id="linearGradient1048"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="rotate(180,342.5,557.5)"
-       x1="270"
-       y1="617.00006"
-       x2="265"
-       y2="617.00006" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient2"
-       id="linearGradient1050"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="translate(170.00001,-140.00001)"
-       x1="265"
-       y1="618"
-       x2="270"
-       y2="618" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient16"
-       id="linearGradient3744"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="rotate(180,342.5,557.5)"
-       x1="270"
-       y1="620"
-       x2="265"
-       y2="615" />
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient16"
-       id="linearGradient3746"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="translate(170.00001,-140.00001)"
-       x1="265"
-       y1="615"
-       x2="270"
-       y2="620" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient2" id="linearGradient1048" gradientUnits="userSpaceOnUse" gradientTransform="rotate(180,342.5,557.5)" x1="270" y1="617.00006" x2="265" y2="617.00006" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient2" id="linearGradient1050" gradientUnits="userSpaceOnUse" gradientTransform="translate(170.00001,-140.00001)" x1="265" y1="618" x2="270" y2="618" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient16" id="linearGradient3744" gradientUnits="userSpaceOnUse" gradientTransform="rotate(180,342.5,557.5)" x1="270" y1="620" x2="265" y2="615" />
+    <linearGradient inkscape:collect="always" xlink:href="#linearGradient16" id="linearGradient3746" gradientUnits="userSpaceOnUse" gradientTransform="translate(170.00001,-140.00001)" x1="265" y1="615" x2="270" y2="620" />
   </defs>
-  <g
-     inkscape:label="Layer 1"
-     inkscape:groupmode="layer"
-     id="layer1"
-     transform="translate(-413,-473)">
-    <rect
-       class="ColorScheme-Text"
-       style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round;opacity:0.2"
-       id="normal-center"
-       width="15"
-       height="15"
-       x="420"
-       y="480" />
-    <g
-       id="normal-topleft">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect3596"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round;opacity:0.2"
-         id="path8948"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-      <path
-         id="path1"
-         style="fill:url(#linearGradient8);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round;opacity:0.2"
-         d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
+  <g inkscape:label="Layer 1" inkscape:groupmode="layer" id="layer1" transform="translate(-413,-473)">
+    <g id="group-expander-bottom">
+      <rect style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round" id="rect5649" width="15" height="15" x="505" y="515" />
+      <circle style="opacity:0.9;fill:#ffffff;fill-opacity:1;stroke-width:1.99999;stroke-linecap:round" id="path6384" cx="512.5" cy="520.5" r="5.5" />
     </g>
-    <g
-       id="normal-top"
-       transform="matrix(6.12323e-17 1 -1 6.12323e-17 915 60)">
-      <rect
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round;opacity:0.2"
-         id="rect3376"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3380"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round;opacity:0.2"
-         id="rect1"
-         width="15"
-         height="1"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-    </g>
-    <rect
-       class="ColorScheme-NeutralText"
-       style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-       id="attention-center"
-       width="15"
-       height="15"
-       x="420"
-       y="515" />
-    <g
-       id="attention-topright"
-       transform="translate(0,35)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect984"
-         width="7"
-         height="7"
-         x="435"
-         y="473" />
-      <path
-         class="ColorScheme-NeutralText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path986"
-         sodipodi:type="arc"
-         sodipodi:cx="435"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m 440,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(1,-1)" />
-      <path
-         id="path988"
-         style="fill:url(#linearGradient1050);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 435.00001,474.99999 v 1 a 4,4 0 0 1 4,4 h 1 a 5,5 0 0 0 -5,-5 z" />
-    </g>
-    <g
-       id="attention-topleft"
-       transform="translate(0,35)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect992"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-NeutralText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path994"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1)" />
-      <path
-         id="path996"
-         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
-    </g>
-    <g
-       id="attention-bottomleft"
-       transform="translate(0,35)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect1000"
-         width="7"
-         height="7"
-         x="413"
-         y="495" />
-      <path
-         class="ColorScheme-NeutralText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path1002"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="495"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,495 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1,1)" />
-      <path
-         id="path1004"
-         style="fill:url(#linearGradient1048);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420,500 v -1 a 4,4 0 0 1 -4,-4 h -1 a 5,5 0 0 0 5,5 z" />
-    </g>
-    <g
-       id="attention-bottomright"
-       transform="translate(0,35)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect1008"
-         width="7"
-         height="7"
-         x="435"
-         y="495" />
-      <path
-         class="ColorScheme-NeutralText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path1010"
-         sodipodi:type="arc"
-         sodipodi:cx="435"
-         sodipodi:cy="495"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m 440,495 a 5,5 0 0 1 -5,5 v -5 z" />
-      <path
-         id="path1012"
-         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 435.00001,500 v -1 a 4,4 0 0 0 4,-4 h 1 a 5,5 0 0 1 -5,5 z" />
-    </g>
-    <g
-       id="attention-right"
-       transform="translate(0,35)">
-      <rect
-         class="ColorScheme-NeutralText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect1016"
-         width="15"
-         height="5"
-         x="480"
-         y="-440"
-         transform="rotate(90)" />
-      <rect
-         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect1018"
-         width="15"
-         height="1"
-         x="480"
-         y="-440"
-         transform="rotate(90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect1020"
-         width="15"
-         height="2"
-         x="480"
-         y="-442"
-         transform="rotate(90)" />
-    </g>
-    <g
-       id="attention-left"
-       transform="translate(0,35)">
-      <rect
-         class="ColorScheme-NeutralText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect1024"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect1026"
-         width="15"
-         height="1"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect1028"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="attention-top"
-       transform="rotate(90,410,505)">
-      <rect
-         class="ColorScheme-NeutralText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect1032"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect1034"
-         width="15"
-         height="1"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect1036"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="attention-bottom"
-       transform="rotate(90,410,505)">
-      <rect
-         class="ColorScheme-NeutralText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect1040"
-         width="15"
-         height="5"
-         x="480"
-         y="-440"
-         transform="rotate(90)" />
-      <rect
-         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect1042"
-         width="15"
-         height="1"
-         x="480"
-         y="-440"
-         transform="rotate(90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect1044"
-         width="15"
-         height="2"
-         x="480"
-         y="-442"
-         transform="rotate(90)" />
-    </g>
-    <rect
-       class="ColorScheme-PositiveText"
-       style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-       id="progress-center"
-       width="15"
-       height="15"
-       x="460"
-       y="515" />
-    <g
-       id="progress-topright"
-       transform="translate(40,35)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect3680"
-         width="7"
-         height="7"
-         x="435"
-         y="473" />
-      <path
-         class="ColorScheme-PositiveText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path3682"
-         sodipodi:type="arc"
-         sodipodi:cx="435"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m 440,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(1,-1)" />
-      <path
-         id="path3684"
-         style="fill:url(#linearGradient3746);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 435.00001,474.99999 v 1 a 4,4 0 0 1 4,4 h 1 a 5,5 0 0 0 -5,-5 z" />
-    </g>
-    <g
-       id="progress-topleft"
-       transform="translate(40,35)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect3688"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-PositiveText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path3690"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1)" />
-      <path
-         id="path3692"
-         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
-    </g>
-    <g
-       id="progress-bottomleft"
-       transform="translate(40,35)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect3696"
-         width="7"
-         height="7"
-         x="413"
-         y="495" />
-      <path
-         class="ColorScheme-PositiveText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path3698"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="495"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,495 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1,1)" />
-      <path
-         id="path3700"
-         style="fill:url(#linearGradient3744);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420,500 v -1 a 4,4 0 0 1 -4,-4 h -1 a 5,5 0 0 0 5,5 z" />
-    </g>
-    <g
-       id="progress-bottomright"
-       transform="translate(40,35)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect3704"
-         width="7"
-         height="7"
-         x="435"
-         y="495" />
-      <path
-         class="ColorScheme-PositiveText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path3706"
-         sodipodi:type="arc"
-         sodipodi:cx="435"
-         sodipodi:cy="495"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m 440,495 a 5,5 0 0 1 -5,5 v -5 z" />
-      <path
-         id="path3708"
-         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 435.00001,500 v -1 a 4,4 0 0 0 4,-4 h 1 a 5,5 0 0 1 -5,5 z" />
-    </g>
-    <g
-       id="progress-right"
-       transform="translate(40,35)">
-      <rect
-         class="ColorScheme-PositiveText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3712"
-         width="15"
-         height="5"
-         x="480"
-         y="-440"
-         transform="rotate(90)" />
-      <rect
-         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect3714"
-         width="15"
-         height="1"
-         x="480"
-         y="-440"
-         transform="rotate(90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3716"
-         width="15"
-         height="2"
-         x="480"
-         y="-442"
-         transform="rotate(90)" />
-    </g>
-    <g
-       id="progress-left"
-       transform="translate(40,35)">
-      <rect
-         class="ColorScheme-PositiveText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3720"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect3722"
-         width="15"
-         height="1"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3724"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="progress-top"
-       transform="rotate(90,430,525)">
-      <rect
-         class="ColorScheme-PositiveText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3728"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:#ffffff;fill-opacity:0.15;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect3730"
-         width="15"
-         height="1"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3732"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="progress-bottom"
-       transform="rotate(90,430,525)">
-      <rect
-         class="ColorScheme-PositiveText"
-         style="opacity:0.35;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3736"
-         width="15"
-         height="5"
-         x="480"
-         y="-440"
-         transform="rotate(90)" />
-      <rect
-         style="fill:#000000;fill-opacity:0.18;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect3738"
-         width="15"
-         height="1"
-         x="480"
-         y="-440"
-         transform="rotate(90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3740"
-         width="15"
-         height="2"
-         x="480"
-         y="-442"
-         transform="rotate(90)" />
-    </g>
-    <g
-       id="group-expander-bottom">
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect5649"
-         width="15"
-         height="15"
-         x="505"
-         y="515" />
-      <circle
-         style="opacity:0.9;fill:#ffffff;fill-opacity:1;stroke-width:1.99999;stroke-linecap:round"
-         id="path6384"
-         cx="512.5"
-         cy="520.5"
-         r="5.5" />
-    </g>
-    <rect
-       style="opacity:0.9;fill:#00ff57;fill-opacity:1;stroke:none;stroke-width:3.02374;stroke-linecap:round"
-       id="hint-stretch-borders"
-       width="4"
-       height="4.000051"
-       x="534"
-       y="518.99994"
-       rx="0.1159813"
-       ry="0.098932058" />
-    <g
-       id="normal-bottomleft"
-       transform="matrix(1 0 0 -1 -1e-05 975)"
-       style="opacity:0.2">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect2"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path2"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-    </g>
-    <g
-       id="normal-bottom"
-       transform="matrix(0 -1 -1 0 915 915)"
-       style="opacity:0.2">
-      <rect
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect4"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect6"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="normal-topright"
-       transform="matrix(6.12323e-17 1 -1 6.12323e-17 915 59.9999)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect32"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round;opacity:0.2"
-         id="path32"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-      <path
-         id="path34"
-         style="opacity:0.2;fill:url(#linearGradient11);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
-    </g>
-    <g
-       id="normal-right"
-       transform="matrix(-1 1.22465e-16 -1.22465e-16 -1 855 975)"
-       style="opacity:0.2">
-      <rect
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect34"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect36"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="normal-bottomright"
-       transform="matrix(-1 1.22465e-16 -1.22465e-16 -1 855 975)"
-       style="opacity:0.2">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect38"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path38"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-    </g>
-    <g
-       id="normal-left"
-       transform="matrix(1 0 0 -1 0 975)"
-       style="opacity:0.2">
-      <rect
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect43"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect45"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <rect
-       class="ColorScheme-Highlight"
-       style="opacity:0.3;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-       id="hover-center"
-       width="15"
-       height="15"
-       x="536"
-       y="480.00003" />
-    <g
-       id="hover-topleft"
-       transform="translate(115.99999,1.9962898e-5)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect3596-9"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Highlight"
-         style="opacity:0.3;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path8948-1"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1)" />
-      <path
-         id="path1-2"
-         style="opacity:0.2;fill:url(#linearGradient3);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
-    </g>
-    <g
-       id="hover-top"
-       transform="rotate(90,485.49997,545.50002)">
-      <rect
-         class="ColorScheme-Highlight"
-         style="opacity:0.3;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3376-0"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3380-9"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-      <rect
-         style="opacity:0.2;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect1-3"
-         width="15"
-         height="1"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="hover-bottomleft"
-       transform="matrix(1,0,0,-1,115.99999,975.00006)"
-       style="opacity:0.3">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect2-0"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Highlight"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path2-6"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1)" />
-    </g>
-    <g
-       id="hover-bottom"
-       transform="matrix(0,-1,-1,0,1031,915.00006)"
-       style="opacity:0.3">
-      <rect
-         class="ColorScheme-Highlight"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect4-6"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect6-1"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="hover-topright"
-       transform="rotate(90,485.50002,545.49997)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect32-7"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Highlight"
-         style="opacity:0.3;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path32-9"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1)" />
-      <path
-         id="path34-2"
-         style="opacity:0.2;fill:url(#linearGradient4);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
-    </g>
-    <g
-       id="hover-right"
-       transform="rotate(180,485.5,487.50003)"
-       style="opacity:0.3">
-      <rect
-         class="ColorScheme-Highlight"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect34-2"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect36-3"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="hover-bottomright"
-       transform="rotate(180,485.5,487.50003)"
-       style="opacity:0.3">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect38-5"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Highlight"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path38-9"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1)" />
-    </g>
-    <g
-       id="hover-left"
-       transform="matrix(1,0,0,-1,115.99999,975.00006)"
-       style="opacity:0.3">
-      <rect
-         class="ColorScheme-Highlight"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect43-2"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect45-8"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <rect
-       class="ColorScheme-Text"
-       style="opacity:0.1;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-       id="minimized-center"
-       width="15"
-       height="15"
-       x="495"
-       y="479.99997" />
-    <g
-       id="minimized-topleft"
-       transform="translate(75, -3.91914e-05)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect3596-1"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Text"
-         style="opacity:0.1;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path8948-9"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-      <path
-         id="path1-4"
-         style="opacity:0.2;fill:url(#linearGradient5);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
-    </g>
-    <g
-       id="minimized-top"
-       transform="matrix(6.12323e-17 1 -1 6.12323e-17 990 60)">
-      <rect
-         class="ColorScheme-Text"
-         style="opacity:0.1;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3376-8"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3380-4"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-      <rect
-         style="opacity:0.2;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect1-5"
-         width="15"
-         height="1"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="minimized-bottomleft"
-       transform="matrix(1 0 0 -1 75 975)"
-       style="opacity:0.1">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect2-3"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path2-61"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-    </g>
-    <g
-       id="minimized-bottom"
-       transform="matrix(0 -1 -1 0 990 915)"
-       style="opacity:0.1">
-      <rect
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect4-63"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect6-2"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="minimized-topright"
-       transform="matrix(6.12323e-17 1 -1 6.12323e-17 990 59.9999)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect32-6"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Text"
-         style="opacity:0.1;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path32-1"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-      <path
-         id="path34-5"
-         style="opacity:0.2;fill:url(#linearGradient6);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
-    </g>
-    <g
-       id="minimized-right"
-       transform="matrix(-1 1.22465e-16 -1.22465e-16 -1 930 975)"
-       style="opacity:0.1">
-      <rect
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect34-4"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect36-7"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="minimized-bottomright"
-       transform="matrix(-1 1.22465e-16 -1.22465e-16 -1 930 975)"
-       style="opacity:0.1">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect38-56"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path38-93"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-    </g>
-    <g
-       id="minimized-left"
-       transform="matrix(1 0 0 -1 75 975)"
-       style="opacity:0.1">
-      <rect
-         class="ColorScheme-Text"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect43-4"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect45-5"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <rect
-       class="ColorScheme-Highlight"
-       style="opacity:0.4;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-       id="focus-center"
-       width="15"
-       height="15"
-       x="457.5"
-       y="479.99997" />
-    <g
-       id="focus-topleft"
-       transform="translate(37.5, -3.83633e-05)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect3596-7"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Highlight"
-         style="opacity:0.4;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path8948-8"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-      <path
-         id="path1-6"
-         style="opacity:0.2;fill:url(#linearGradient7);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
-    </g>
-    <g
-       id="focus-top"
-       transform="matrix(6.12323e-17 1 -1 6.12323e-17 952.5 60)">
-      <rect
-         class="ColorScheme-Highlight"
-         style="opacity:0.4;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3376-84"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect3380-3"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-      <rect
-         style="opacity:0.2;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.499998;stroke-linecap:round"
-         id="rect1-1"
-         width="15"
-         height="1"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="focus-bottomleft"
-       transform="matrix(1 0 0 -1 37.5 975)"
-       style="opacity:0.4">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect2-9"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Highlight"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path2-2"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-    </g>
-    <g
-       id="focus-bottom"
-       transform="matrix(0 -1 -1 0 952.5 915)"
-       style="opacity:0.4">
-      <rect
-         class="ColorScheme-Highlight"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect4-68"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect6-9"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="focus-topright"
-       transform="matrix(6.12323e-17 1 -1 6.12323e-17 952.5 59.9999)">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect32-66"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Highlight"
-         style="opacity:0.4;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path32-4"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-      <path
-         id="path34-9"
-         style="opacity:0.2;fill:url(#linearGradient9);fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         d="m 420.00001,474.99999 v 1 a 4,4 0 0 0 -4,4 h -1 a 5,5 0 0 1 5,-5 z" />
-    </g>
-    <g
-       id="focus-right"
-       transform="matrix(-1 1.22465e-16 -1.22465e-16 -1 892.5 975)"
-       style="opacity:0.4">
-      <rect
-         class="ColorScheme-Highlight"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect34-0"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect36-4"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <g
-       id="focus-bottomright"
-       transform="matrix(-1 1.22465e-16 -1.22465e-16 -1 892.5 975)"
-       style="opacity:0.4">
-      <rect
-         style="opacity:0.85;fill:none;stroke-width:2;stroke-linecap:round"
-         id="rect38-7"
-         width="7"
-         height="7"
-         x="413"
-         y="473" />
-      <path
-         class="ColorScheme-Highlight"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.500001;stroke-linecap:round"
-         id="path38-1"
-         sodipodi:type="arc"
-         sodipodi:cx="-420"
-         sodipodi:cy="-480"
-         sodipodi:rx="5"
-         sodipodi:ry="5"
-         sodipodi:start="0"
-         sodipodi:end="1.5707963"
-         sodipodi:arc-type="slice"
-         d="m -415,-480 a 5,5 0 0 1 -5,5 v -5 z"
-         transform="scale(-1, -1)" />
-    </g>
-    <g
-       id="focus-left"
-       transform="matrix(1 0 0 -1 37.5 975)"
-       style="opacity:0.4">
-      <rect
-         class="ColorScheme-Highlight"
-         style="fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect43-27"
-         width="15"
-         height="5"
-         x="-495"
-         y="415"
-         transform="rotate(-90)" />
-      <rect
-         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-linecap:round"
-         id="rect45-2"
-         width="15"
-         height="2"
-         x="-495"
-         y="413"
-         transform="rotate(-90)" />
-    </g>
-    <rect
-       id="normal-hint-top-margin"
-       x="534"
-       y="514.99994"
-       width="4"
-       height="4"
-       fill="#ff00ff" />
-    <rect
-       id="normal-hint-bottom-margin"
-       x="530"
-       y="518.99994"
-       width="4"
-       height="4"
-       fill="#ff00ff" />
-    <rect
-       id="normal-hint-right-margin"
-       x="538"
-       y="518.99994"
-       width="4"
-       height="4"
-       fill="#ff00ff" />
-    <rect
-       id="normal-hint-left-margin"
-       x="534"
-       y="522.99994"
-       width="4"
-       height="4"
-       fill="#ff00ff" />
+    <rect style="opacity:0.9;fill:#00ff57;fill-opacity:1;stroke:none;stroke-width:3.02374;stroke-linecap:round" id="hint-stretch-borders" width="4" height="4.000051" x="534" y="518.99994" rx="0.1159813" ry="0.098932058" />
+    <rect id="normal-hint-top-margin" x="534" y="514.99994" width="4" height="4" fill="#ff00ff" />
+    <rect id="normal-hint-bottom-margin" x="530" y="518.99994" width="4" height="4" fill="#ff00ff" />
+    <rect id="normal-hint-right-margin" x="538" y="518.99994" width="4" height="4" fill="#ff00ff" />
+    <rect id="normal-hint-left-margin" x="534" y="522.99994" width="4" height="4" fill="#ff00ff" />
   </g>
+<g xmlns="http://www.w3.org/2000/svg"><g id="focus-topleft"><rect x="10" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M12 116 a14 14 0 0 1 14 -14 v14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M12 116 a14 14 0 0 1 14 -14 v1 a13 13 0 0 0 -13 13 Z"/></g>
+<g id="focus-top"><rect x="26" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M26 102 h16 v14 h-16 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M26 102 h16 v1 h-16 Z"/></g>
+<g id="focus-topright"><rect x="42" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M42 102 a14 14 0 0 1 14 14 h-14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M42 102 a14 14 0 0 1 14 14 h-1 a13 13 0 0 0 -13 -13 Z"/></g>
+<g id="focus-left"><rect x="10" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M12 116 h14 v16 h-14 Z"/></g>
+<g id="focus-center"><rect x="26" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M26 116 h16 v16 h-16 Z"/></g>
+<g id="focus-right"><rect x="42" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M42 116 h14 v16 h-14 Z"/></g>
+<g id="focus-bottomleft"><rect x="10" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M12 132 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="focus-bottom"><rect x="26" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M26 132 h16 v14 h-16 Z"/></g>
+<g id="focus-bottomright"><rect x="42" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M42 132 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="progress-topleft"><rect x="78" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M80 116 a14 14 0 0 1 14 -14 v14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M80 116 a14 14 0 0 1 14 -14 v1 a13 13 0 0 0 -13 13 Z"/></g>
+<g id="progress-top"><rect x="94" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M94 102 h16 v14 h-16 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M94 102 h16 v1 h-16 Z"/></g>
+<g id="progress-topright"><rect x="110" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M110 102 a14 14 0 0 1 14 14 h-14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M110 102 a14 14 0 0 1 14 14 h-1 a13 13 0 0 0 -13 -13 Z"/></g>
+<g id="progress-left"><rect x="78" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M80 116 h14 v16 h-14 Z"/></g>
+<g id="progress-center"><rect x="94" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M94 116 h16 v16 h-16 Z"/></g>
+<g id="progress-right"><rect x="110" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M110 116 h14 v16 h-14 Z"/></g>
+<g id="progress-bottomleft"><rect x="78" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M80 132 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="progress-bottom"><rect x="94" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M94 132 h16 v14 h-16 Z"/></g>
+<g id="progress-bottomright"><rect x="110" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M110 132 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="launcher-hover-topleft"><rect x="146" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M148 116 a14 14 0 0 1 14 -14 v14 Z"/></g>
+<g id="launcher-hover-top"><rect x="162" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M162 102 h16 v14 h-16 Z"/></g>
+<g id="launcher-hover-topright"><rect x="178" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M178 102 a14 14 0 0 1 14 14 h-14 Z"/></g>
+<g id="launcher-hover-left"><rect x="146" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M148 116 h14 v16 h-14 Z"/></g>
+<g id="launcher-hover-center"><rect x="162" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M162 116 h16 v16 h-16 Z"/></g>
+<g id="launcher-hover-right"><rect x="178" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M178 116 h14 v16 h-14 Z"/></g>
+<g id="launcher-hover-bottomleft"><rect x="146" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M148 132 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="launcher-hover-bottom"><rect x="162" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M162 132 h16 v14 h-16 Z"/></g>
+<g id="launcher-hover-bottomright"><rect x="178" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M178 132 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="normal-topleft"><rect x="214" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="normal-top"><rect x="230" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="normal-topright"><rect x="246" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="normal-left"><rect x="214" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="normal-center"><rect x="230" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="normal-right"><rect x="246" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="normal-bottomleft"><rect x="214" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M230 141.5 v4.5 h-9.75 a2.25 2.25 0 0 1 0 -4.5 Z"/></g>
+<g id="normal-bottom"><rect x="230" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M230 141.5 h16 v4.5 h-16 Z"/></g>
+<g id="normal-bottomright"><rect x="246" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M246 141.5 h9.75 a2.25 2.25 0 0 1 0 4.5 h-9.75 Z"/></g>
+<g id="minimized-topleft"><rect x="282" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="minimized-top"><rect x="298" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="minimized-topright"><rect x="314" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="minimized-left"><rect x="282" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="minimized-center"><rect x="298" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="minimized-right"><rect x="314" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="minimized-bottomleft"><rect x="282" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M298 141.5 v4.5 h-9.75 a2.25 2.25 0 0 1 0 -4.5 Z"/></g>
+<g id="minimized-bottom"><rect x="298" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M298 141.5 h16 v4.5 h-16 Z"/></g>
+<g id="minimized-bottomright"><rect x="314" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M314 141.5 h9.75 a2.25 2.25 0 0 1 0 4.5 h-9.75 Z"/></g>
+<g id="attention-topleft"><rect x="350" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="attention-top"><rect x="366" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="attention-topright"><rect x="382" y="100" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="attention-left"><rect x="350" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="attention-center"><rect x="366" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="attention-right"><rect x="382" y="116" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="attention-bottomleft"><rect x="350" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M366 141.5 v4.5 h-9.75 a2.25 2.25 0 0 1 0 -4.5 Z"/></g>
+<g id="attention-bottom"><rect x="366" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M366 141.5 h16 v4.5 h-16 Z"/></g>
+<g id="attention-bottomright"><rect x="382" y="132" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M382 141.5 h9.75 a2.25 2.25 0 0 1 0 4.5 h-9.75 Z"/></g>
+<g id="hover-topleft"><rect x="10" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M12 170 a14 14 0 0 1 14 -14 v14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M12 170 a14 14 0 0 1 14 -14 v2.5 a11.5 11.5 0 0 0 -11.5 11.5 Z"/></g>
+<g id="hover-top"><rect x="26" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M26 156 h16 v14 h-16 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M26 156 h16 v2.5 h-16 Z"/></g>
+<g id="hover-topright"><rect x="42" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M42 156 a14 14 0 0 1 14 14 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M42 156 a14 14 0 0 1 14 14 h-2.5 a11.5 11.5 0 0 0 -11.5 -11.5 Z"/></g>
+<g id="hover-left"><rect x="10" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M12 170 h14 v16 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M12 170 h2.5 v16 h-2.5 Z"/></g>
+<g id="hover-center"><rect x="26" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M26 170 h16 v16 h-16 Z"/></g>
+<g id="hover-right"><rect x="42" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M42 170 h14 v16 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M53.5 170 h2.5 v16 h-2.5 Z"/></g>
+<g id="hover-bottomleft"><rect x="10" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M12 186 h14 v14 a14 14 0 0 1 -14 -14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M26 200 a14 14 0 0 1 -14 -14 h2.5 a11.5 11.5 0 0 0 11.5 11.5 Z"/></g>
+<g id="hover-bottom"><rect x="26" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M26 186 h16 v14 h-16 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M26 197.5 h16 v2.5 h-16 Z"/></g>
+<g id="hover-bottomright"><rect x="42" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M42 186 h14 a14 14 0 0 1 -14 14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M56 186 a14 14 0 0 1 -14 14 v-2.5 a11.5 11.5 0 0 0 11.5 -11.5 Z"/></g>
+<g id="south-normal-topleft"><rect x="78" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-normal-top"><rect x="94" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-normal-topright"><rect x="110" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-normal-left"><rect x="78" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-normal-center"><rect x="94" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-normal-right"><rect x="110" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-normal-bottomleft"><rect x="78" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M94 195.5 v4.5 h-9.75 a2.25 2.25 0 0 1 0 -4.5 Z"/></g>
+<g id="south-normal-bottom"><rect x="94" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M94 195.5 h16 v4.5 h-16 Z"/></g>
+<g id="south-normal-bottomright"><rect x="110" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M110 195.5 h9.75 a2.25 2.25 0 0 1 0 4.5 h-9.75 Z"/></g>
+<g id="south-minimized-topleft"><rect x="146" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-minimized-top"><rect x="162" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-minimized-topright"><rect x="178" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-minimized-left"><rect x="146" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-minimized-center"><rect x="162" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-minimized-right"><rect x="178" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-minimized-bottomleft"><rect x="146" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M162 195.5 v4.5 h-9.75 a2.25 2.25 0 0 1 0 -4.5 Z"/></g>
+<g id="south-minimized-bottom"><rect x="162" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M162 195.5 h16 v4.5 h-16 Z"/></g>
+<g id="south-minimized-bottomright"><rect x="178" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M178 195.5 h9.75 a2.25 2.25 0 0 1 0 4.5 h-9.75 Z"/></g>
+<g id="south-attention-topleft"><rect x="214" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-attention-top"><rect x="230" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-attention-topright"><rect x="246" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-attention-left"><rect x="214" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-attention-center"><rect x="230" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-attention-right"><rect x="246" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="south-attention-bottomleft"><rect x="214" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M230 195.5 v4.5 h-9.75 a2.25 2.25 0 0 1 0 -4.5 Z"/></g>
+<g id="south-attention-bottom"><rect x="230" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M230 195.5 h16 v4.5 h-16 Z"/></g>
+<g id="south-attention-bottomright"><rect x="246" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M246 195.5 h9.75 a2.25 2.25 0 0 1 0 4.5 h-9.75 Z"/></g>
+<g id="south-hover-topleft"><rect x="282" y="154" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M290 170 a14 14 0 0 1 14 -14 v14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M290 170 a14 14 0 0 1 14 -14 v2.5 a11.5 11.5 0 0 0 -11.5 11.5 Z"/></g>
+<g id="south-hover-top"><rect x="304" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M304 156 h16 v14 h-16 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M304 156 h16 v2.5 h-16 Z"/></g>
+<g id="south-hover-topright"><rect x="320" y="154" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M320 156 a14 14 0 0 1 14 14 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M320 156 a14 14 0 0 1 14 14 h-2.5 a11.5 11.5 0 0 0 -11.5 -11.5 Z"/></g>
+<g id="south-hover-left"><rect x="282" y="170" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M290 170 h14 v16 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M290 170 h2.5 v16 h-2.5 Z"/></g>
+<g id="south-hover-center"><rect x="304" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M304 170 h16 v16 h-16 Z"/></g>
+<g id="south-hover-right"><rect x="320" y="170" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M320 170 h14 v16 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M331.5 170 h2.5 v16 h-2.5 Z"/></g>
+<g id="south-hover-bottomleft"><rect x="282" y="186" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M290 186 h14 v14 a14 14 0 0 1 -14 -14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M304 200 a14 14 0 0 1 -14 -14 h2.5 a11.5 11.5 0 0 0 11.5 11.5 Z"/></g>
+<g id="south-hover-bottom"><rect x="304" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M304 186 h16 v14 h-16 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M304 197.5 h16 v2.5 h-16 Z"/></g>
+<g id="south-hover-bottomright"><rect x="320" y="186" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M320 186 h14 a14 14 0 0 1 -14 14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M334 186 a14 14 0 0 1 -14 14 v-2.5 a11.5 11.5 0 0 0 11.5 -11.5 Z"/></g>
+<g id="north-normal-topleft"><rect x="350" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M366 156 v4.5 h-9.75 a2.25 2.25 0 0 1 0 -4.5 Z"/></g>
+<g id="north-normal-top"><rect x="366" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M366 156 h16 v4.5 h-16 Z"/></g>
+<g id="north-normal-topright"><rect x="382" y="154" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M382 156 h9.75 a2.25 2.25 0 0 1 0 4.5 h-9.75 Z"/></g>
+<g id="north-normal-left"><rect x="350" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-normal-center"><rect x="366" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-normal-right"><rect x="382" y="170" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-normal-bottomleft"><rect x="350" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-normal-bottom"><rect x="366" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-normal-bottomright"><rect x="382" y="186" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-minimized-topleft"><rect x="10" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M26 210 v4.5 h-9.75 a2.25 2.25 0 0 1 0 -4.5 Z"/></g>
+<g id="north-minimized-top"><rect x="26" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M26 210 h16 v4.5 h-16 Z"/></g>
+<g id="north-minimized-topright"><rect x="42" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M42 210 h9.75 a2.25 2.25 0 0 1 0 4.5 h-9.75 Z"/></g>
+<g id="north-minimized-left"><rect x="10" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-minimized-center"><rect x="26" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-minimized-right"><rect x="42" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-minimized-bottomleft"><rect x="10" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-minimized-bottom"><rect x="26" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-minimized-bottomright"><rect x="42" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-attention-topleft"><rect x="78" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M94 210 v4.5 h-9.75 a2.25 2.25 0 0 1 0 -4.5 Z"/></g>
+<g id="north-attention-top"><rect x="94" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M94 210 h16 v4.5 h-16 Z"/></g>
+<g id="north-attention-topright"><rect x="110" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M110 210 h9.75 a2.25 2.25 0 0 1 0 4.5 h-9.75 Z"/></g>
+<g id="north-attention-left"><rect x="78" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-attention-center"><rect x="94" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-attention-right"><rect x="110" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-attention-bottomleft"><rect x="78" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-attention-bottom"><rect x="94" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-attention-bottomright"><rect x="110" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="north-hover-topleft"><rect x="146" y="208" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M154 224 a14 14 0 0 1 14 -14 v14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M154 224 a14 14 0 0 1 14 -14 v2.5 a11.5 11.5 0 0 0 -11.5 11.5 Z"/></g>
+<g id="north-hover-top"><rect x="168" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M168 210 h16 v14 h-16 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M168 210 h16 v2.5 h-16 Z"/></g>
+<g id="north-hover-topright"><rect x="184" y="208" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M184 210 a14 14 0 0 1 14 14 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M184 210 a14 14 0 0 1 14 14 h-2.5 a11.5 11.5 0 0 0 -11.5 -11.5 Z"/></g>
+<g id="north-hover-left"><rect x="146" y="224" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M154 224 h14 v16 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M154 224 h2.5 v16 h-2.5 Z"/></g>
+<g id="north-hover-center"><rect x="168" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M168 224 h16 v16 h-16 Z"/></g>
+<g id="north-hover-right"><rect x="184" y="224" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M184 224 h14 v16 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M195.5 224 h2.5 v16 h-2.5 Z"/></g>
+<g id="north-hover-bottomleft"><rect x="146" y="240" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M154 240 h14 v14 a14 14 0 0 1 -14 -14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M168 254 a14 14 0 0 1 -14 -14 h2.5 a11.5 11.5 0 0 0 11.5 11.5 Z"/></g>
+<g id="north-hover-bottom"><rect x="168" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M168 240 h16 v14 h-16 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M168 251.5 h16 v2.5 h-16 Z"/></g>
+<g id="north-hover-bottomright"><rect x="184" y="240" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M184 240 h14 a14 14 0 0 1 -14 14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M198 240 a14 14 0 0 1 -14 14 v-2.5 a11.5 11.5 0 0 0 11.5 -11.5 Z"/></g>
+<g id="west-normal-topleft"><rect x="214" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M216 224 h4.5 v-9.75 a2.25 2.25 0 0 0 -4.5 0 Z"/></g>
+<g id="west-normal-top"><rect x="230" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-normal-topright"><rect x="246" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-normal-left"><rect x="214" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M216 224 h4.5 v16 h-4.5 Z"/></g>
+<g id="west-normal-center"><rect x="230" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-normal-right"><rect x="246" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-normal-bottomleft"><rect x="214" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M216 240 v9.75 a2.25 2.25 0 0 0 4.5 0 v-9.75 Z"/></g>
+<g id="west-normal-bottom"><rect x="230" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-normal-bottomright"><rect x="246" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-minimized-topleft"><rect x="282" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M284 224 h4.5 v-9.75 a2.25 2.25 0 0 0 -4.5 0 Z"/></g>
+<g id="west-minimized-top"><rect x="298" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-minimized-topright"><rect x="314" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-minimized-left"><rect x="282" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M284 224 h4.5 v16 h-4.5 Z"/></g>
+<g id="west-minimized-center"><rect x="298" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-minimized-right"><rect x="314" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-minimized-bottomleft"><rect x="282" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M284 240 v9.75 a2.25 2.25 0 0 0 4.5 0 v-9.75 Z"/></g>
+<g id="west-minimized-bottom"><rect x="298" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-minimized-bottomright"><rect x="314" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-attention-topleft"><rect x="350" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M352 224 h4.5 v-9.75 a2.25 2.25 0 0 0 -4.5 0 Z"/></g>
+<g id="west-attention-top"><rect x="366" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-attention-topright"><rect x="382" y="208" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-attention-left"><rect x="350" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M352 224 h4.5 v16 h-4.5 Z"/></g>
+<g id="west-attention-center"><rect x="366" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-attention-right"><rect x="382" y="224" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-attention-bottomleft"><rect x="350" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M352 240 v9.75 a2.25 2.25 0 0 0 4.5 0 v-9.75 Z"/></g>
+<g id="west-attention-bottom"><rect x="366" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-attention-bottomright"><rect x="382" y="240" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="west-hover-topleft"><rect x="10" y="262" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M12 281 a14 14 0 0 1 14 -14 v14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M12 281 a14 14 0 0 1 14 -14 v2.5 a11.5 11.5 0 0 0 -11.5 11.5 Z"/></g>
+<g id="west-hover-top"><rect x="26" y="262" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M26 267 h16 v14 h-16 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M26 267 h16 v2.5 h-16 Z"/></g>
+<g id="west-hover-topright"><rect x="42" y="262" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M42 267 a14 14 0 0 1 14 14 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M42 267 a14 14 0 0 1 14 14 h-2.5 a11.5 11.5 0 0 0 -11.5 -11.5 Z"/></g>
+<g id="west-hover-left"><rect x="10" y="281" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M12 281 h14 v16 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M12 281 h2.5 v16 h-2.5 Z"/></g>
+<g id="west-hover-center"><rect x="26" y="281" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M26 281 h16 v16 h-16 Z"/></g>
+<g id="west-hover-right"><rect x="42" y="281" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M42 281 h14 v16 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M53.5 281 h2.5 v16 h-2.5 Z"/></g>
+<g id="west-hover-bottomleft"><rect x="10" y="297" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M12 297 h14 v14 a14 14 0 0 1 -14 -14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M26 311 a14 14 0 0 1 -14 -14 h2.5 a11.5 11.5 0 0 0 11.5 11.5 Z"/></g>
+<g id="west-hover-bottom"><rect x="26" y="297" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M26 297 h16 v14 h-16 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M26 308.5 h16 v2.5 h-16 Z"/></g>
+<g id="west-hover-bottomright"><rect x="42" y="297" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M42 297 h14 a14 14 0 0 1 -14 14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M56 297 a14 14 0 0 1 -14 14 v-2.5 a11.5 11.5 0 0 0 11.5 -11.5 Z"/></g>
+<g id="east-normal-topleft"><rect x="78" y="262" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-normal-top"><rect x="94" y="262" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-normal-topright"><rect x="110" y="262" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M119.5 278 h4.5 v-9.75 a2.25 2.25 0 0 0 -4.5 0 Z"/></g>
+<g id="east-normal-left"><rect x="78" y="278" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-normal-center"><rect x="94" y="278" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-normal-right"><rect x="110" y="278" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M119.5 278 h4.5 v16 h-4.5 Z"/></g>
+<g id="east-normal-bottomleft"><rect x="78" y="294" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-normal-bottom"><rect x="94" y="294" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-normal-bottomright"><rect x="110" y="294" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35" d="M119.5 294 v9.75 a2.25 2.25 0 0 0 4.5 0 v-9.75 Z"/></g>
+<g id="east-minimized-topleft"><rect x="146" y="262" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-minimized-top"><rect x="162" y="262" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-minimized-topright"><rect x="178" y="262" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M187.5 278 h4.5 v-9.75 a2.25 2.25 0 0 0 -4.5 0 Z"/></g>
+<g id="east-minimized-left"><rect x="146" y="278" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-minimized-center"><rect x="162" y="278" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-minimized-right"><rect x="178" y="278" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M187.5 278 h4.5 v16 h-4.5 Z"/></g>
+<g id="east-minimized-bottomleft"><rect x="146" y="294" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-minimized-bottom"><rect x="162" y="294" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-minimized-bottomright"><rect x="178" y="294" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="1" d="M187.5 294 v9.75 a2.25 2.25 0 0 0 4.5 0 v-9.75 Z"/></g>
+<g id="east-attention-topleft"><rect x="214" y="262" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-attention-top"><rect x="230" y="262" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-attention-topright"><rect x="246" y="262" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M255.5 278 h4.5 v-9.75 a2.25 2.25 0 0 0 -4.5 0 Z"/></g>
+<g id="east-attention-left"><rect x="214" y="278" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-attention-center"><rect x="230" y="278" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-attention-right"><rect x="246" y="278" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M255.5 278 h4.5 v16 h-4.5 Z"/></g>
+<g id="east-attention-bottomleft"><rect x="214" y="294" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-attention-bottom"><rect x="230" y="294" width="16" height="16" fill="#000000" fill-opacity="0"/></g>
+<g id="east-attention-bottomright"><rect x="246" y="294" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NegativeText" fill="currentColor" fill-opacity="1" d="M255.5 294 v9.75 a2.25 2.25 0 0 0 4.5 0 v-9.75 Z"/></g>
+<g id="east-hover-topleft"><rect x="282" y="262" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M284 281 a14 14 0 0 1 14 -14 v14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M284 281 a14 14 0 0 1 14 -14 v2.5 a11.5 11.5 0 0 0 -11.5 11.5 Z"/></g>
+<g id="east-hover-top"><rect x="298" y="262" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M298 267 h16 v14 h-16 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M298 267 h16 v2.5 h-16 Z"/></g>
+<g id="east-hover-topright"><rect x="314" y="262" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M314 267 a14 14 0 0 1 14 14 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M314 267 a14 14 0 0 1 14 14 h-2.5 a11.5 11.5 0 0 0 -11.5 -11.5 Z"/></g>
+<g id="east-hover-left"><rect x="282" y="281" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M284 281 h14 v16 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M284 281 h2.5 v16 h-2.5 Z"/></g>
+<g id="east-hover-center"><rect x="298" y="281" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M298 281 h16 v16 h-16 Z"/></g>
+<g id="east-hover-right"><rect x="314" y="281" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M314 281 h14 v16 h-14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M325.5 281 h2.5 v16 h-2.5 Z"/></g>
+<g id="east-hover-bottomleft"><rect x="282" y="297" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M284 297 h14 v14 a14 14 0 0 1 -14 -14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M298 311 a14 14 0 0 1 -14 -14 h2.5 a11.5 11.5 0 0 0 11.5 11.5 Z"/></g>
+<g id="east-hover-bottom"><rect x="298" y="297" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M298 297 h16 v14 h-16 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M298 308.5 h16 v2.5 h-16 Z"/></g>
+<g id="east-hover-bottomright"><rect x="314" y="297" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M314 297 h14 a14 14 0 0 1 -14 14 Z"/><path class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.9" d="M328 297 a14 14 0 0 1 -14 14 v-2.5 a11.5 11.5 0 0 0 11.5 -11.5 Z"/></g>
+<g id="south-focus-topleft"><rect x="350" y="262" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M358 278 a14 14 0 0 1 14 -14 v14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M358 278 a14 14 0 0 1 14 -14 v1 a13 13 0 0 0 -13 13 Z"/></g>
+<g id="south-focus-top"><rect x="372" y="262" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M372 264 h16 v14 h-16 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M372 264 h16 v1 h-16 Z"/></g>
+<g id="south-focus-topright"><rect x="388" y="262" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M388 264 a14 14 0 0 1 14 14 h-14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M388 264 a14 14 0 0 1 14 14 h-1 a13 13 0 0 0 -13 -13 Z"/></g>
+<g id="south-focus-left"><rect x="350" y="278" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M358 278 h14 v16 h-14 Z"/></g>
+<g id="south-focus-center"><rect x="372" y="278" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M372 278 h16 v16 h-16 Z"/></g>
+<g id="south-focus-right"><rect x="388" y="278" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M388 278 h14 v16 h-14 Z"/></g>
+<g id="south-focus-bottomleft"><rect x="350" y="294" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M358 294 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="south-focus-bottom"><rect x="372" y="294" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M372 294 h16 v14 h-16 Z"/></g>
+<g id="south-focus-bottomright"><rect x="388" y="294" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M388 294 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="south-progress-topleft"><rect x="10" y="316" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M18 332 a14 14 0 0 1 14 -14 v14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M18 332 a14 14 0 0 1 14 -14 v1 a13 13 0 0 0 -13 13 Z"/></g>
+<g id="south-progress-top"><rect x="32" y="316" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M32 318 h16 v14 h-16 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M32 318 h16 v1 h-16 Z"/></g>
+<g id="south-progress-topright"><rect x="48" y="316" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M48 318 a14 14 0 0 1 14 14 h-14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M48 318 a14 14 0 0 1 14 14 h-1 a13 13 0 0 0 -13 -13 Z"/></g>
+<g id="south-progress-left"><rect x="10" y="332" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M18 332 h14 v16 h-14 Z"/></g>
+<g id="south-progress-center"><rect x="32" y="332" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M32 332 h16 v16 h-16 Z"/></g>
+<g id="south-progress-right"><rect x="48" y="332" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M48 332 h14 v16 h-14 Z"/></g>
+<g id="south-progress-bottomleft"><rect x="10" y="348" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M18 348 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="south-progress-bottom"><rect x="32" y="348" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M32 348 h16 v14 h-16 Z"/></g>
+<g id="south-progress-bottomright"><rect x="48" y="348" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M48 348 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="south-launcher-hover-topleft"><rect x="78" y="316" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M86 332 a14 14 0 0 1 14 -14 v14 Z"/></g>
+<g id="south-launcher-hover-top"><rect x="100" y="316" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M100 318 h16 v14 h-16 Z"/></g>
+<g id="south-launcher-hover-topright"><rect x="116" y="316" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M116 318 a14 14 0 0 1 14 14 h-14 Z"/></g>
+<g id="south-launcher-hover-left"><rect x="78" y="332" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M86 332 h14 v16 h-14 Z"/></g>
+<g id="south-launcher-hover-center"><rect x="100" y="332" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M100 332 h16 v16 h-16 Z"/></g>
+<g id="south-launcher-hover-right"><rect x="116" y="332" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M116 332 h14 v16 h-14 Z"/></g>
+<g id="south-launcher-hover-bottomleft"><rect x="78" y="348" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M86 348 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="south-launcher-hover-bottom"><rect x="100" y="348" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M100 348 h16 v14 h-16 Z"/></g>
+<g id="south-launcher-hover-bottomright"><rect x="116" y="348" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M116 348 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="north-focus-topleft"><rect x="146" y="316" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M154 332 a14 14 0 0 1 14 -14 v14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M154 332 a14 14 0 0 1 14 -14 v1 a13 13 0 0 0 -13 13 Z"/></g>
+<g id="north-focus-top"><rect x="168" y="316" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M168 318 h16 v14 h-16 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M168 318 h16 v1 h-16 Z"/></g>
+<g id="north-focus-topright"><rect x="184" y="316" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M184 318 a14 14 0 0 1 14 14 h-14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M184 318 a14 14 0 0 1 14 14 h-1 a13 13 0 0 0 -13 -13 Z"/></g>
+<g id="north-focus-left"><rect x="146" y="332" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M154 332 h14 v16 h-14 Z"/></g>
+<g id="north-focus-center"><rect x="168" y="332" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M168 332 h16 v16 h-16 Z"/></g>
+<g id="north-focus-right"><rect x="184" y="332" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M184 332 h14 v16 h-14 Z"/></g>
+<g id="north-focus-bottomleft"><rect x="146" y="348" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M154 348 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="north-focus-bottom"><rect x="168" y="348" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M168 348 h16 v14 h-16 Z"/></g>
+<g id="north-focus-bottomright"><rect x="184" y="348" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M184 348 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="north-progress-topleft"><rect x="214" y="316" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M222 332 a14 14 0 0 1 14 -14 v14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M222 332 a14 14 0 0 1 14 -14 v1 a13 13 0 0 0 -13 13 Z"/></g>
+<g id="north-progress-top"><rect x="236" y="316" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M236 318 h16 v14 h-16 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M236 318 h16 v1 h-16 Z"/></g>
+<g id="north-progress-topright"><rect x="252" y="316" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M252 318 a14 14 0 0 1 14 14 h-14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M252 318 a14 14 0 0 1 14 14 h-1 a13 13 0 0 0 -13 -13 Z"/></g>
+<g id="north-progress-left"><rect x="214" y="332" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M222 332 h14 v16 h-14 Z"/></g>
+<g id="north-progress-center"><rect x="236" y="332" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M236 332 h16 v16 h-16 Z"/></g>
+<g id="north-progress-right"><rect x="252" y="332" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M252 332 h14 v16 h-14 Z"/></g>
+<g id="north-progress-bottomleft"><rect x="214" y="348" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M222 348 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="north-progress-bottom"><rect x="236" y="348" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M236 348 h16 v14 h-16 Z"/></g>
+<g id="north-progress-bottomright"><rect x="252" y="348" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M252 348 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="north-launcher-hover-topleft"><rect x="282" y="316" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M290 332 a14 14 0 0 1 14 -14 v14 Z"/></g>
+<g id="north-launcher-hover-top"><rect x="304" y="316" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M304 318 h16 v14 h-16 Z"/></g>
+<g id="north-launcher-hover-topright"><rect x="320" y="316" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M320 318 a14 14 0 0 1 14 14 h-14 Z"/></g>
+<g id="north-launcher-hover-left"><rect x="282" y="332" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M290 332 h14 v16 h-14 Z"/></g>
+<g id="north-launcher-hover-center"><rect x="304" y="332" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M304 332 h16 v16 h-16 Z"/></g>
+<g id="north-launcher-hover-right"><rect x="320" y="332" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M320 332 h14 v16 h-14 Z"/></g>
+<g id="north-launcher-hover-bottomleft"><rect x="282" y="348" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M290 348 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="north-launcher-hover-bottom"><rect x="304" y="348" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M304 348 h16 v14 h-16 Z"/></g>
+<g id="north-launcher-hover-bottomright"><rect x="320" y="348" width="22" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M320 348 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="west-focus-topleft"><rect x="350" y="316" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M352 335 a14 14 0 0 1 14 -14 v14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M352 335 a14 14 0 0 1 14 -14 v1 a13 13 0 0 0 -13 13 Z"/></g>
+<g id="west-focus-top"><rect x="366" y="316" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M366 321 h16 v14 h-16 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M366 321 h16 v1 h-16 Z"/></g>
+<g id="west-focus-topright"><rect x="382" y="316" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M382 321 a14 14 0 0 1 14 14 h-14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M382 321 a14 14 0 0 1 14 14 h-1 a13 13 0 0 0 -13 -13 Z"/></g>
+<g id="west-focus-left"><rect x="350" y="335" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M352 335 h14 v16 h-14 Z"/></g>
+<g id="west-focus-center"><rect x="366" y="335" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M366 335 h16 v16 h-16 Z"/></g>
+<g id="west-focus-right"><rect x="382" y="335" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M382 335 h14 v16 h-14 Z"/></g>
+<g id="west-focus-bottomleft"><rect x="350" y="351" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M352 351 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="west-focus-bottom"><rect x="366" y="351" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M366 351 h16 v14 h-16 Z"/></g>
+<g id="west-focus-bottomright"><rect x="382" y="351" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M382 351 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="west-progress-topleft"><rect x="10" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M12 389 a14 14 0 0 1 14 -14 v14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M12 389 a14 14 0 0 1 14 -14 v1 a13 13 0 0 0 -13 13 Z"/></g>
+<g id="west-progress-top"><rect x="26" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M26 375 h16 v14 h-16 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M26 375 h16 v1 h-16 Z"/></g>
+<g id="west-progress-topright"><rect x="42" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M42 375 a14 14 0 0 1 14 14 h-14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M42 375 a14 14 0 0 1 14 14 h-1 a13 13 0 0 0 -13 -13 Z"/></g>
+<g id="west-progress-left"><rect x="10" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M12 389 h14 v16 h-14 Z"/></g>
+<g id="west-progress-center"><rect x="26" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M26 389 h16 v16 h-16 Z"/></g>
+<g id="west-progress-right"><rect x="42" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M42 389 h14 v16 h-14 Z"/></g>
+<g id="west-progress-bottomleft"><rect x="10" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M12 405 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="west-progress-bottom"><rect x="26" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M26 405 h16 v14 h-16 Z"/></g>
+<g id="west-progress-bottomright"><rect x="42" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M42 405 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="west-launcher-hover-topleft"><rect x="78" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M80 389 a14 14 0 0 1 14 -14 v14 Z"/></g>
+<g id="west-launcher-hover-top"><rect x="94" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M94 375 h16 v14 h-16 Z"/></g>
+<g id="west-launcher-hover-topright"><rect x="110" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M110 375 a14 14 0 0 1 14 14 h-14 Z"/></g>
+<g id="west-launcher-hover-left"><rect x="78" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M80 389 h14 v16 h-14 Z"/></g>
+<g id="west-launcher-hover-center"><rect x="94" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M94 389 h16 v16 h-16 Z"/></g>
+<g id="west-launcher-hover-right"><rect x="110" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M110 389 h14 v16 h-14 Z"/></g>
+<g id="west-launcher-hover-bottomleft"><rect x="78" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M80 405 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="west-launcher-hover-bottom"><rect x="94" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M94 405 h16 v14 h-16 Z"/></g>
+<g id="west-launcher-hover-bottomright"><rect x="110" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M110 405 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="east-focus-topleft"><rect x="146" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M148 389 a14 14 0 0 1 14 -14 v14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M148 389 a14 14 0 0 1 14 -14 v1 a13 13 0 0 0 -13 13 Z"/></g>
+<g id="east-focus-top"><rect x="162" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M162 375 h16 v14 h-16 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M162 375 h16 v1 h-16 Z"/></g>
+<g id="east-focus-topright"><rect x="178" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M178 375 a14 14 0 0 1 14 14 h-14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M178 375 a14 14 0 0 1 14 14 h-1 a13 13 0 0 0 -13 -13 Z"/></g>
+<g id="east-focus-left"><rect x="146" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M148 389 h14 v16 h-14 Z"/></g>
+<g id="east-focus-center"><rect x="162" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M162 389 h16 v16 h-16 Z"/></g>
+<g id="east-focus-right"><rect x="178" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M178 389 h14 v16 h-14 Z"/></g>
+<g id="east-focus-bottomleft"><rect x="146" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M148 405 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="east-focus-bottom"><rect x="162" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M162 405 h16 v14 h-16 Z"/></g>
+<g id="east-focus-bottomright"><rect x="178" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Highlight" fill="currentColor" fill-opacity="0.4" d="M178 405 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="east-progress-topleft"><rect x="214" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M216 389 a14 14 0 0 1 14 -14 v14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M216 389 a14 14 0 0 1 14 -14 v1 a13 13 0 0 0 -13 13 Z"/></g>
+<g id="east-progress-top"><rect x="230" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M230 375 h16 v14 h-16 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M230 375 h16 v1 h-16 Z"/></g>
+<g id="east-progress-topright"><rect x="246" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M246 375 a14 14 0 0 1 14 14 h-14 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M246 375 a14 14 0 0 1 14 14 h-1 a13 13 0 0 0 -13 -13 Z"/></g>
+<g id="east-progress-left"><rect x="214" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M216 389 h14 v16 h-14 Z"/></g>
+<g id="east-progress-center"><rect x="230" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M230 389 h16 v16 h-16 Z"/></g>
+<g id="east-progress-right"><rect x="246" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M246 389 h14 v16 h-14 Z"/></g>
+<g id="east-progress-bottomleft"><rect x="214" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M216 405 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="east-progress-bottom"><rect x="230" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M230 405 h16 v14 h-16 Z"/></g>
+<g id="east-progress-bottomright"><rect x="246" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.35" d="M246 405 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<g id="east-launcher-hover-topleft"><rect x="282" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M284 389 a14 14 0 0 1 14 -14 v14 Z"/></g>
+<g id="east-launcher-hover-top"><rect x="298" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M298 375 h16 v14 h-16 Z"/></g>
+<g id="east-launcher-hover-topright"><rect x="314" y="370" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M314 375 a14 14 0 0 1 14 14 h-14 Z"/></g>
+<g id="east-launcher-hover-left"><rect x="282" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M284 389 h14 v16 h-14 Z"/></g>
+<g id="east-launcher-hover-center"><rect x="298" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M298 389 h16 v16 h-16 Z"/></g>
+<g id="east-launcher-hover-right"><rect x="314" y="389" width="16" height="16" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M314 389 h14 v16 h-14 Z"/></g>
+<g id="east-launcher-hover-bottomleft"><rect x="282" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M284 405 h14 v14 a14 14 0 0 1 -14 -14 Z"/></g>
+<g id="east-launcher-hover-bottom"><rect x="298" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M298 405 h16 v14 h-16 Z"/></g>
+<g id="east-launcher-hover-bottomright"><rect x="314" y="405" width="16" height="19" fill="#000000" fill-opacity="0"/><path class="ColorScheme-Text" fill="currentColor" fill-opacity="0.28" d="M314 405 h14 a14 14 0 0 1 -14 14 Z"/></g>
+<rect id="south-normal-hint-top-margin" x="10" y="80" width="4" height="5" fill="#ff00ff"/>
+<rect id="south-normal-hint-bottom-margin" x="20" y="80" width="4" height="5" fill="#ff00ff"/>
+<rect id="south-normal-hint-left-margin" x="30" y="80" width="6" height="4" fill="#ff00ff"/>
+<rect id="south-normal-hint-right-margin" x="40" y="80" width="6" height="4" fill="#ff00ff"/>
+<rect id="north-normal-hint-top-margin" x="50" y="80" width="4" height="5" fill="#ff00ff"/>
+<rect id="north-normal-hint-bottom-margin" x="60" y="80" width="4" height="5" fill="#ff00ff"/>
+<rect id="north-normal-hint-left-margin" x="70" y="80" width="6" height="4" fill="#ff00ff"/>
+<rect id="north-normal-hint-right-margin" x="80" y="80" width="6" height="4" fill="#ff00ff"/>
+<rect id="west-normal-hint-top-margin" x="90" y="80" width="4" height="3" fill="#ff00ff"/>
+<rect id="west-normal-hint-bottom-margin" x="100" y="80" width="4" height="3" fill="#ff00ff"/>
+<rect id="west-normal-hint-left-margin" x="110" y="80" width="6" height="4" fill="#ff00ff"/>
+<rect id="west-normal-hint-right-margin" x="120" y="80" width="6" height="4" fill="#ff00ff"/>
+<rect id="east-normal-hint-top-margin" x="130" y="80" width="4" height="3" fill="#ff00ff"/>
+<rect id="east-normal-hint-bottom-margin" x="140" y="80" width="4" height="3" fill="#ff00ff"/>
+<rect id="east-normal-hint-left-margin" x="150" y="80" width="6" height="4" fill="#ff00ff"/>
+<rect id="east-normal-hint-right-margin" x="160" y="80" width="6" height="4" fill="#ff00ff"/></g>
 </svg>
