@@ -2,8 +2,20 @@
     "KPlugin": {
         "Category": "Appearance",
         "Description": "Makes the floating titlebar option in darkly work in newer plasma versions",
+        "Description[de]": "Ermöglicht die Option „Schwebende Titelleiste“ in Darkly in neueren Plasma-Versionen",
+        "Description[fr]": "Permet à l’option de barre de titre flottante de Darkly de fonctionner dans les versions récentes de Plasma",
+        "Description[ja]": "新しい Plasma バージョンで Darkly のフローティングタイトルバーオプションを機能させます",
+        "Description[ko]": "최신 Plasma 버전에서 Darkly의 부동 제목 표시줄 옵션이 작동하도록 합니다",
+        "Description[zh_CN]": "使 Darkly 的浮动标题栏选项在较新的 Plasma 版本中正常工作",
+        "Description[zh_TW]": "讓 Darkly 的浮動標題列選項在較新的 Plasma 版本中正常運作",
         "EnabledByDefault": true,
         "License": "GPL",
-        "Name": "Floating titlebar"
+        "Name": "Floating titlebar",
+        "Name[de]": "Schwebende Titelleiste",
+        "Name[fr]": "Barre de titre flottante",
+        "Name[ja]": "フローティングタイトルバー",
+        "Name[ko]": "부동 제목 표시줄",
+        "Name[zh_CN]": "浮动标题栏",
+        "Name[zh_TW]": "浮動標題列"
     }
 }

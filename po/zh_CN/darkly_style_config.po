@@ -328,3 +328,9 @@ msgstr "Dolphin"
 
 msgid "A&lt Rows:"
 msgstr "交替行(&L)："
+
+msgid "Hide divider lines in translucent Dolphin"
+msgstr "在半透明的 Dolphin 中隐藏分隔线"
+
+msgid "Remove the dark lines between Dolphin's panels and around the file view when they are translucent"
+msgstr "当 Dolphin 的面板和文件视图处于半透明状态时，移除它们之间的深色线条"

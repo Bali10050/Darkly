@@ -50,6 +50,12 @@
         "Description[zh_TW]": "變更視窗裝飾外觀",
         "Icon": "preferences-system-windows",
         "Name": "Darkly: Window Decoration",
+        "Name[de]": "Darkly: Fensterdekoration",
+        "Name[fr]": "Darkly : Décoration de fenêtre",
+        "Name[ja]": "Darkly: ウィンドウ装飾",
+        "Name[ko]": "Darkly: 창 장식",
+        "Name[zh_CN]": "Darkly: 窗口装饰",
+        "Name[zh_TW]": "Darkly: 視窗裝飾",
         "ServiceTypes": [
             "KCModule"
         ]
