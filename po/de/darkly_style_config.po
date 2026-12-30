@@ -328,3 +328,9 @@ msgstr "Dolphin"
 
 msgid "A&lt Rows:"
 msgstr "Alternierende Zeilen(&L):"
+
+msgid "Hide divider lines in translucent Dolphin"
+msgstr "Trennlinien in durchsichtigem Dolphin ausblenden"
+
+msgid "Remove the dark lines between Dolphin's panels and around the file view when they are translucent"
+msgstr "Die dunklen Linien zwischen den Dolphin-Bedienfeldern und um die Dateiansicht entfernen, wenn diese durchsichtig sind"

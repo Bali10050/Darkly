@@ -328,3 +328,9 @@ msgstr "Dolphin"
 
 msgid "A&lt Rows:"
 msgstr "交互の行(&L)："
+
+msgid "Hide divider lines in translucent Dolphin"
+msgstr "半透明の Dolphin の区切り線を非表示にする"
+
+msgid "Remove the dark lines between Dolphin's panels and around the file view when they are translucent"
+msgstr "半透明のとき、Dolphin のパネル間とファイルビューの周囲にある暗い線を削除します"

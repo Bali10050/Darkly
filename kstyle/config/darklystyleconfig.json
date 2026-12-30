@@ -49,6 +49,12 @@
         "Description[zh_TW]": "變更元件外觀",
         "Icon": "preferences-desktop-theme",
         "Name": "Darkly: Widget Style",
+        "Name[de]": "Darkly: Bedienelemente-Stil",
+        "Name[fr]": "Darkly : Style des composants graphiques",
+        "Name[ja]": "Darkly: ウィジェットスタイル",
+        "Name[ko]": "Darkly: 위젯 스타일",
+        "Name[zh_CN]": "Darkly: 窗口部件样式",
+        "Name[zh_TW]": "Darkly: 元件樣式",
         "ServiceTypes": [
             "KCModule"
         ]
