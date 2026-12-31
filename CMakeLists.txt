@@ -142,8 +142,11 @@ function(build_qt6)
             TYPE OPTIONAL
             PURPOSE "Required to use KStyle convenience functionalities in style")
 
+    option(WITH_QQC2_STYLE "Build the style for Qt Quick Controls" ON)
+
     set(DARKLY_HAVE_KSTYLE ${KF6FrameworkIntegration_FOUND})
     set(DARKLY_HAVE_QTQUICK ${Qt6Quick_FOUND})
+    set(DARKLY_HAVE_QQC2_STYLE ${WITH_QQC2_STYLE})
 
 
     add_library(Qt::Core ALIAS Qt6::Core)
@@ -160,7 +163,6 @@ function(build_qt6)
     add_subdirectory(${CMAKE_SOURCE_DIR}/desktoptheme ${CMAKE_BINARY_DIR}/desktoptheme_build)
     #add_subdirectory(misc)
 
-    option(WITH_QQC2_STYLE "Build the style for Qt Quick Controls" ON)
     if(WITH_QQC2_STYLE)
         add_subdirectory(qqc2)
     endif()

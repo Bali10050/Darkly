@@ -13,7 +13,27 @@ A style for Qt Quick Controls 2 that looks the same as [Darkly](https://github.c
 
 ## Usage
 
-Using the `QT_QUICK_CONTROLS_STYLE=org.kde.darkly` environment variable
+It is used as long as Darkly is the application style, there is nothing else to select. With another application style, everything is the
+same as if it was not installed. Applications that are already running have to be restarted, because Qt is not able to change the style
+after the controls are loaded.
+
+Only `org.kde.desktop` is replaced, the style that paints with the application style. It is the default of KDE, and most KDE applications also
+use it in other environments. Applications with any other style keep it. `QT_STYLE_OVERRIDE=Darkly` selects both of them as well.
+
+Some applications replace their application style with Breeze on their own, for example Easy Effects. They still use this one while Darkly is
+selected in the settings.
+
+Applications without support for QtWidgets do not have an application style. The calibration of HDR is one of them, but System Settings starts
+it with this style, see `style/programs`. All others only use it with an environment variable:
+
+```
+QT_QUICK_CONTROLS_STYLE=org.kde.darkly minuet
+```
+
+This has priority over the application style, so it is better to not set it for the whole session: it would still be there with another
+application style, and Nextcloud uses Fusion with it. `QT_QUICK_CONTROLS_STYLE=org.kde.desktop` is the opposite, and never uses this style.
+
+The widget style is responsible for all of this, see `kstyle/darklyquickstyle.h`. It has to be built together with this style.
 
 ## Settings
 

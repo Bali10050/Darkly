@@ -53,6 +53,10 @@ set(darkly_PART_SRCS
     darklytoolsareamanager.cpp
 )
 
+if(DARKLY_HAVE_QQC2_STYLE)
+    list(APPEND darkly_PART_SRCS darklyquickstyle.cpp)
+endif()
+
 kconfig_add_kcfg_files(darkly_PART_SRCS ../kdecoration/darklysettings.kcfgc)
 kconfig_add_kcfg_files(darkly_PART_SRCS darklystyleconfigdata.kcfgc)
 
@@ -81,6 +85,11 @@ if( DARKLY_HAVE_QTQUICK )
             Qt${QT_MAJOR_VERSION}::QuickWidgets
             KF${QT_MAJOR_VERSION}::CoreAddons
     )
+endif()
+
+if(DARKLY_HAVE_QQC2_STYLE)
+    find_package(Qt6 REQUIRED COMPONENTS Qml QuickControls2)
+    target_link_libraries(darkly6 PRIVATE Qt6::Qml Qt6::QuickControls2)
 endif()
 
 ################# link KDE Frameworks #################

@@ -158,8 +158,8 @@ void SliderPanel::paint(QPainter *painter, const QRect &rect)
         const auto base(helper().separatorColor(palette));
         const auto highlight(palette.color(QPalette::Highlight));
 
-        // there is no point in having more of them than pixels
-        const qreal interval(qMax(m_tickInterval, 1.0 / qMax(1, available)));
+        // There are at least 5 pixels between them, same as in org.kde.desktop. They would be a solid bar otherwise if there are a lot of steps
+        const qreal interval(m_tickInterval * std::ceil(5 / (m_tickInterval * qMax(1, available))));
         for (int i = 0; i * interval < 1 + 1e-6; ++i) {
             const qreal current(i * interval);
             painter->setPen(enabled && current <= m_position + 1e-6 ? highlight : base);

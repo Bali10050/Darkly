@@ -114,6 +114,7 @@ set(_overrides
     org/kde/kirigamiaddons/formcard/FormDelegateBackground.qml
     org/kde/kirigamiaddons/formcard/FormDelegateSeparator.qml
     org/kde/kirigamiaddons/formcard/private/FormCardBackground.qml
+    org/kde/kirigamiaddons/settings/SpellcheckingConfigurationModule.qml
     org/kde/klevernotes/contents/ui/sideBar/TreeItem.qml
     org/kde/klevernotes/contents/ui/textEditor/BottomToolBar.qml
     org/kde/neochat/settings/ThemeRadioButton.qml

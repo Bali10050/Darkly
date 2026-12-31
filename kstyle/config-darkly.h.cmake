@@ -25,6 +25,9 @@
 /* Define to 1 if QtQuick is available */
 #cmakedefine01 DARKLY_HAVE_QTQUICK
 
+/* Define to 1 if the style for Qt Quick Controls is built as well */
+#cmakedefine01 DARKLY_HAVE_QQC2_STYLE
+
 /* Define to 1 if FrameworkIntegration/Kstyle libraries are found */
 #cmakedefine01 DARKLY_HAVE_KSTYLE
 
