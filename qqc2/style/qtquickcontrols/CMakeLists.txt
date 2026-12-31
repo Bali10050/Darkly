@@ -131,7 +131,7 @@ foreach(_override ${_overrides})
 endforeach()
 configure_file(overridelist.h.in overridelist.h @ONLY)
 configure_file(overrides/qmldir.in originals/qmldir @ONLY)
-qt_add_resources(DarklyStyle "originals"
+qt6_add_resources(DarklyStyle "originals"
     PREFIX "/qt/qml/org/kde/darkly/originals"
     BASE "${CMAKE_CURRENT_BINARY_DIR}/originals"
     FILES "${CMAKE_CURRENT_BINARY_DIR}/originals/qmldir"
