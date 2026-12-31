@@ -42,6 +42,8 @@ if(BUILD_RPMS)
     set(CMAKE_INSTALL_PREFIX "/usr")
     set(CPACK_PACKAGING_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
     set(CPACK_RPM_FILE_NAME "${PROJECT_NAME}-${CPACK_PACKAGE_VERSION}.x86_64")
+    # openSUSE adds a dependency for each import of a QML file, but this module only exists in the resources of the QQC2 style
+    set(CPACK_RPM_SPEC_MORE_DEFINE "%define __requires_exclude org.kde.darkly.originals")
 endif()
 if(BUILD_DEBS)
     set(CPACK_SET_DESTDIR OFF)
