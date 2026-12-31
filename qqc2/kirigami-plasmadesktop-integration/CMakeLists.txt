@@ -12,11 +12,11 @@ target_sources(org.kde.darkly PRIVATE
 
 target_link_libraries(org.kde.darkly
     PUBLIC
-        Qt::Core
+        Qt6::Core
         KF6::KirigamiPlatform
     PRIVATE
-        Qt::Qml
-        Qt::Quick
+        Qt6::Qml
+        Qt6::Quick
         KF6::GuiAddons
         KF6::ColorScheme
         KF6::IconThemes
@@ -35,6 +35,9 @@ endif()
 if(ANDROID)
     set_target_properties(org.kde.darkly PROPERTIES OUTPUT_NAME libplugins_kf6_kirigami_platform_org.kde.darkly)
 endif()
+
+# The window decoration has the same file name. Without a folder of its own, one of them would replace the other before they are installed
+set_target_properties(org.kde.darkly PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/kf6/kirigami/platform")
 
 if (NOT BUILD_SHARED_LIBS)
     target_compile_definitions(org.kde.darkly PRIVATE QT_STATICPLUGIN=1)
