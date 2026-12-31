@@ -23,8 +23,8 @@ use it in other environments. Applications with any other style keep it. `QT_STY
 Some applications replace their application style with Breeze on their own, for example Easy Effects. They still use this one while Darkly is
 selected in the settings.
 
-Applications without support for QtWidgets do not have an application style. The calibration of HDR is one of them, but System Settings starts
-it with this style, see `style/programs`. All others only use it with an environment variable:
+Applications without support for QtWidgets do not have an application style. The calibration of HDR is one of them, but it also uses this style
+if it is started by System Settings, see `style/impl/programstyle.h`. All others only use it with an environment variable:
 
 ```
 QT_QUICK_CONTROLS_STYLE=org.kde.darkly minuet

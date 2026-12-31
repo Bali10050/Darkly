@@ -11,7 +11,8 @@
  * replaced by the files in the "overrides" folder when they are loaded. Nothing has to be changed in the applications for this.
  *
  * To add a control:
- * - Put a file into the folder, with the path that the original has in the resources of the application, without the "/qt/qml" at its start
+ * - Put a file into the folder, with the path that the original has in the resources of the application, without the "/qt/qml" at its start.
+ *   The pages of System Settings are an exception, they have a path that starts with "/kcm"
  * - Add it to the list in CMakeLists.txt
  * - Use the original as its base: it is available as Originals.NameOfTheFile. This way, only the appearance changes, while everything else is
  *   the same as in the installed version

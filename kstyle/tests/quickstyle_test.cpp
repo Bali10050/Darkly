@@ -8,10 +8,8 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
-#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
-#include <QProcess>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickStyle>
@@ -48,9 +46,6 @@ private:
     //* changes the widget style in the settings
     void configure(const QString &widgetStyle);
 
-    //* starts the calibration of HDR like System Settings. Returns the style in its environment, and its arguments
-    QByteArray startCalibration();
-
 private Q_SLOTS:
     void initTestCase();
     void cleanup();
@@ -66,9 +61,6 @@ private Q_SLOTS:
     void testStyleOverride();
     void testOtherWidgetStyle();
     void testApplicationReplacesWidgetStyle();
-    void testSystemSettings_data();
-    void testSystemSettings();
-    void testOtherApplications();
 
     // has to be the last one, because the style can not be changed afterwards
     void testLoadedControls();
@@ -108,13 +100,6 @@ void QuickStyleTest::configure(const QString &widgetStyle)
     config.group("KDE").writeEntry("widgetStyle", widgetStyle);
 }
 
-QByteArray QuickStyleTest::startCalibration()
-{
-    QProcess process;
-    process.start("hdrcalibrator", {"HDMI-A-1", "with a space"});
-    return process.waitForFinished() ? process.readAllStandardOutput().trimmed() : process.errorString().toUtf8();
-}
-
 void QuickStyleTest::initTestCase()
 {
     QStandardPaths::setTestModeEnabled(true);
@@ -124,23 +109,6 @@ void QuickStyleTest::initTestCase()
     createStyle("org.kde.darkly");
     createStyle("org.kde.desktop");
     qputenv("QML_IMPORT_PATH", m_tempDir.path().toLocal8Bit());
-
-    // the one that is installed together with the style
-    const QString programs = m_tempDir.filePath("org/kde/darkly/programs");
-    QVERIFY(QDir().mkpath(programs));
-    QVERIFY(QFile::copy(QFINDTESTDATA("../../qqc2/style/programs/hdrcalibrator"), programs + "/hdrcalibrator"));
-
-    // the original
-    QVERIFY(QDir().mkpath(m_tempDir.filePath("bin")));
-    QFile original(m_tempDir.filePath("bin/hdrcalibrator"));
-    QVERIFY(original.open(QIODevice::WriteOnly));
-    original.write("#!/bin/sh\necho \"style: $QT_QUICK_CONTROLS_STYLE, $# arguments: $1, $2\"\n");
-    original.close();
-
-    for (const QString &program : {programs + "/hdrcalibrator", original.fileName()}) {
-        QVERIFY(QFile::setPermissions(program, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
-    }
-    qputenv("PATH", QFile::encodeName(m_tempDir.filePath("bin")) + ':' + qgetenv("PATH"));
 }
 
 void QuickStyleTest::cleanup()
@@ -149,7 +117,6 @@ void QuickStyleTest::cleanup()
     Darkly::QuickStyle::unselect();
     qunsetenv("QT_QPA_PLATFORMTHEME");
     qunsetenv("QT_QUICK_CONTROLS_STYLE");
-    QCoreApplication::setApplicationName("quickstyle_test6");
 }
 
 void QuickStyleTest::testOtherPlatformTheme()
@@ -270,51 +237,6 @@ void QuickStyleTest::testApplicationReplacesWidgetStyle()
     QQuickStyle::setStyle("org.kde.desktop");
     load("QtQml");
     QCOMPARE(QQuickStyle::name(), "org.kde.desktop");
-}
-
-void QuickStyleTest::testSystemSettings_data()
-{
-    QTest::addColumn<QString>("application");
-    QTest::newRow("System Settings") << "systemsettings";
-    QTest::newRow("single page") << "kcmshell6";
-}
-
-void QuickStyleTest::testSystemSettings()
-{
-    QFETCH(QString, application);
-    QCoreApplication::setApplicationName(application);
-    const QByteArray path = qgetenv("PATH");
-
-    // the calibration of HDR does not support QtWidgets, but it is a window of System Settings
-    Darkly::QuickStyle::select();
-    QCOMPARE(startCalibration(), "style: org.kde.darkly, 2 arguments: HDMI-A-1, with a space");
-
-    // nothing else knows about it
-    QVERIFY(qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"));
-
-    // this happens if there is another System Settings that has been started by this one
-    Darkly::QuickStyle::select();
-    qputenv("PATH", QFile::encodeName(m_tempDir.filePath("org/kde/darkly/programs")) + ':' + qgetenv("PATH"));
-    QCOMPARE(startCalibration(), "style: org.kde.darkly, 2 arguments: HDMI-A-1, with a space");
-    qputenv("PATH", qgetenv("PATH").sliced(m_tempDir.filePath("org/kde/darkly/programs:").size()));
-
-    // the environment variable always has priority
-    qputenv("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop");
-    QCOMPARE(startCalibration(), "style: org.kde.desktop, 2 arguments: HDMI-A-1, with a space");
-    qunsetenv("QT_QUICK_CONTROLS_STYLE");
-
-    Darkly::QuickStyle::unselect();
-    QCOMPARE(startCalibration(), "style: , 2 arguments: HDMI-A-1, with a space");
-    QCOMPARE(qgetenv("PATH"), path);
-}
-
-void QuickStyleTest::testOtherApplications()
-{
-    // terminals and launchers would pass it on to everything that is started by them
-    QCoreApplication::setApplicationName("plasmashell");
-    const QByteArray path = qgetenv("PATH");
-    Darkly::QuickStyle::select();
-    QCOMPARE(qgetenv("PATH"), path);
 }
 
 void QuickStyleTest::testLoadedControls()

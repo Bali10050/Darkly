@@ -16,8 +16,6 @@
  *
  * Some applications replace their widget style with Breeze on their own. They still use the style of Darkly for Qt Quick Controls as long as
  * Darkly is the widget style in the settings.
- *
- * System Settings also uses it for the calibration of HDR, which is a program of its own without support for QtWidgets.
  */
 namespace Darkly::QuickStyle
 {

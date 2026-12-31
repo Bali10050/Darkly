@@ -19,6 +19,8 @@
 #include <QThread>
 #include <QtQml/qqmlprivate.h>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 namespace
@@ -33,29 +35,18 @@ bool isCurrent = false;
 //* true if the application would use org.kde.desktop without Darkly
 bool hasReplacedDesktopStyle = false;
 
-//* The folder of the style. It is empty if there is none, for example because it is in another package
-QString styleFolder()
-{
-    // same as in QQmlTypeLoader. The last variable only exists in NixOS
-    QStringList paths;
-    for (const char *variable : {"QML2_IMPORT_PATH", "QML_IMPORT_PATH", "NIXPKGS_QT6_QML_IMPORT_PATH"}) {
-        paths += qEnvironmentVariable(variable).split(QDir::listSeparator(), Qt::SkipEmptyParts);
-    }
-    paths += QLibraryInfo::path(QLibraryInfo::QmlImportsPath);
-
-    for (const QString &path : std::as_const(paths)) {
-        const QString folder = path + "/org/kde/darkly"_L1;
-        if (QFile::exists(folder + "/qmldir"_L1)) {
-            return folder;
-        }
-    }
-    return QString();
-}
-
 //* Applications are not able to load any controls if their style does not exist
 bool isInstalled()
 {
-    return !styleFolder().isEmpty();
+    // same as in QQmlTypeLoader. The last variable only exists in NixOS
+    QStringList paths(QLibraryInfo::path(QLibraryInfo::QmlImportsPath));
+    for (const char *variable : {"QML2_IMPORT_PATH", "QML_IMPORT_PATH", "NIXPKGS_QT6_QML_IMPORT_PATH"}) {
+        paths += qEnvironmentVariable(variable).split(QDir::listSeparator(), Qt::SkipEmptyParts);
+    }
+
+    return std::any_of(paths.cbegin(), paths.cend(), [](const QString &path) {
+        return QFile::exists(path + "/org/kde/darkly/qmldir"_L1);
+    });
 }
 
 //* True if the user has chosen Darkly. The platform theme of KDE uses the same settings for the widget style, and for the controls of Union
@@ -101,27 +92,6 @@ void replaceDesktopStyle()
     }
 }
 
-/**
- * The calibration of HDR is a window of System Settings, but also a program of its own without support for QtWidgets, so that nothing of
- * Darkly is ever loaded there. System Settings only knows its name, and starts the first program with this name in the folders of PATH. This
- * is why there is another one next to the style. It selects the style, and starts the original. Nothing changes for all other programs.
- */
-void replacePrograms(const bool isReplaced)
-{
-    const QString application = QCoreApplication::applicationName();
-    if (application != "systemsettings"_L1 && application != "kcmshell6"_L1) {
-        return;
-    }
-
-    const QByteArray path = qgetenv("PATH");
-    const QByteArray folder = QFile::encodeName(styleFolder() + "/programs"_L1 + QDir::listSeparator());
-    if (!isReplaced && path.startsWith(folder)) {
-        qputenv("PATH", path.sliced(folder.size()));
-    } else if (isReplaced && !path.isEmpty() && !path.startsWith(folder) && isInstalled()) {
-        qputenv("PATH", folder + path);
-    }
-}
-
 //* called by the QML engine before it loads a file. It never gets anything from here
 const QQmlPrivate::CachedQmlUnit *beforeLoading(const QUrl &)
 {
@@ -157,14 +127,11 @@ void Darkly::QuickStyle::select()
     if (hasKdePlatformTheme()) {
         replaceDesktopStyle();
     }
-
-    replacePrograms(true);
 }
 
 void Darkly::QuickStyle::unselect()
 {
     isCurrent = false;
-    replacePrograms(false);
 
     if (hasReplacedDesktopStyle && !isLoaded(darklyStyle) && QQuickStyle::name() == darklyStyle && !isConfigured()) {
         QQuickStyle::setStyle(desktopStyle);

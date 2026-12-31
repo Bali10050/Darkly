@@ -26,7 +26,7 @@ Q_LOGGING_CATEGORY(DARKLY_OVERRIDES, "org.kde.darkly.overrides", QtInfoMsg)
 #define DARKLY_WEAK __attribute__((weak))
 #endif
 
-#define DARKLY_OVERRIDE(path, name)                                                                                                                            \
+#define DARKLY_OVERRIDE(original, replacement, name)                                                                                                           \
     namespace QmlCacheGeneratedCode::name                                                                                                                      \
     {                                                                                                                                                          \
     extern DARKLY_WEAK const unsigned char qmlData[];                                                                                                          \
@@ -39,6 +39,7 @@ namespace
 
 struct Override {
     QQmlPrivate::CachedQmlUnit unit;
+    QString replacement;
     std::optional<bool> isSupported = std::nullopt;
 };
 
@@ -49,10 +50,10 @@ QByteArray read(const QString &path)
 }
 
 //* checks if the original still contains everything that the replacement depends on
-bool isSupported(const QString &path)
+bool isSupported(const QString &path, const QString &replacement)
 {
-    const QByteArray original(read(u":/qt/qml/"_s + path));
-    const QList<QByteArray> lines(read(u":/qt/qml/org/kde/darkly/overrides/"_s + path).split('\n'));
+    const QByteArray original(read(u':' + path));
+    const QList<QByteArray> lines(read(u":/qt/qml/org/kde/darkly/overrides/"_s + replacement).split('\n'));
     if (original.isEmpty()) {
         return false;
     }
@@ -76,9 +77,10 @@ QHash<QString, Override> createOverrides()
     static const QQmlPrivate::AOTCompiledFunction noFunctions[] = {{0, 0, nullptr, nullptr}};
 
     QHash<QString, Override> overrides;
-#define DARKLY_OVERRIDE(path, name)                                                                                                                            \
+#define DARKLY_OVERRIDE(original, replacement, name)                                                                                                           \
     if (const unsigned char *data = QmlCacheGeneratedCode::name::qmlData) {                                                                                    \
-        overrides.insert(QStringLiteral(path), {{reinterpret_cast<const QV4::CompiledData::Unit *>(data), noFunctions, nullptr}});                             \
+        overrides.insert(QStringLiteral(original),                                                                                                             \
+                         {{reinterpret_cast<const QV4::CompiledData::Unit *>(data), noFunctions, nullptr}, QStringLiteral(replacement)});                      \
     }
 #include "overridelist.h"
 #undef DARKLY_OVERRIDE
@@ -89,8 +91,7 @@ QHash<QString, Override> createOverrides()
 const QQmlPrivate::CachedQmlUnit *findUnit(const QUrl &url)
 {
     // the original has the same address as the replacement, but with "?original" at its end
-    static const QString prefix = u"/qt/qml/"_s;
-    if (url.scheme() != "qrc"_L1 || url.hasQuery() || !url.path().startsWith(prefix)) {
+    if (url.scheme() != "qrc"_L1 || url.hasQuery()) {
         return nullptr;
     }
 
@@ -99,13 +100,13 @@ const QQmlPrivate::CachedQmlUnit *findUnit(const QUrl &url)
     const QMutexLocker locker(&mutex);
 
     static QHash<QString, Override> overrides = createOverrides();
-    const QString path = url.path().mid(prefix.size());
+    const QString path = url.path();
     const auto it = overrides.find(path);
     if (it == overrides.end()) {
         return nullptr;
     }
     if (!it->isSupported) {
-        it->isSupported = isSupported(path);
+        it->isSupported = isSupported(path, it->replacement);
     }
     return *it->isSupported ? &it->unit : nullptr;
 }

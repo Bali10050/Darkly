@@ -96,6 +96,7 @@ target_link_libraries(DarklyStyle PRIVATE Qt6::Core Qt6::Qml)
 
 # replacements for controls of applications and libraries that have a background of their own, see overrides.h
 set(_overrides
+    kcm/kcm_kscreen/OutputPanel.qml
     org/kde/haruna/qml/Footer.qml
     org/kde/haruna/qml/HProgressBar.qml
     org/kde/haruna/qml/VolumeSlider.qml
@@ -124,11 +125,17 @@ set(DARKLY_ORIGINALS "")
 foreach(_override ${_overrides})
     get_filename_component(_path ${_override} DIRECTORY)
     get_filename_component(_name ${_override} NAME_WE)
+    # the pages of System Settings are not QML modules
+    if (_override MATCHES "^kcm/")
+        set(_original "/${_override}")
+    else()
+        set(_original "/qt/qml/${_override}")
+    endif()
     ecm_target_qml_sources(DarklyStyle PRIVATE SOURCES overrides/${_override} PATH overrides/${_path})
     # this is the namespace that qmlcachegen uses for the file
     string(REGEX REPLACE "[/.]" "_" _namespace "/qt/qml/org/kde/darkly/overrides/${_override}")
-    string(APPEND DARKLY_OVERRIDES "DARKLY_OVERRIDE(\"${_override}\", ${_namespace})\n")
-    string(APPEND DARKLY_ORIGINALS "${_name} 1.0 qrc:/qt/qml/${_override}?original\n")
+    string(APPEND DARKLY_OVERRIDES "DARKLY_OVERRIDE(\"${_original}\", \"${_override}\", ${_namespace})\n")
+    string(APPEND DARKLY_ORIGINALS "${_name} 1.0 qrc:${_original}?original\n")
 endforeach()
 configure_file(overridelist.h.in overridelist.h @ONLY)
 configure_file(overrides/qmldir.in originals/qmldir @ONLY)

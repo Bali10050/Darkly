@@ -30,6 +30,8 @@ target_sources(DarklyImpl PRIVATE
     popupalignment.h
     popupwindow.cpp
     popupwindow.h
+    programstyle.cpp
+    programstyle.h
     qquickicon.cpp
     qquickicon_p.h
     slideritems.cpp
