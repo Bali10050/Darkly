@@ -20,6 +20,8 @@ Forked from the ***lightly*** theme, this style brings a fresh and unique look t
 
 QT Application Style
 
+QQC2 style
+
 Window Decoration
 
 Plasma Theme
@@ -45,16 +47,6 @@ Color Scheme
 <https://github.com/Bali10050/darkly-firefox>
 
 ***
-***
-
-### QQC2 style
-
-Under development, looking for contributors
-
-<https://github.com/Bali10050/qqc2-darkly-style>
-
-***
-
 ***
 ### Reddit community
 
