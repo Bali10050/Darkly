@@ -50,6 +50,11 @@ if(WIN32 OR APPLE OR FOR_FLATPAK)
     set(WITH_DECORATIONS OFF)
 endif()
 
+# the KStyle extension of Flatpak is only for QtWidgets, Qt does not look for QML modules there
+if(FOR_FLATPAK)
+    set(WITH_QQC2_STYLE OFF)
+endif()
+
 function(build_qt5)
     set(QT_MAJOR_VERSION 5)
     include(KDEInstallDirs5)
@@ -137,8 +142,11 @@ function(build_qt6)
             TYPE OPTIONAL
             PURPOSE "Required to use KStyle convenience functionalities in style")
 
+    option(WITH_QQC2_STYLE "Build the style for Qt Quick Controls" ON)
+
     set(DARKLY_HAVE_KSTYLE ${KF6FrameworkIntegration_FOUND})
     set(DARKLY_HAVE_QTQUICK ${Qt6Quick_FOUND})
+    set(DARKLY_HAVE_QQC2_STYLE ${WITH_QQC2_STYLE})
 
 
     add_library(Qt::Core ALIAS Qt6::Core)
@@ -154,6 +162,10 @@ function(build_qt6)
     add_subdirectory(libdarklycommon libdarklycommon6)
     add_subdirectory(${CMAKE_SOURCE_DIR}/desktoptheme ${CMAKE_BINARY_DIR}/desktoptheme_build)
     #add_subdirectory(misc)
+
+    if(WITH_QQC2_STYLE)
+        add_subdirectory(qqc2)
+    endif()
 
     if(WITH_DECORATIONS)
         find_package(KDecoration3 REQUIRED)

@@ -1,0 +1,17 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+if (NOT @BUILD_SHARED_LIBS@)
+    find_dependency(KF6IconThemes @KF6_MIN_VERSION@)
+    find_dependency(KF6ColorScheme @KF6_MIN_VERSION@)
+    find_dependency(KF6Config @KF6_MIN_VERSION@)
+    find_dependency(KF6GuiAddons @KF6_MIN_VERSION@)
+    find_dependency(KF6WindowSystem @KF6_MIN_VERSION@)
+endif()
+
+# Any changes in this ".cmake" file will be overwritten by CMake, the source is the ".cmake.in" file.
+
+set(QQC2DarklyStyle_INSTALL_PREFIX "@PACKAGE_CMAKE_INSTALL_PREFIX@")
+
+include("${CMAKE_CURRENT_LIST_DIR}/QQC2DarklyStyleTargets.cmake")

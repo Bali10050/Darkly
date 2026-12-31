@@ -22,6 +22,7 @@ jobs:
             kdecoration6-devel kf6-kconfig-devel kf6-kconfigwidgets-devel \
             kf6-kcoreaddons-devel kf6-frameworkintegration-devel kf6-kcmutils-devel \
             kf6-kwindowsystem-devel kwayland6-devel libplasma6-devel kf6-kirigami-devel fdupes qt6-quickwidgets-devel qt6-test-devel \
+            qt6-quickcontrols2-devel qt6-quicktemplates2-devel \
             kwin6-devel libdrm-devel libepoxy-devel vulkan-devel wayland-devel
       - uses: actions/cache/restore@v5.0.5
         id: cache

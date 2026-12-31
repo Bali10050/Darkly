@@ -86,6 +86,10 @@
 #include <QQuickWindow>
 #endif
 
+#if DARKLY_HAVE_QQC2_STYLE
+#include "darklyquickstyle.h"
+#endif
+
 // #include <QDebug>
 
 namespace DarklyPrivate
@@ -364,6 +368,11 @@ void Style::polish(QApplication *app)
 
     _toolsAreaManager->registerApplication(app);
 
+#if DARKLY_HAVE_QQC2_STYLE
+    // not in the constructor, because there are also styles that are not used for the application, like the previews of System Settings
+    QuickStyle::select();
+#endif
+
     // base class polishing
     ParentStyleClass::polish(app);
 }
@@ -380,6 +389,10 @@ void Style::unpolish(QApplication *app)
 {
     // windows must not be changed anymore
     delete findChild<QObject *>(QStringLiteral("_darkly_translucent_window_filter"), Qt::FindDirectChildrenOnly);
+
+#if DARKLY_HAVE_QQC2_STYLE
+    QuickStyle::unselect();
+#endif
 
     ParentStyleClass::unpolish(app);
 }

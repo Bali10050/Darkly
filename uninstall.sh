@@ -37,4 +37,11 @@ for style in ${styles[@]}; do
     rm -r /usr/lib64/cmake/${style}
 done
 
-
+# style for Qt Quick Controls
+for lib in /usr/lib /usr/lib64 /usr/lib/x86_64-linux-gnu; do
+    rm -rf ${lib}/qt6/qml/org/kde/darkly
+    rm -rf ${lib}/qt6/qml/org/kde/kirigami/styles/org.kde.darkly
+    rm -rf ${lib}/qt6/plugins/kf6/kirigami/platform/org.kde.darkly.so
+    rm -rf ${lib}/qt6/plugins/darkly
+    rm -rf ${lib}/cmake/QQC2DarklyStyle
+done

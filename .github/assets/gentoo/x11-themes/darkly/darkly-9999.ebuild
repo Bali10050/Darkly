@@ -3,8 +3,8 @@
 
 EAPI=8
 
-KFMIN=6.10.0
-QTMIN=6.7.0
+KFMIN=6.14.0
+QTMIN=6.8.0
 inherit ecm
 
 DESCRIPTION="A modern style for Qt applications (fork of Lightly/Breeze)"

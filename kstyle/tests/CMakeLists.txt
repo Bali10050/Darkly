@@ -72,3 +72,30 @@ ecm_add_test(
     TEST_NAME
         opaqueinactivewindows_test${QT_MAJOR_VERSION}
 )
+
+# Test for the selection of the style for Qt Quick Controls
+if(DARKLY_HAVE_QQC2_STYLE)
+    ecm_add_test(
+        quickstyle_test.cpp
+        ../darklyquickstyle.cpp
+        LINK_LIBRARIES
+            Qt6::Test
+            Qt6::Qml
+            Qt6::QuickControls2
+            KF6::ConfigCore
+        TEST_NAME
+            quickstyle_test6
+    )
+
+    # Test for programs that are started with this style
+    ecm_add_test(
+        programstyle_test.cpp
+        ../../qqc2/style/impl/programstyle.cpp
+        LINK_LIBRARIES
+            Qt6::Test
+            Qt6::Qml
+        TEST_NAME
+            programstyle_test6
+    )
+    target_include_directories(programstyle_test6 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../qqc2/style/impl)
+endif()
