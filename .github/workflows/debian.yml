@@ -51,6 +51,7 @@ jobs:
       - name: Build Darkly
         run: |
           # 14 - The floating titlebar effect only compiles with KWin 6.7 or newer
+          # 14 - The Qt Quick Controls style needs KDE Frameworks 6.14 or newer
           case ${{ env.VERSION_CODENAME }} in
             forky)
               echo "VERSION_ID=14" >> "$GITHUB_ENV"
@@ -67,6 +68,7 @@ jobs:
               -S Darkly-${{ inputs.version }}
               -DBUILD_DEBS=ON
               -DWITH_KWIN_EFFECT=OFF
+              -DWITH_QQC2_STYLE=OFF
               )
             ;;
           esac
