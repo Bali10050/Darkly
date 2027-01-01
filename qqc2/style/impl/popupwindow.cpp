@@ -118,6 +118,11 @@ void PopupWindow::updateWindow(QQuickWindow *window)
         disconnect(m_window, nullptr, this, nullptr);
     }
 
+    if (m_blockedWindow) {
+        m_blockedWindow->removeEventFilter(this);
+        m_blockedWindow = nullptr;
+    }
+
     m_timer.stop();
     m_waitingEvents.clear();
     m_window = window && window->inherits("QQuickPopupWindow") ? window : nullptr;
@@ -167,6 +172,11 @@ void PopupWindow::setMaximumHeight(const int height)
 
 void PopupWindow::prepare()
 {
+    // The window of a modal popup is modal as well, and blocks all others of the application. Kwi disables its actions while this is the
+    // case, and the items of the menu that is about to open together with them. The window of a QMenu is never modal, because popups get
+    // all clicks anyway. This has no effect before the window is shown, and some versions of Qt only set it after updateWindow()
+    m_window->setModality(Qt::NonModal);
+
     const auto parentItem = m_popup ? m_popup->property("parent").value<QQuickItem *>() : nullptr;
     if (!m_item || !parentItem || !parentItem->window()) {
         return;
@@ -179,6 +189,12 @@ void PopupWindow::prepare()
         m_window->setTransientParent(parentWindow);
     } else {
         parentWindow = parentItem->window();
+    }
+
+    // unlike clicks, wheel events are not sent to the popup first, see eventFilter()
+    if (m_popup->property("modal").toBool()) {
+        m_blockedWindow = parentWindow;
+        m_blockedWindow->installEventFilter(this);
     }
 
     const int screenHeight = parentWindow->screen() ? parentWindow->screen()->availableGeometry().height() : 0;
@@ -454,6 +470,12 @@ bool PopupWindow::eventFilter(QObject *object, QEvent *event)
             for (std::unique_ptr<QEvent> &waitingEvent : std::exchange(m_waitingEvents, {})) {
                 QCoreApplication::postEvent(m_window, waitingEvent.release());
             }
+        }
+        break;
+    case QEvent::Wheel:
+        // it must not be possible to scroll what is behind of a modal popup
+        if (object == m_blockedWindow) {
+            return true;
         }
         break;
     case QEvent::MouseButtonPress:

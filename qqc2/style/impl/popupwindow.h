@@ -30,6 +30,8 @@ class WindowSurface;
  *
  * Another problem is that buttons outside of the popup do not work properly as long as it is open, see eventFilter()
  *
+ * A modal popup would also block all other windows of the application, which menus of widgets never do, see prepare()
+ *
  * If the window with the parent item is not on the screen yet, Qt waits for this before it opens the popup. But it does not stop waiting, so
  * that the popup is opened again each time there is something new to show, even if it has already been deleted. See openPopup() in
  * qquickpopup.cpp. This must never happen, the popup has to stay inside of the window in this case. Sub menus always have the same type as
@@ -108,6 +110,9 @@ private:
     QPointer<QObject> m_popup;
     QPointer<QQuickItem> m_item;
     QPointer<QQuickWindow> m_window;
+
+    //* the window behind of a modal popup, as long as it is open
+    QPointer<QWindow> m_blockedWindow;
 
     QPointer<QQuickItem> m_parentItem;
     QPointer<WindowSurface> m_parentSurface;
