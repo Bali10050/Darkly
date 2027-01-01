@@ -31,6 +31,7 @@ public:
 
     void syncFonts();
     void syncWindow();
+    void syncFrameContrast();
 
 public Q_SLOTS:
     void syncColors();

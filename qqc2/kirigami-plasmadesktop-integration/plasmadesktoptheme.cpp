@@ -44,6 +44,7 @@ public:
         : QObject()
         , buttonScheme(QPalette::Active, KColorScheme::ColorSet::Button)
         , viewScheme(QPalette::Active, KColorScheme::ColorSet::View)
+        , frameContrast(KColorScheme::frameContrast())
     {
 #if HAVE_QTDBUS
         // Use DBus in order to listen for settings changes directly, as the
@@ -90,6 +91,7 @@ public:
         KSharedConfig::openConfig()->reparseConfiguration();
         buttonScheme = KColorScheme(QPalette::Active, KColorScheme::ColorSet::Button);
         viewScheme = KColorScheme(QPalette::Active, KColorScheme::ColorSet::View);
+        frameContrast = KColorScheme::frameContrast();
 
         notifyWatchersPaletteChange();
         // see syncFonts
@@ -195,6 +197,7 @@ public:
 
     KColorScheme buttonScheme;
     KColorScheme viewScheme;
+    qreal frameContrast;
 
     QList<PlasmaDesktopTheme *> watchers;
 
@@ -499,8 +502,39 @@ void PlasmaDesktopTheme::syncColors()
     // decoration
     setHoverColor(colors.scheme.decoration(KColorScheme::HoverColor).color());
     setFocusColor(colors.scheme.decoration(KColorScheme::FocusColor).color());
+    setFrameContrast(s_style->frameContrast);
 
     setAreaColors();
+}
+
+void PlasmaDesktopTheme::syncFrameContrast()
+{
+    if (QCoreApplication::closingDown()) {
+        return;
+    }
+
+    QPalette::ColorGroup group = (QPalette::ColorGroup)colorGroup();
+    auto parentItem = qobject_cast<QQuickItem *>(parent());
+    if (parentItem) {
+        if (!parentItem->isVisible()) {
+            return;
+        }
+        if (!parentItem->isEnabled()) {
+            group = QPalette::Disabled;
+        } else if (m_window && !m_window->isActive() && m_window->isExposed()) {
+            group = QPalette::Inactive;
+        }
+    }
+
+    const auto colors = s_style->loadColors(colorSet(), group);
+
+    Kirigami::Platform::PlatformThemeChangeTracker tracker(this);
+
+    setTextColor(colors.scheme.foreground(KColorScheme::NormalText).color());
+    setDisabledTextColor(colors.scheme.foreground(KColorScheme::InactiveText).color());
+
+    setBackgroundColor(colors.scheme.background(KColorScheme::NormalBackground).color());
+    setFrameContrast(s_style->frameContrast);
 }
 
 void PlasmaDesktopTheme::setAreaColors()
@@ -552,6 +586,10 @@ bool PlasmaDesktopTheme::event(QEvent *event)
     if (m_hasAreaColors && event->type() == Kirigami::Platform::PlatformThemeEvents::ColorChangedEvent::type
         && static_cast<Kirigami::Platform::PlatformThemeEvents::ColorChangedEvent *>(event)->sender != this) {
         syncColors();
+    }
+
+    if (event->type() == Kirigami::Platform::PlatformThemeEvents::FrameContrastChangedEvent::type) {
+        syncFrameContrast();
     }
 
     return PlatformTheme::event(event);
