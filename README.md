@@ -420,15 +420,4 @@ cd Darkly
 doas apk del build-deps
 ```
 
----
-
-### Transparency
-Plasma by default uses the qqc2-desktop-style, that means Qt Quick applications will mostly look like Qt applications.
-However we don't really have control over how those applications look.
-This also means that if you want to use transparency, you'll need something that can blur things that don't support it by default.
-I recommend checking out [kwin-effects-better-blur-dx](https://github.com/xarblu/kwin-effects-better-blur-dx) or [kwin-effects-glass](https://github.com/4v3ngR/kwin-effects-glass) to get around this issue
-
-> [!NOTE]
-> These effects conflict with the stock blur effect and other effects replacing it.
-
 
