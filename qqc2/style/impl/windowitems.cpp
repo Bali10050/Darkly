@@ -219,7 +219,12 @@ void WindowSurface::updateTextShift()
 {
     const qreal scale = m_window->effectiveDevicePixelRatio();
     if (scale == std::floor(scale) || !supportsCutouts()) {
-        delete m_textShift;
+        if (m_textShift) {
+            // This is called while Qt tells all items about the new device pixel ratio. It uses a copy of the list of children for this, and
+            // would still access the item after it has been deleted, see updatePixelRatioHelper in qquickwindow.cpp
+            m_textShift->deleteLater();
+            m_textShift = nullptr;
+        }
     } else if (!m_textShift) {
         m_textShift = new TextShift(m_window->contentItem());
     }
