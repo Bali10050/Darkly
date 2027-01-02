@@ -1310,6 +1310,12 @@ void Style::polishScrollArea(QAbstractScrollArea *scrollArea)
 
         if (scrollArea->viewport() && !DolphinViewFilter::find(scrollArea))
             new DolphinViewFilter(scrollArea, *this, *_helper);
+
+        // contents start at the left margin, and not in the center between margins of different sizes, see frameContentsRect
+        if (isDolphinColumn(scrollArea)) {
+            if (auto view = qobject_cast<QGraphicsView *>(scrollArea->viewport()))
+                view->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+        }
     }
 
     // Dolphin main view transparency
@@ -1403,6 +1409,12 @@ bool Style::hasRoundedFrame(const QAbstractScrollArea *scrollArea) const
 
     // frame might be rendered by the stylesheet
     return !scrollArea->testAttribute(Qt::WA_StyleSheetTarget);
+}
+
+//_______________________________________________________________
+bool Style::isDolphinColumn(const QWidget *widget) const
+{
+    return widget && widget->inherits("KItemListContainer") && widget->parentWidget() && widget->parentWidget()->inherits("DolphinColumnPane");
 }
 
 //_______________________________________________________________
@@ -1686,8 +1698,28 @@ int Style::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWi
         return 28;
 
     // scrollbars
-    case PM_ScrollBarExtent:
+    case PM_ScrollBarExtent: {
+        if (isDolphinColumn(scrollBarParent(widget)))
+            return Metrics::ScrollBar_DolphinColumnExtend;
+
+        // Dolphin subtracts this from the width of its contents, together with twice the largest margin of the frame, and items end 2px before the
+        // contents do. All of that would be empty space next to the scrollbar, which already has a margin of its own. So let the items end where the
+        // scrollbar starts. This is not needed if the scrollbar is at the left side, because the contents start directly next to it
+        if (isDolphinColumn(widget)) {
+            int extent(Metrics::ScrollBar_DolphinColumnExtend);
+            if (!widget->isRightToLeft()) {
+                const auto frame(static_cast<const QFrame *>(widget));
+                extent -= frame->frameWidth() - frame->contentsRect().left();
+
+                // items would touch the separator without these 2px
+                if (!StyleConfigData::renderThinSeperatorBetweenTheScrollBar())
+                    extent -= 2;
+            }
+            return extent;
+        }
+
         return Metrics::ScrollBar_Extend;
+    }
     case PM_ScrollBarSliderMin:
         return Metrics::ScrollBar_MinSliderHeight;
 
@@ -3237,6 +3269,14 @@ QRect Style::frameContentsRect(const QStyleOption *option, const QWidget *widget
         && widget->property(PropertyNames::sidePanelView).toBool()) {
         // adjust margins for sidepanel widgets
         return option->rect.adjusted(4, 4, -4, 4);
+
+    } else if (isDolphinColumn(widget)) {
+        // Dolphin subtracts twice the largest one of these margins from the width of its contents. Inside of them, items start 6px after the left edge,
+        // and end 2px before the right one. This is the margin that puts them at the same distance from both sides of the visible frame.
+        // Items have other margins in right to left layouts, so the two distances still differ by 2px there
+        const QRect frame(hasRoundedFrame(static_cast<const QAbstractScrollArea *>(widget)) ? _helper->frameRect(option->rect) : option->rect);
+        const int margin((option->rect.width() - frame.width() + 4) / 2);
+        return option->rect.adjusted(frame.left() - option->rect.left(), margin, -margin, -margin);
 
     } else {
         // base class implementation

@@ -127,6 +127,9 @@ public:
     //* true if a frame with rounded corners is rendered for the given scrollarea
     bool hasRoundedFrame(const QAbstractScrollArea *) const;
 
+    //* true for one of the columns in Dolphin's column view
+    bool isDolphinColumn(const QWidget *) const;
+
     //* true if the frame of a scrollarea already paints the background of its viewport
     bool framePaintsViewportBackground(const QAbstractScrollArea *) const;
 

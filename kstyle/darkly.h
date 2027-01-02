@@ -95,6 +95,7 @@ enum Metrics {
 
     // scrollbars
     ScrollBar_Extend = 21,
+    ScrollBar_DolphinColumnExtend = 17,
     ScrollBar_SliderWidth = 8,
     ScrollBar_MinSliderHeight = 20,
     ScrollBar_NoButtonHeight = (ScrollBar_Extend - ScrollBar_SliderWidth) / 2,
