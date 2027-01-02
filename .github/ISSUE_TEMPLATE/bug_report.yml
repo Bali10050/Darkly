@@ -86,6 +86,14 @@ body:
     validations:
       required: true
   - type: textarea
+    id: config
+    attributes:
+      label: Contents of your darklyrc file
+      description: Configuration file contents
+      placeholder: "Provide the contents of $HOME/.config/darklyrc file"
+    validations:
+      required: true
+  - type: textarea
     id: additional-info
     attributes:
       label: Add any other context about the bug here
